@@ -3,8 +3,8 @@
 Full spec: docs/spec.md. Background: docs/context.md. Read the relevant spec section before building a screen.
 
 ## Hard rules
-- 100% free: no billing library, no entitlement checks, no "premium" flags, no ads, no tracking SDKs.
-- Original name, copy, colours and art. Exception (user decision 2026-11-25): free-licence Unsplash stock photos on Home, bundled in res/drawable-nodpi and listed in feature/home/HomePhotos.kt with photographer and source (Unsplash License: no credit needed, none shown in the app). Add any new photo there too.
+- Free for now; subscriptions come later (user decision 2026-11-25, docs/decisions.md). Until that session: no billing library, entitlement checks or "premium" flags in code, and no paywalls or upsell copy. Never: ads or tracking SDKs. When subscriptions are built, use Google Play Billing only, and update the privacy strings, docs/privacy-inventory.md, docs/network-calls.md, docs/data-safety.md and web/terms/ in the same change.
+- Original name, copy, colours and art. Exception (user decision 2026-11-25): free-licence Unsplash stock photos on Home, plans and the onboarding welcome, bundled in res/drawable-nodpi and listed in feature/home/HomePhotos.kt with photographer and source (Unsplash License: no credit needed, none shown in the app). Add any new photo there too.
 
 ## Privacy & network (decided 2026-11-18; reasons in docs/decisions.md)
 - No accounts, no sign-in, no sync. All user data stays on the device. A new phone is covered by Android Auto Backup plus manual export/import (S9 Data & backup, Session 29).
@@ -25,9 +25,9 @@ Full spec: docs/spec.md. Background: docs/context.md. Read the relevant spec sec
 - [ ] Session 31c: wrap-up. Done: `qa` build type + docs/qa.md (checklist, size: AAB 18.3 MB, APK 13.9 MB), secrets scan of history (clean), docs/data-safety.md. All 63 instrumented tests pass on an SM-M146B (fixed Spanish book names showing in English: BookNames used a Resources sharing the AssetManager). qa run on the phone: onboarding (Spanish), feed, picker. Left: the rest of the docs/qa.md checklist (reminder, widget, Community test vote, backup restore, upgrade), by hand
 - [x] Verse of the Day (H1 card + widget mode; definition in docs/spec.md)
 - [x] H1 Home finished: Today's Reading (plans pager, Continue reading) and Verse Search (wheels + TalkBack dropdowns); card order in docs/spec.md
-- [x] S7 Help & feedback + Report a problem (email intent only; set `supportEmail` in app/build.gradle.kts before release)
-- [x] B8 Verse study from the feed (B7 "Study this verse", VOTD card), shared D2/B8 StudySession + StudyStateContent; debug-only study import (src/debug)
-- [x] S5 Widget guide, S8 Legal (privacy, licences, sources, Licensee library list), S1 rows, docs/privacy-inventory.md, web/privacy/ (generated; host on a separate Firebase site, see web/README.md). Lawyer review list in docs/privacy-inventory.md
+- [x] S7 Help & feedback + Report a problem (email intent only; support address bible.scroll.info@gmail.com, `supportEmail` in app/build.gradle.kts)
+- [x] B8 Verse study from the feed (B7 "Study this verse", VOTD card): since 2026-11-25 these open the D2 study page (the sheet is gone), StudySession + StudyStateContent; debug-only study import (src/debug)
+- [x] S5 Widget guide, S8 Legal (privacy, licences, sources, Licensee library list), S1 rows, docs/privacy-inventory.md, web/ public site at https://biblescroll.web.app (privacy generated, terms + support hand-written; deploy per web/README.md). Lawyer review list in docs/privacy-inventory.md
 - [x] Verse scrubber (B1/B2/H11): segmented capsule track driven by the pager's continuous position, grab the active capsule to scrub, tap to jump, S2 Always / Only while scrolling / Off (spec "Verse scrubber", decisions #24). Screenshot and contrast tests per reading background
 - [ ] Session 32: TBD
 - [x] Session 33: C1/C2 Community anonymous monthly vote: local CommunityVote table (user.db v10) + Firestore REST add-one counter (backend/: rules, emulator tests need JDK 21, seed script). Fill pipeline/community/ministries.json with real ministries before release

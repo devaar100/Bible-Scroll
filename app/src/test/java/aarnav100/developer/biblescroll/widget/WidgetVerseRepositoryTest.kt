@@ -49,6 +49,15 @@ class WidgetVerseRepositoryTest {
     }
 
     @Test
+    fun nextVerseCrossesChaptersAndBooksAndIsNullAtTheEnd() = runTest {
+        assertEquals(VerseRef(43, 3, 15), repo.display.first().nextRef) // Psalm 119:105 -> next verse in the fake Bible
+        repo.setWidgetVerse(john316, "WEB")
+        assertEquals(VerseRef(43, 3, 17), repo.display.first().nextRef)
+        repo.setWidgetVerse(VerseRef(43, 14, 6), "WEB")
+        assertNull(repo.display.first().nextRef)
+    }
+
+    @Test
     fun everyChangeRefreshes() = runTest {
         repo.setWidgetVerse(john316, "WEB")
         repo.setWidgetVerse(VerseRef(1, 1, 1), "SHORT")
@@ -100,6 +109,7 @@ class WidgetVerseRepositoryTest {
         assertTrue(display.isVerseOfTheDay)
         assertEquals(john316, display.ref) // 03-16 in the fake list
         assertEquals("John 3:16", display.reference)
+        assertEquals(VerseRef(43, 3, 17), display.nextRef)
         assertEquals(1, refresher.refreshes)
         // Inexact alarm just after the next local midnight.
         assertEquals(ZonedDateTime.of(2028, 3, 17, 0, 1, 0, 0, chicago), scheduler.scheduledAt)

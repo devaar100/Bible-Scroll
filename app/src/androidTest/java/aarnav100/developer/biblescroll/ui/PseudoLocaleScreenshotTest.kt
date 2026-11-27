@@ -1,5 +1,11 @@
 package aarnav100.developer.biblescroll.ui
 
+import aarnav100.developer.biblescroll.data.widgetask.WidgetAsk
+import aarnav100.developer.biblescroll.feature.widgetask.HomeWidgetCard
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskUi
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetFeedCard
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetMomentContent
+import aarnav100.developer.biblescroll.ui.theme.ReadingTheme
 import aarnav100.developer.biblescroll.data.bible.model.Verse
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
 import aarnav100.developer.biblescroll.data.settings.AppSettings
@@ -43,7 +49,7 @@ import aarnav100.developer.biblescroll.core.content.model.TextBasis
 import aarnav100.developer.biblescroll.core.content.model.Word
 import aarnav100.developer.biblescroll.feature.study.CrossReferenceUi
 import aarnav100.developer.biblescroll.feature.study.StudyUiState
-import aarnav100.developer.biblescroll.feature.study.VerseStudyContent
+import aarnav100.developer.biblescroll.feature.discover.DeepStudyBody
 import aarnav100.developer.biblescroll.feature.community.CommunityContent
 import aarnav100.developer.biblescroll.feature.community.CommunitySamples
 import aarnav100.developer.biblescroll.feature.community.HistoryContent
@@ -212,11 +218,21 @@ class PseudoLocaleScreenshotTest {
         ),
         crossReferences = listOf(CrossReferenceUi(VerseRef(62, 4, 9), "1 John 4:9", "In this was manifested the love of God.", "love")),
     )
-    @Test fun verseStudy() = shot("b8_verse_study", heightDp = 1600) {
-        VerseStudyContent(studyState(hidden = false), "John 3:16", {}, {}, {}, {}, {}, {})
+    @Test fun verseStudy() = shot("d2_verse_study", heightDp = 1600) {
+        DeepStudyBody(studyState(hidden = false), "John 3:16", null, {}, {}, {}, {})
     }
-    @Test fun verseStudyHiddenAi() = shot("b8_verse_study_hide_ai", heightDp = 1100) {
-        VerseStudyContent(studyState(hidden = true), "John 3:16", {}, {}, {}, {}, {}, {})
+    @Test fun verseStudyHiddenAi() = shot("d2_verse_study_hide_ai", heightDp = 1100) {
+        DeepStudyBody(studyState(hidden = true), "John 3:16", null, {}, {}, {}, {})
+    }
+
+    @Test fun widgetAskMoment() = shot("widget_ask_moment", heightDp = 520) {
+        WidgetMomentContent(WidgetAskUi(WidgetAsk.LIKES, VerseRef(19, 23, 1)), "Psalm 23:1", {}, {}, {})
+    }
+    @Test fun widgetAskFeedCard() = shot("widget_ask_feed_card", heightDp = 720, dark = true) {
+        ReadingTheme { WidgetFeedCard("The Lord is my shepherd; I shall lack nothing.", "Psalm 23:1", {}, {}) }
+    }
+    @Test fun widgetAskHomeCard() = shot("widget_ask_home_card", heightDp = 460) {
+        HomeWidgetCard("The Lord is my shepherd; I shall lack nothing.", "Psalm 23:1", {}, {})
     }
 
     @Test fun legal() = shot("s8_legal", heightDp = 2400) {
@@ -229,7 +245,7 @@ class PseudoLocaleScreenshotTest {
             onBack = {}, onOpenLicence = {}, onReport = {},
         )
     }
-    @Test fun widgetGuide() = shot("s5_widget_guide", heightDp = 1400) {
+    @Test fun widgetGuide() = shot("s5_widget_guide", heightDp = 1800) {
         WidgetGuideContent(
             WidgetGuideUiState(preview = WidgetDisplay(VerseRef(19, 119, 105), "Your word is a lamp to my feet, and a light for my path.", "Psalm 119:105", "WEB"), placed = false, canPin = true),
             onBack = {}, onPin = {},

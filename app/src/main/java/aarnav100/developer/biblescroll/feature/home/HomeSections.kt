@@ -89,7 +89,7 @@ private fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints 
 }
 
 @Composable
-private fun PlanCard(plan: PlanSummary, onClick: () -> Unit) {
+internal fun PlanCard(plan: PlanSummary, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         shape = AppShapes.medium,

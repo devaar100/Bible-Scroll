@@ -5,6 +5,7 @@ import aarnav100.developer.biblescroll.data.plans.PlanImporter
 import aarnav100.developer.biblescroll.data.settings.AppLanguage
 import aarnav100.developer.biblescroll.data.reminder.ReminderNotifier
 import aarnav100.developer.biblescroll.data.reminder.ReminderScheduler
+import aarnav100.developer.biblescroll.widget.WidgetRedraws
 import aarnav100.developer.biblescroll.widget.WidgetVerseRepository
 import aarnav100.developer.biblescroll.data.community.CommunityRepository
 import aarnav100.developer.biblescroll.data.community.CommunityVoteWorker
@@ -34,6 +35,7 @@ class BibleScrollApplication : Application(), Configuration.Provider {
     @Inject lateinit var bundledDevotionals: BundledDevotionals
     @Inject lateinit var planImporter: PlanImporter
     @Inject lateinit var widgetVerses: WidgetVerseRepository
+    @Inject lateinit var widgetRedraws: WidgetRedraws
     @Inject lateinit var community: CommunityRepository
     @Inject lateinit var workerFactory: HiltWorkerFactory
 
@@ -67,6 +69,14 @@ class BibleScrollApplication : Application(), Configuration.Provider {
                 widgetVerses.syncMidnightUpdate()
             } catch (e: Exception) {
                 Log.e("BibleScrollApp", "Couldn't arm the Verse of the Day widget redraw", e)
+            }
+        }
+        // Widget: redraw when the reading background, accent or the widget verse's like changes in the app.
+        appScope.launch {
+            try {
+                widgetRedraws.run()
+            } catch (e: Exception) {
+                Log.e("BibleScrollApp", "Stopped redrawing the widget on settings changes", e)
             }
         }
         // Community votes saved while offline: send them once there's a network (WorkManager).

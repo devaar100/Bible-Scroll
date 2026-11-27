@@ -118,6 +118,37 @@
     <string name="widget_add_to_home">Add to home screen</string>
     <string name="widget_cancel">Cancel</string>
     <string name="widget_updated">Widget verse updated</string>
+    <!-- Large widget (4x3) buttons under the verse -->
+    <string name="widget_like">Like</string>
+    <string name="widget_next">Next</string>
+    <string name="widget_study">Study</string>
+    <!-- TalkBack for the large widget's buttons: %1$s = verse reference, e.g. "John 3:16" -->
+    <string name="widget_like_cd">Like %1$s</string>
+    <string name="widget_unlike_cd">Remove like from %1$s</string>
+    <string name="widget_next_cd">Open the next verse in the Bible</string>
+    <string name="widget_study_cd">Study %1$s</string>
+    <!-- Widget picker preview (sample widget): Psalm 119:105 in the WEB, and its reference with the translation -->
+    <string name="widget_preview_verse">Your word is a lamp to my feet, and a light for my path.</string>
+    <string name="widget_preview_reference">Psalms 119:105 · WEB</string>
+    <!-- Widget asks (feature/widgetask): feed card, moments, reminder line, Home card -->
+    <string name="widget_ask_feed_label">Your home screen</string>
+    <string name="widget_ask_feed_title">See a verse every time you unlock</string>
+    <string name="widget_ask_feed_body">The verse you’re reading, or a new one each day.</string>
+    <string name="widget_ask_feed_swipe">Swipe up to keep reading</string>
+    <string name="widget_ask_add">Add widget</string>
+    <string name="widget_ask_not_now">Not now</string>
+    <string name="widget_ask_stop">Don’t ask again</string>
+    <string name="widget_ask_close">Close</string>
+    <string name="widget_ask_likes_title">Keep a verse you love in sight</string>
+    <string name="widget_ask_plan_title">Keep today’s reading with you</string>
+    <string name="widget_ask_streak_title">Make it part of every day</string>
+    <!-- %1$s = verse reference, e.g. "Psalm 23:1" -->
+    <string name="widget_ask_verse_body">Put %1$s on your home screen.</string>
+    <string name="widget_ask_votd_body">A new verse on your home screen every day.</string>
+    <string name="widget_ask_reminder_text">Don’t wait for the reminder.</string>
+    <string name="widget_ask_reminder_link">Add the widget</string>
+    <string name="widget_ask_home_title">A verse on your home screen</string>
+    <string name="widget_ask_home_body">Changes every day. Tap it to keep reading.</string>
 
     <!-- Verse of the Day (H1 Home card, widget) -->
     <string name="votd_title">Verse of the Day</string>
@@ -141,7 +172,6 @@
     <string name="picker_old_testament">Old Testament</string>
     <string name="picker_new_testament">New Testament</string>
     <string name="picker_no_match">No books match “%1$s”</string>
-    <string name="picker_current_book">Current book</string>
     <plurals name="picker_chapter_count">
         <item quantity="one">%d chapter</item>
         <item quantity="other">%d chapters</item>
@@ -177,7 +207,6 @@
     <string name="translations_no_red_letters">This translation doesn’t mark the words of Jesus, so none are shown in red.</string>
     <!-- Onboarding (O2-O8) -->
     <string name="onb_promise">Swap a few minutes of scrolling for a verse that stays with you.</string>
-    <string name="onb_promise_detail">Free to use. No ads, no account.</string>
     <string name="onb_get_started">Get started</string>
     <string name="onb_continue">Continue</string>
     <string name="onb_bible_title">Which Bible would you like to read?</string>
@@ -195,10 +224,11 @@
     <string name="onb_tour_reminder_body">Pick a time and we\'ll send you one verse. Nothing more.</string>
     <string name="onb_tour_discover_title">Study any verse</string>
     <string name="onb_tour_discover_body">In Discover, tap a card to open its study. Double-tap to like it, press and hold to copy.</string>
+    <string name="onb_tour_discover_hook">God’s love reaches the whole world: he gave his only Son so that anyone who trusts him has life that never ends.</string>
+    <string name="onb_tour_discover_fact">Jesus said this at night to Nicodemus, a respected teacher who came to him with questions.</string>
     <string name="onb_tour_discover_theme">Love</string>
     <string name="onb_tour_done">Done</string>
     <string name="settings_tour">Take the app tour</string>
-    <string name="settings_tour_summary">See how the app works again</string>
     <string name="onb_goal_title">What do you want from five minutes a day?</string>
     <string name="onb_goal_peace">Peace</string>
     <string name="onb_goal_peace_detail">A calmer moment in a busy day</string>
@@ -349,8 +379,6 @@
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>
     </plurals>
-    <string name="library_group_studies">Studies</string>
-    <string name="library_group_bible">Bible</string>
     <string name="library_saved_studies">Saved studies</string>
     <string name="library_studied">Studied</string>
     <string name="library_liked_bookmarked">Liked &amp; bookmarked</string>
@@ -409,7 +437,6 @@
 
     <!-- H8-H10 Reading plans -->
     <string name="plans_title">Reading plans</string>
-    <string name="plans_home_body">Short, steady plans for every season</string>
     <string name="plans_my_plans">My plans</string>
     <string name="plans_start_here">Start here</string>
     <string name="plans_build_title">Build your own plan</string>
@@ -436,7 +463,6 @@
     <string name="plans_start">Start plan</string>
     <string name="plans_start_again">Start again</string>
     <string name="plans_finished_before">You\'ve finished this plan before. Lovely to read it again.</string>
-    <string name="plans_in_progress">In progress</string>
     <string name="plans_reminder_at">Reminder at %1$s</string>
     <string name="plans_days_heading">Days</string>
     <string name="plans_day_number">Day %1$d</string>
@@ -547,7 +573,6 @@
     <string name="devo_archive_missing">Not available yet</string>
     <string name="devo_not_read">Not read</string>
     <string name="devo_read_today">Read today</string>
-    <string name="devo_tomorrow">Tomorrow\'s devotional</string>
     <string name="devo_tomorrow_in">Tomorrow\'s devotional in %1$s</string>
     <string name="devo_series_day">%1$s · Day %2$d of %3$d</string>
     <string name="devo_start">Start</string>
@@ -684,7 +709,6 @@
 
     <!-- S7 Help & feedback -->
     <string name="help_title">Help &amp; feedback</string>
-    <string name="help_summary">Report a problem, send feedback, common questions</string>
     <string name="help_report_summary">Something wrong in a study, devotional, plan or the app</string>
     <string name="help_feedback">Send feedback</string>
     <string name="help_feedback_summary">Ideas, praise or anything else</string>
@@ -795,8 +819,6 @@
     <string name="actions_study">Study this verse</string>
     <string name="study_section_ai">AI-assisted</string>
     <string name="study_hidden_data_note">AI-written sections are hidden. Showing the original language, cross references and sources.</string>
-    <string name="study_save_study">Save study</string>
-    <string name="study_study_saved">Study saved</string>
     <string name="study_word_details">Word details</string>
     <!-- TalkBack for a word chip: %1$s = transliteration, %2$s = meaning here -->
     <string name="study_word_cd">%1$s: %2$s</string>
@@ -839,14 +861,13 @@
     <string name="privacy_children">The app is for a general audience. It doesn’t ask anyone, including children, for personal information. If you think a child has emailed us personal information, write to us and we’ll delete it.</string>
     <string name="privacy_contact_title">Who we are and how to contact us</string>
     <!-- %1$s = the developer's name -->
-    <string name="privacy_who">Bible Scroll is made by %1$s, an independent developer, who is responsible for the personal data described on this page.</string>
+    <string name="privacy_who">The app is made by %1$s, an independent developer in India, which is responsible for the personal data described on this page.</string>
     <!-- %1$s = support email address -->
     <string name="privacy_contact">Questions about privacy: %1$s</string>
     <string name="privacy_changes">If this changes, we’ll update this page and the app before the change takes effect.</string>
 
     <!-- S8 Legal -->
     <string name="legal_title">Legal</string>
-    <string name="legal_summary">Privacy, licences and sources</string>
     <string name="legal_translations">Scripture translations</string>
     <string name="legal_licence">Licence</string>
     <string name="legal_attribution">Attribution</string>
@@ -879,7 +900,6 @@
 
     <!-- S5 Widget guide -->
     <string name="widget_guide_title">Widget guide</string>
-    <string name="widget_guide_summary">Put a verse on your home screen</string>
     <string name="widget_guide_intro">The Verse widget shows a verse on your home screen. Tap it to open that verse in the app.</string>
     <string name="widget_guide_fixed_body">Shows the verse you choose until you change it. In the Bible feed, open Verse actions and choose Set as widget verse.</string>
     <string name="widget_guide_votd_body">Shows the Verse of the Day, which changes just after midnight. Choose it from the Verse of the Day card on Home, or under Set as widget verse.</string>
@@ -892,6 +912,14 @@
     <string name="widget_guide_step2">Tap Widgets.</string>
     <!-- %1$s = app name -->
     <string name="widget_guide_step3">Find %1$s, then touch and hold the Verse widget and drag it onto your home screen.</string>
+    <string name="widget_guide_sizes_title">Sizes</string>
+    <string name="widget_guide_sizes_body">Touch and hold the widget on your home screen, then drag its edges to make it bigger or smaller.</string>
+    <string name="widget_guide_size_small">Small</string>
+    <string name="widget_guide_size_small_body">Two lines of the verse</string>
+    <string name="widget_guide_size_medium">Medium</string>
+    <string name="widget_guide_size_medium_body">The verse and its reference. It starts at this size.</string>
+    <string name="widget_guide_size_large">Large</string>
+    <string name="widget_guide_size_large_body">Adds Like, Next and Study</string>
 
     <!-- S7 Privacy row -->
     <string name="help_privacy_summary">What the app keeps on your phone, and what leaves it</string>
@@ -915,7 +943,6 @@
     </plurals>
     <!-- %1$s = date -->
     <string name="home_plan_starts">Starts %1$s</string>
-    <string name="home_plan_caught_up">You’re up to date. The next day is here if you’d like to read ahead.</string>
     <string name="home_plan_day_of">Day %1$d of %2$d</string>
     <string name="home_plan_day_done">Day %1$d done</string>
     <string name="home_greeting_morning">Good morning</string>
@@ -926,10 +953,6 @@
     <string name="home_library_open">Open</string>
     <string name="home_library_bookmarks">Bookmarks</string>
     <string name="home_library_studies">Studies</string>
-    <plurals name="home_plan_minutes">
-        <item quantity="one">About %1$d minute</item>
-        <item quantity="other">About %1$d minutes</item>
-    </plurals>
     <string name="home_plan_read_day">Read now</string>
     <string name="home_plan_read_ahead">Read ahead</string>
     <string name="home_plan_preview">Take a look</string>
@@ -950,4 +973,15 @@
     <string name="home_wheel_previous">Previous</string>
     <string name="home_wheel_next">Next</string>
     <string name="home_verse_search_read">Read</string>
+    <!-- Remaining pages restyle (2026-11-25) -->
+    <string name="settings_group_reading">Reading</string>
+    <string name="settings_group_data">Your data</string>
+    <string name="settings_group_help">Help</string>
+    <string name="settings_group_look">Look</string>
+    <string name="library_group_history">History</string>
+    <plurals name="library_studied_summary">
+        <item quantity="one">%d verse you\'ve studied</item>
+        <item quantity="other">%d verses you\'ve studied</item>
+    </plurals>
+    <string name="devo_passages_label">Today\'s passages</string>
 </resources>

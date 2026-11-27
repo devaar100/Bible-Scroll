@@ -85,18 +85,18 @@ class DeepStudyViewModelTest {
     }
 
     @Test
-    fun hiddenStudiesShowTheExplanationAndDownloadNothing() = runTest {
+    fun hiddenStudiesStillLoadForTheirDataSections() = runTest {
         settings.setHideAiStudies(true)
         content.publish("JHN", 43, sampleStudy("JHN.3.16"))
         val vm = viewModel()
         advanceUntilIdle()
-        assertTrue(vm.uiState.value.hidden)
-        assertTrue(content.api.downloads.isEmpty())
+        assertTrue(vm.uiState.value.hidden) // StudyBody(showProse = false): original language, cross refs, sources only
+        assertTrue(vm.uiState.value.study is StudyState.Available)
         assertFalse(userData.studyMarks(ref).first().studied)
         vm.showStudies()
         advanceUntilIdle()
         assertFalse(vm.uiState.value.hidden)
-        assertTrue(vm.uiState.value.study is StudyState.Available)
+        assertFalse(settings.settings.first().hideAiStudies)
     }
 
     @Test

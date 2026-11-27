@@ -77,13 +77,15 @@ fun VerseOfTheDayCard(
     onCopy: () -> Unit,
     onStudy: () -> Unit,
     modifier: Modifier = Modifier,
+    /** No widget placed yet: the menu offers "Add to home screen" instead of "Set as widget verse". */
+    addToHome: Boolean = false,
 ) {
     val jesusColor = BibleScrollTheme.extendedColors.wordsOfJesus
     val text = remember(votd.verse, jesusColor) { votd.verse.redLetterText(jesusColor).withoutOpeningQuote() }
     val title = stringResource(R.string.votd_title)
     val readLabel = stringResource(R.string.votd_read_in_context)
     val shareLabel = stringResource(R.string.actions_share_image)
-    val widgetLabel = stringResource(R.string.actions_widget_verse)
+    val widgetLabel = stringResource(if (addToHome) R.string.widget_add_to_home else R.string.actions_widget_verse)
     val copyLabel = stringResource(R.string.feed_copy)
     val studyLabel = stringResource(R.string.actions_study)
     val fallback = if (votd.fellBack) {

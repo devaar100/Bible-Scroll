@@ -133,7 +133,7 @@ internal fun FeatureTourStep(
                     when (page) {
                         TourPage.Feed -> FeedDemo(tour.feed, active)
                         TourPage.Like -> LikeDemo(tour.liked, active)
-                        TourPage.Discover -> DiscoverDemo(tour.card, active)
+                        TourPage.Discover -> DiscoverDemo(tour.card, tour.cardRelated, active)
                         TourPage.Share -> ShareDemo(tour.card, active)
                         TourPage.Reminder -> ReminderDemo(tour.reminder, active)
                     }
@@ -285,8 +285,14 @@ private fun DemoVersePage(verse: ShownVerse, liked: Boolean) {
  * fades in, and back to the card. Built from the real DiscoverCard and study header.
  */
 @Composable
-private fun DiscoverDemo(verse: ShownVerse?, active: Boolean) {
+private fun DiscoverDemo(
+    verse: ShownVerse?,
+    related: List<aarnav100.developer.biblescroll.feature.discover.RelatedVerse>,
+    active: Boolean,
+) {
     verse ?: return
+    val hook = stringResource(R.string.onb_tour_discover_hook)
+    val fact = stringResource(R.string.onb_tour_discover_fact)
     var studying by remember { mutableStateOf(false) }
     var tapping by remember { mutableStateOf(false) }
     LaunchedEffect(active) {
@@ -314,7 +320,7 @@ private fun DiscoverDemo(verse: ShownVerse?, active: Boolean) {
                         StudyVerseHeader(verse.reference(), verse.verse, theme = stringResource(R.string.onb_tour_discover_theme))
                         Spacer(Modifier.height(28.dp))
                         DemoLabel(stringResource(R.string.study_meaning), MaterialTheme.colorScheme.onSurfaceVariant)
-                        DemoLines(listOf(1f, 0.92f, 0.6f))
+                        Text(hook, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(Modifier.height(20.dp))
                         Column(
                             Modifier
@@ -324,7 +330,7 @@ private fun DiscoverDemo(verse: ShownVerse?, active: Boolean) {
                                 .padding(16.dp),
                         ) {
                             DemoLabel(stringResource(R.string.study_did_you_know), MaterialTheme.colorScheme.primary)
-                            DemoLines(listOf(0.95f, 0.7f))
+                            Text(fact, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 } else {
@@ -334,13 +340,14 @@ private fun DiscoverDemo(verse: ShownVerse?, active: Boolean) {
                         reference = verse.reference(),
                         translationId = verse.verse.translationId,
                         verse = verse.verse,
-                        hook = null,
-                        fact = null,
+                        hook = hook,
+                        fact = fact,
                         dataLine = null,
                         aiHidden = false,
                         liked = false,
                         bookmarked = false,
                         hasNote = false,
+                        related = related,
                     )
                     Box(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 72.dp)) {
                         DiscoverCard(ui, DiscoverSamples.noActions, Modifier.fillMaxSize())
@@ -369,20 +376,6 @@ private fun DemoLabel(text: String, color: Color) {
     Spacer(Modifier.height(10.dp))
 }
 
-/** Soft placeholder lines standing in for study text (the demo shows the shape, not real commentary). */
-@Composable
-private fun DemoLines(widths: List<Float>) {
-    widths.forEach { w ->
-        Box(
-            Modifier
-                .fillMaxWidth(w)
-                .height(10.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)),
-        )
-        Spacer(Modifier.height(8.dp))
-    }
-}
 
 /** The share card, trying on each background in turn. */
 @Composable

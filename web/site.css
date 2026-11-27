@@ -1,0 +1,81 @@
+/* The public site's one stylesheet (every page, including the generated privacy pages). Colours and fonts follow the
+   app: Paper / Charcoal neutrals, the default Amber accent, Literata for headings and Scripture, Inter for text.
+   Fonts are served from this site (no third-party requests). */
+@font-face { font-family: "Literata"; src: url("/fonts/literata.ttf") format("truetype"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  color-scheme: light dark;
+  --bg: #FAF6EF; --card: #F0EAE0; --text: #1F1B17; --muted: #5A524A; --line: #D8CFC3;
+  --accent: #825400; --on-accent: #FFFFFF;
+  --verse-bg: #1B1A19; --verse-text: #ECE6DF; --verse-ref: #F0C062;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1B1A19; --card: #262423; --text: #ECE6DF; --muted: #B9B1A8; --line: #3B3937;
+    --accent: #F0C062; --on-accent: #2B1C00;
+    --verse-bg: #FAF6EF; --verse-text: #1F1B17; --verse-ref: #825400;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+.wrap { max-width: 44rem; margin: 0 auto; padding: 0 20px; }
+
+/* Header: logo, name, page links */
+header.top { border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; margin-right: auto; }
+.brand img { width: 36px; height: 36px; border-radius: 9px; }
+.brand span { font: 600 1.15rem/1 Literata, Georgia, serif; }
+nav.links { display: flex; gap: 18px; font-size: .95rem; flex-wrap: wrap; }
+nav.links a { color: var(--muted); text-decoration: none; }
+nav.links a:hover, nav.links a[aria-current="page"] { color: var(--text); }
+nav.links a[aria-current="page"] { font-weight: 600; }
+
+main { padding: 40px 0 56px; }
+h1, h2, h3 { font-family: Literata, Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.3rem; line-height: 1.3; margin: 36px 0 8px; }
+p { margin: 0 0 14px; }
+ul { margin: 0 0 14px; padding-left: 1.2rem; }
+li { margin: 6px 0; }
+.label { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.meta { color: var(--muted); font-size: .9rem; }
+.lead { font-size: 1.12rem; color: var(--muted); }
+
+/* Home */
+.hero { text-align: center; padding: 16px 0 8px; }
+.hero img { width: 96px; height: 96px; border-radius: 22px; }
+.hero h1 { font-size: 2.4rem; margin: 22px auto 12px; max-width: 18ch; }
+.hero .lead { max-width: 32rem; margin: 0 auto; }
+.soon { display: inline-block; margin-top: 24px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; font-size: .9rem; }
+.verse { margin: 40px 0 8px; padding: 32px 28px; border-radius: 28px; background: var(--verse-bg); color: var(--verse-text); }
+.verse p { font: 400 1.45rem/1.45 Literata, Georgia, serif; margin: 0 0 16px; }
+.verse cite { font-style: normal; font-size: .95rem; font-weight: 500; color: var(--verse-ref); }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+.feature { background: var(--card); border-radius: 20px; padding: 20px; }
+.feature h3 { font-size: 1.05rem; margin: 0 0 6px; }
+.feature p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.55; }
+
+/* Legal pages: section cards keep long text readable */
+.doc h2 { font-size: 1.15rem; margin-top: 32px; }
+.doc .lang { float: right; font-size: .9rem; }
+
+footer.bottom { border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+footer.bottom .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 20px; padding-bottom: 32px; }
+footer.bottom a { color: var(--muted); }
+footer.bottom .spacer { margin-right: auto; }
+
+@media (max-width: 480px) {
+  h1 { font-size: 1.75rem; }
+  .hero h1 { font-size: 1.9rem; }
+  .verse { padding: 24px 20px; border-radius: 20px; }
+  .verse p { font-size: 1.25rem; }
+  nav.links { gap: 14px; font-size: .9rem; }
+  .features { grid-template-columns: 1fr; }
+}

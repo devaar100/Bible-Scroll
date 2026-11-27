@@ -79,9 +79,12 @@ fun HelpScreen(onBack: () -> Unit, onOpenPrivacy: () -> Unit) {
 fun HelpContent(onBack: () -> Unit, onReport: () -> Unit, onFeedback: () -> Unit, onPrivacy: () -> Unit = {}) {
     var open by rememberSaveable { mutableStateOf<HelpTopic?>(null) }
     SettingsPage(title = stringResource(R.string.help_title), onBack = onBack) {
-        NavRow(Icons.Outlined.Flag, stringResource(R.string.report_title), stringResource(R.string.help_report_summary), onReport)
-        NavRow(Icons.Outlined.MailOutline, stringResource(R.string.help_feedback), stringResource(R.string.help_feedback_summary), onFeedback)
-        NavRow(Icons.Outlined.Lock, stringResource(R.string.privacy_title), stringResource(R.string.help_privacy_summary), onPrivacy)
+        SettingsGroup(
+            null,
+            { NavRow(Icons.Outlined.Flag, stringResource(R.string.report_title), stringResource(R.string.help_report_summary), onReport) },
+            { NavRow(Icons.Outlined.MailOutline, stringResource(R.string.help_feedback), stringResource(R.string.help_feedback_summary), onFeedback) },
+            { NavRow(Icons.Outlined.Lock, stringResource(R.string.privacy_title), stringResource(R.string.help_privacy_summary), onPrivacy) },
+        )
         SectionHeader(stringResource(R.string.help_faq_header))
         HelpTopic.entries.forEach { topic ->
             FaqItem(topic, expanded = open == topic, onToggle = { open = if (open == topic) null else topic })

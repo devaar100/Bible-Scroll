@@ -37,8 +37,8 @@ class DeepStudyViewModel @Inject constructor(
         checkNotNull(savedState.get<Int>("verse")),
     )
 
-    /** With Hide AI studies on, D2 shows only an explanation and never starts a download. */
-    private val session = StudySession(ref, viewModelScope, studies, userData, settings, bible, readerPreferences, loadWhenHidden = false)
+    /** With Hide AI studies on, D2 still loads the study and shows only its data sections (cross references, words). */
+    private val session = StudySession(ref, viewModelScope, studies, userData, settings, bible, readerPreferences, loadWhenHidden = true)
 
     val uiState: StateFlow<DeepStudyUiState> = session.uiState
 

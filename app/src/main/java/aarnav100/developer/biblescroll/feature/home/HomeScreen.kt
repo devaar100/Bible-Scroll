@@ -1,5 +1,10 @@
 package aarnav100.developer.biblescroll.feature.home
 
+import aarnav100.developer.biblescroll.data.widgetask.WidgetAsk
+import aarnav100.developer.biblescroll.feature.widgetask.HomeWidgetCard
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskViewModel
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetMomentHost
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import java.util.Locale
@@ -13,8 +18,6 @@ import aarnav100.developer.biblescroll.feature.plans.PlansBrowserViewModel
 import aarnav100.developer.biblescroll.feature.plans.PlansBrowserUiState
 import aarnav100.developer.biblescroll.feature.library.LibraryScreen
 import aarnav100.developer.biblescroll.feature.streak.StreakUiState
-import aarnav100.developer.biblescroll.feature.study.VerseStudySheet
-import aarnav100.developer.biblescroll.feature.study.VerseStudyViewModel
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.feature.devotionals.DevotionalHomeCards
 import aarnav100.developer.biblescroll.feature.library.LibraryViewModel
@@ -89,15 +92,16 @@ fun HomeScreen(
     onOpenDevotional: (date: String) -> Unit,
     onOpenDevotionalArchive: () -> Unit,
     onOpenPlanDay: (enrollmentId: String, day: Int) -> Unit,
+    onOpenStudy: (aarnav100.developer.biblescroll.data.bible.model.VerseRef) -> Unit,
     modifier: Modifier = Modifier,
     libraryViewModel: LibraryViewModel = hiltViewModel(),
     streakViewModel: StreakViewModel = hiltViewModel(),
     votdViewModel: VerseOfTheDayViewModel = hiltViewModel(),
     sheetsViewModel: VerseSheetsViewModel = hiltViewModel(),
-    studyViewModel: VerseStudyViewModel = hiltViewModel(),
     readingViewModel: TodaysReadingViewModel = hiltViewModel(),
     searchViewModel: VerseSearchViewModel = hiltViewModel(),
     plansViewModel: PlansBrowserViewModel = hiltViewModel(),
+    widgetAskViewModel: WidgetAskViewModel = hiltViewModel(),
 ) {
     val plansState by plansViewModel.uiState.collectAsStateWithLifecycle()
     val reading by readingViewModel.items.collectAsStateWithLifecycle()
@@ -108,10 +112,19 @@ fun HomeScreen(
     val bookNames by votdViewModel.bookNames.collectAsStateWithLifecycle()
     var showStreak by rememberSaveable { mutableStateOf(false) }
     // A new day (or time zone) while the app was in the background shows on return.
+    // Widget: "Add to home screen" while none is placed; re-read on return (the reader may have added or removed it).
+    var canAddWidget by remember { mutableStateOf(false) }
+    val context0 = LocalContext.current
     LifecycleResumeEffect(votdViewModel) {
         votdViewModel.onResume()
+        canAddWidget = sheetsViewModel.canAddToHome()
+        widgetAskViewModel.onHomeShown(daysSinceInstall(context0))
         onPauseOrDispose { }
     }
+    // Widget asks on Home: the 3-day streak moment, and the day-7 fallback card.
+    val streakDays = (streak as? StreakUiState.Ready)?.current
+    LaunchedEffect(streakDays) { streakDays?.let(widgetAskViewModel::onStreak) }
+    val widgetAsk by widgetAskViewModel.shown.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -144,10 +157,22 @@ fun HomeScreen(
                     votd = today,
                     onReadInContext = votdViewModel::readInContext,
                     onShareImage = { sheetsViewModel.openShareImage(today.verse) },
-                    onSetWidget = { sheetsViewModel.openWidgetConfirm(today.verse, WidgetMode.VERSE_OF_THE_DAY) },
+                    onSetWidget = {
+                        if (canAddWidget) sheetsViewModel.addToHomeScreen(today.verse, WidgetMode.VERSE_OF_THE_DAY)
+                        else sheetsViewModel.openWidgetConfirm(today.verse, WidgetMode.VERSE_OF_THE_DAY)
+                    },
+                    addToHome = canAddWidget,
                     onCopy = { copyAndConfirm(today.verse, today.reference, snackbarHostState) },
-                    onStudy = { studyViewModel.open(today.verse.ref) },
+                    onStudy = { onOpenStudy(today.verse.ref) },
                 )
+                if (widgetAsk?.ask == WidgetAsk.HOME_CARD) {
+                    HomeWidgetCard(
+                        verseText = today.verse.text,
+                        reference = today.reference,
+                        onAdd = widgetAskViewModel::add,
+                        onNotNow = widgetAskViewModel::dismiss,
+                    )
+                }
             }
             reading?.takeIf { it.isNotEmpty() }?.let { items ->
                 Column {
@@ -173,12 +198,13 @@ fun HomeScreen(
                 onSelectChapter = searchViewModel::selectChapter,
                 onSelectVerse = searchViewModel::selectVerse,
                 onRead = searchViewModel::read,
-                onStudy = { studyViewModel.open(search.selection) },
+                onStudy = { onOpenStudy(search.selection) },
             )
             HomeLibraryCard(library, onOpenLibrary = onOpenLibrary, onOpenList = onOpenLibraryList)
         }
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
     }
+    WidgetMomentHost(widgetAskViewModel, bookNames)
     // B10 share-as-image and the B11 widget dialog, shared with the feed.
     VerseSheets(
         viewModel = sheetsViewModel,
@@ -186,8 +212,6 @@ fun HomeScreen(
         screenSnackbar = snackbarHostState,
         copyAndConfirm = copyAndConfirm,
     )
-    // B8 for the Verse of the Day; "Go to verse" switches to the Bible tab.
-    VerseStudySheet(studyViewModel)
     if (showStreak) {
         StreakSheet(
             state = streak,
@@ -228,4 +252,12 @@ private fun HomeHeader(streak: StreakUiState, onStreak: () -> Unit, onOpenSettin
             Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+/** Whole days since the app was first installed on this phone (the Home widget card waits a week). */
+private fun daysSinceInstall(context: android.content.Context): Long = try {
+    val installed = context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
+    (System.currentTimeMillis() - installed) / 86_400_000L
+} catch (e: android.content.pm.PackageManager.NameNotFoundException) {
+    0L
 }

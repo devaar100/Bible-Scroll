@@ -1,10 +1,14 @@
 package aarnav100.developer.biblescroll
 
+import aarnav100.developer.biblescroll.data.reminder.ReminderNotifier
+import aarnav100.developer.biblescroll.feature.widgetask.ReminderWidgetAsk
 import aarnav100.developer.biblescroll.data.settings.AppLanguage
 import aarnav100.developer.biblescroll.feature.onboarding.OnboardingScreen
 import aarnav100.developer.biblescroll.ui.BibleScrollAppUi
 import aarnav100.developer.biblescroll.ui.DataErrorScreen
 import aarnav100.developer.biblescroll.ui.navigation.PendingPlanLink
+import aarnav100.developer.biblescroll.ui.navigation.PendingStudyLink
+import aarnav100.developer.biblescroll.ui.navigation.StudyLinks
 import aarnav100.developer.biblescroll.ui.navigation.PendingVerseLink
 import aarnav100.developer.biblescroll.ui.navigation.PlanLinks
 import aarnav100.developer.biblescroll.ui.navigation.VerseLinks
@@ -21,6 +25,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,6 +39,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var pendingPlanLink: PendingPlanLink
+
+    @Inject
+    lateinit var pendingStudyLink: PendingStudyLink
+
+    @Inject
+    lateinit var reminderWidgetAsk: ReminderWidgetAsk
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -83,10 +94,11 @@ class MainActivity : ComponentActivity() {
                 } else BibleScrollAppUi(
                     pendingVerse = pendingVerseLink,
                     pendingPlan = pendingPlanLink,
+                    pendingStudy = pendingStudyLink,
                     appDark = appDark,
                     onSystemBarsDark = { statusDark, navigationDark ->
-                        // Status bar follows what's under it (the feed's reading background on the
-                        // Bible tab); the navigation bar sits on app chrome (always dark on Discover).
+                        // Both bars follow what's under them: the feed's reading background on the
+                        // Bible tab, the app theme everywhere else.
                         enableEdgeToEdge(
                             statusBarStyle = barStyle(statusDark),
                             navigationBarStyle = barStyle(navigationDark),
@@ -100,9 +112,20 @@ class MainActivity : ComponentActivity() {
     private fun barStyle(dark: Boolean) =
         if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
 
-    /** Widget taps arrive as biblescroll://verse/... links, plan reminders as biblescroll://plan/...; anything else is ignored. */
+    /**
+     * Widget taps arrive as biblescroll://verse/... links (Study as biblescroll://study/...), plan reminders as
+     * biblescroll://plan/...; anything else is ignored.
+     */
     private fun handleVerseLink(intent: Intent?) {
-        VerseLinks.parse(intent?.dataString)?.let { pendingVerseLink.post(it, fromApp = false) }
+        VerseLinks.parse(intent?.dataString)?.let { ref ->
+            pendingVerseLink.post(ref, fromApp = false)
+            // The daily reminder opened the app: counted on the phone for the widget asks.
+            if (intent?.getBooleanExtra(ReminderNotifier.EXTRA_FROM_REMINDER, false) == true) reminderWidgetAsk.onOpenedFromReminder(ref)
+        }
         PlanLinks.parse(intent?.dataString)?.let(pendingPlanLink::post)
+        // Still INITIALIZED only when called from onCreate: the link launched the app, so Back from the study exits.
+        StudyLinks.parse(intent?.dataString)?.let {
+            pendingStudyLink.post(it, startedApp = lifecycle.currentState == Lifecycle.State.INITIALIZED)
+        }
     }
 }

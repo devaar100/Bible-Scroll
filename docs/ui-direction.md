@@ -27,7 +27,8 @@ Goal: minimal, modern and calm. Scripture comes first and the controls stay quie
 - Rejected along the way: green thank-you card, accent outline on the chosen card, countdown pill, About sheet for the links, More/Less buttons.
 
 ### Discover
-- **Always dark (2026-11-24):** the Discover tab, its tab bar and system bars, and a study opened from a Discover card use the dark (Charcoal) theme whatever the app theme. A study opened from elsewhere follows the app theme.
+- **Follows the app theme (changed 2026-11-25; it was always dark from 2026-11-24):** light in light mode, dark in dark mode, like Home and Community. Reason: one rule for the whole app, "the tab bar matches the screen above it", so switching tabs never flips the bar between light and dark. The card was designed in both themes.
+- **Tab bar rule (2026-11-25):** the tab bar and system bars match the screen above them. Home, Discover and Community follow the app theme (Light / Dark / System). The Bible tab's feed shows the reading background, so there the tab bar takes the reading background's colours (its pill colour, the accent tuned for that background) and the system bars follow it.
 **Card built 2026-11-24 (v5 + option A, mocked up in HTML and approved first).** Neutrals plus the accent, like Community. The user turned down theme colours and motion.
 - A tonal card: surfaceContainerLow, 28 dp corners, no border or shadow, 20 dp gutter. The next card still peeks below.
 - Theme and translation as plain section labels at either end, with no chip. The reference is in Literata semi-bold (28 sp), then a large faint hanging quotation mark (the one ornament), then the verse in Literata italic (24/21/19 sp by length), top-aligned so it sits in the same place on every card. The words of Jesus stay red.
@@ -37,8 +38,8 @@ Goal: minimal, modern and calm. Scripture comes first and the controls stay quie
 - Removed from the card: the black "Read in context" button, the copy icon and the divider line.
 - Rejected along the way: a "Study this verse" link, a "Tap to study" hint, putting copy and note only inside the share sheet, dropping bookmark or the pills, theme colours (tinted card, coloured ornament, tinted page), a theme pill with a divider ornament, and motion (heart burst, verse fade-in).
 
-### Deep study (D2) and Verse study sheet (B8)
-**Built 2026-11-24 (mocked up in HTML and approved first).** They share StudyBody, so both changed.
+### Deep study (D2), the one study page
+**Built 2026-11-24 (mocked up in HTML and approved first).** Since 2026-11-25 every "Study this verse" (feed, Verse of the Day, Verse Search) opens this page too; the B8 sheet, with its outlined Save button, was removed at the user's request.
 - The verse header is in the card's style: translation label, the reference in Literata, the faint accent quote mark, and the verse in Literata italic with red letters.
 - D2: Save and Studied are icons in the top bar (accent when on). "Read in context →" is an accent text link under the verse. There's no bottom bar.
 - Sections use small spaced labels with a ✦ (TalkBack: "AI-assisted"), so every prose section stays labelled. "Meaning" leads in Literata 18. "Did you know?" and "Apply it" are gray callouts.
@@ -59,3 +60,11 @@ Goal: minimal, modern and calm. Scripture comes first and the controls stay quie
 
 ## Order of work
 Community (this session) → Discover → Home, each in its own session.
+
+### Settings, Library, Plans, Devotionals, Welcome
+**Built 2026-11-25 (before/after mockup approved first).** Same rules as above:
+- Settings: a Literata title under the back arrow (SettingsPage, used by every settings screen). Rows sit in labelled tonal cards (SettingsGroup: Reading, Your data, Help; General has Look and Reading), with icons in quiet circles and current values on the right.
+- Library: a 2×2 grid of count tiles (red heart for liked, accent for the rest) plus a History card. The lists use pill filter chips, an order dropdown and verse cards (Literata reference, italic verse).
+- Plans: My plans as photo rows with a progress bar, an outlined "Build your own" card, and categories as photo-card rows (Home's PlanCard). Plan detail has a photo header, fact chips, a progress card with one accent button, and exact read ticks. The reader's day-start stays dark with Literata type.
+- Devotionals: a photo header (HomePhotos by cover style), passage chips, Start, and the AI line. The reader's first page is the photo with white type; the other pages are unchanged.
+- Onboarding welcome: the sunset photo fading into the page, the app name label, the promise in Literata, and Get started.

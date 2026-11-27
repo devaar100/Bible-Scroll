@@ -30,7 +30,8 @@ sealed interface VerseSheet {
 
     /** B7 action list. */
     @Immutable
-    data class Actions(val verse: Verse) : VerseSheet
+    /** [addToHome]: no widget on the home screen and the launcher can add one, so B7 offers "Add to home screen". */
+    data class Actions(val verse: Verse, val addToHome: Boolean = false) : VerseSheet
 
     /** B9. [rows] is null while loading. */
     @Immutable
@@ -55,7 +56,7 @@ enum class VerseSheetEvent { WidgetVerseSet }
 
 private sealed interface Request {
     data object None : Request
-    data class Actions(val verse: Verse) : Request
+    data class Actions(val verse: Verse, val addToHome: Boolean) : Request
     data class Compare(val verse: Verse) : Request
     data class ShareImage(val verse: Verse) : Request
     data class WidgetConfirm(val verse: Verse, val placed: Boolean, val canPin: Boolean, val mode: WidgetMode) : Request
@@ -78,7 +79,7 @@ class VerseSheetsViewModel @Inject constructor(
         .flatMapLatest { r ->
             when (r) {
                 Request.None -> flowOf(VerseSheet.None)
-                is Request.Actions -> flowOf(VerseSheet.Actions(r.verse))
+                is Request.Actions -> flowOf(VerseSheet.Actions(r.verse, r.addToHome))
                 is Request.ShareImage -> flowOf(VerseSheet.ShareImage(r.verse))
                 is Request.WidgetConfirm -> flowOf(VerseSheet.WidgetConfirm(r.verse, r.placed, r.canPin, r.mode))
                 is Request.Compare -> combine(
@@ -94,7 +95,7 @@ class VerseSheetsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VerseSheet.None)
 
     fun openActions(verse: Verse) {
-        request.value = Request.Actions(verse)
+        request.value = Request.Actions(verse, canAddToHome())
     }
 
     /** From B7: swaps the action sheet for the compare sheet. */
@@ -130,6 +131,24 @@ class VerseSheetsViewModel @Inject constructor(
     }
 
     /** Swipe down, back, or an action that finishes the flow. */
+    /** No widget on the home screen yet, and the launcher can add one in a tap. */
+    fun canAddToHome(): Boolean = !homeScreen.hasWidget() && homeScreen.canPin()
+
+    /**
+     * "Add to home screen" (B7 and the Verse of the Day menu, while no widget is placed): sets what the widget shows,
+     * then the launcher's add-widget prompt. Not a widget ask: it's always there and isn't counted (WidgetAsks).
+     */
+    fun addToHomeScreen(verse: Verse, mode: WidgetMode = WidgetMode.FIXED) {
+        close()
+        viewModelScope.launch {
+            when (mode) {
+                WidgetMode.FIXED -> widgetVerses.setWidgetVerse(verse.ref, verse.translationId)
+                WidgetMode.VERSE_OF_THE_DAY -> widgetVerses.setVerseOfTheDay()
+            }
+            homeScreen.requestPin()
+        }
+    }
+
     fun close() {
         request.value = Request.None
     }

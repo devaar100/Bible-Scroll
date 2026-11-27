@@ -203,6 +203,13 @@ object BackupSettings {
         "plan_reminder_alarms", // alarm ids scheduled on this phone
         "notes_export_tip_dismissed",
         "restore_notice",
+        // Widget asks (data/widgetask/WidgetAsks.kt): this phone's home screen, so not carried to another one.
+        "widget_asks_shown",
+        "widget_ask_last_day",
+        "widget_asks_used",
+        "widget_asks_never",
+        "widget_reminder_opens",
+        "widget_asks_install",
     )
 
     /** Keys imported together or not at all, so a widget verse is never half from each phone. */

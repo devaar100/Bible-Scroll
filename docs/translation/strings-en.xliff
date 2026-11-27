@@ -164,7 +164,7 @@
       </trans-unit>
       <trans-unit id="settings_back" resname="settings_back">
         <source>Back</source>
-        <note from="where">C1 Community tab; H12 Plan days &amp; notes; H13/H14 Create your own plan; H15 Devotional detail; H17 Devotional archive; H4-H7 Library lists (saved studies, studied, liked &amp; bookmarked, notes); H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; S1-S4 Settings</note>
+        <note from="where">C1 Community tab; H12 Plan days &amp; notes; H13/H14 Create your own plan; H15 Devotional detail; H17 Devotional archive; H3 Library; H4-H7 Library lists (saved studies, studied, liked &amp; bookmarked, notes); H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="settings_general" resname="settings_general">
         <source>General</source>
@@ -317,7 +317,7 @@
       </trans-unit>
       <trans-unit id="notifications_cancel" resname="notifications_cancel">
         <source>Cancel</source>
-        <note from="where">S1-S4 Settings; S2 Settings → General → Language; S6 Reminder time picker; Settings → Storage</note>
+        <note from="where">S1-S4 Settings; S6 Reminder time picker; Settings → Storage</note>
       </trans-unit>
       <trans-unit id="notifications_blocked" resname="notifications_blocked">
         <source>Notifications are turned off for %1$s, so reminders can’t appear. You can turn them on in system settings.</source>
@@ -433,7 +433,7 @@
       </trans-unit>
       <trans-unit id="widget_add_to_home" resname="widget_add_to_home">
         <source>Add to home screen</source>
-        <note from="where">B11 Set as widget verse dialog; S1-S4 Settings</note>
+        <note from="where">B11 Set as widget verse dialog; B7 Verse actions sheet; H1 Home tab; S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="widget_cancel" resname="widget_cancel">
         <source>Cancel</source>
@@ -442,6 +442,119 @@
       <trans-unit id="widget_updated" resname="widget_updated">
         <source>Widget verse updated</source>
         <note from="where">B1 Bible feed</note>
+      </trans-unit>
+      <trans-unit id="widget_like" resname="widget_like">
+        <source>Like</source>
+        <note from="where">Home-screen widget</note>
+        <note from="developer">Large widget (4x3) buttons under the verse</note>
+      </trans-unit>
+      <trans-unit id="widget_next" resname="widget_next">
+        <source>Next</source>
+        <note from="where">Home-screen widget</note>
+      </trans-unit>
+      <trans-unit id="widget_study" resname="widget_study">
+        <source>Study</source>
+        <note from="where">Home-screen widget</note>
+      </trans-unit>
+      <trans-unit id="widget_like_cd" resname="widget_like_cd">
+        <source>Like %1$s</source>
+        <note from="where">Home-screen widget</note>
+        <note from="developer">TalkBack for the large widget's buttons: %1$s = verse reference, e.g. "John 3:16"</note>
+        <note from="placeholders">Keep %1$s (you may reorder them).</note>
+      </trans-unit>
+      <trans-unit id="widget_unlike_cd" resname="widget_unlike_cd">
+        <source>Remove like from %1$s</source>
+        <note from="where">Home-screen widget</note>
+        <note from="placeholders">Keep %1$s (you may reorder them).</note>
+      </trans-unit>
+      <trans-unit id="widget_next_cd" resname="widget_next_cd">
+        <source>Open the next verse in the Bible</source>
+        <note from="where">Home-screen widget</note>
+      </trans-unit>
+      <trans-unit id="widget_study_cd" resname="widget_study_cd">
+        <source>Study %1$s</source>
+        <note from="where">Home-screen widget</note>
+        <note from="placeholders">Keep %1$s (you may reorder them).</note>
+      </trans-unit>
+      <trans-unit id="widget_preview_verse" resname="widget_preview_verse">
+        <source>Your word is a lamp to my feet, and a light for my path.</source>
+        <note from="where">app/src/main/res/layout/widget_preview.xml</note>
+        <note from="developer">Widget picker preview (sample widget): Psalm 119:105 in the WEB, and its reference with the translation</note>
+      </trans-unit>
+      <trans-unit id="widget_preview_reference" resname="widget_preview_reference">
+        <source>Psalms 119:105 · WEB</source>
+        <note from="where">app/src/main/res/layout/widget_preview.xml</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_feed_label" resname="widget_ask_feed_label">
+        <source>Your home screen</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+        <note from="developer">Widget asks (feature/widgetask): feed card, moments, reminder line, Home card</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_feed_title" resname="widget_ask_feed_title">
+        <source>See a verse every time you unlock</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_feed_body" resname="widget_ask_feed_body">
+        <source>The verse you’re reading, or a new one each day.</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_feed_swipe" resname="widget_ask_feed_swipe">
+        <source>Swipe up to keep reading</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_add" resname="widget_ask_add">
+        <source>Add widget</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_not_now" resname="widget_ask_not_now">
+        <source>Not now</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_stop" resname="widget_ask_stop">
+        <source>Don’t ask again</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_close" resname="widget_ask_close">
+        <source>Close</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_likes_title" resname="widget_ask_likes_title">
+        <source>Keep a verse you love in sight</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_plan_title" resname="widget_ask_plan_title">
+        <source>Keep today’s reading with you</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_streak_title" resname="widget_ask_streak_title">
+        <source>Make it part of every day</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_verse_body" resname="widget_ask_verse_body">
+        <source>Put %1$s on your home screen.</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+        <note from="developer">%1$s = verse reference, e.g. "Psalm 23:1"</note>
+        <note from="placeholders">Keep %1$s (you may reorder them).</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_votd_body" resname="widget_ask_votd_body">
+        <source>A new verse on your home screen every day.</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_reminder_text" resname="widget_ask_reminder_text">
+        <source>Don’t wait for the reminder.</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_reminder_link" resname="widget_ask_reminder_link">
+        <source>Add the widget</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_home_title" resname="widget_ask_home_title">
+        <source>A verse on your home screen</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_home_body" resname="widget_ask_home_body">
+        <source>Changes every day. Tap it to keep reading.</source>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
       </trans-unit>
       <trans-unit id="votd_title" resname="votd_title">
         <source>Verse of the Day</source>
@@ -517,10 +630,6 @@
         <source>No books match “%1$s”</source>
         <note from="where">B3/B4 Book picker and chapter grid</note>
         <note from="placeholders">Keep %1$s (you may reorder them).</note>
-      </trans-unit>
-      <trans-unit id="picker_current_book" resname="picker_current_book">
-        <source>Current book</source>
-        <note from="where">UNUSED (not referenced in code)</note>
       </trans-unit>
       <trans-unit id="picker_chapter_count[one]" resname="picker_chapter_count[one]">
         <source>%d chapter</source>
@@ -633,10 +742,6 @@
         <note from="where">O1-O8 Onboarding</note>
         <note from="developer">Onboarding (O2-O8)</note>
       </trans-unit>
-      <trans-unit id="onb_promise_detail" resname="onb_promise_detail">
-        <source>Free to use. No ads, no account.</source>
-        <note from="where">O1-O8 Onboarding</note>
-      </trans-unit>
       <trans-unit id="onb_get_started" resname="onb_get_started">
         <source>Get started</source>
         <note from="where">O1-O8 Onboarding</note>
@@ -706,6 +811,14 @@
         <source>In Discover, tap a card to open its study. Double-tap to like it, press and hold to copy.</source>
         <note from="where">O3 Onboarding feature tour</note>
       </trans-unit>
+      <trans-unit id="onb_tour_discover_hook" resname="onb_tour_discover_hook">
+        <source>God’s love reaches the whole world: he gave his only Son so that anyone who trusts him has life that never ends.</source>
+        <note from="where">O3 Onboarding feature tour</note>
+      </trans-unit>
+      <trans-unit id="onb_tour_discover_fact" resname="onb_tour_discover_fact">
+        <source>Jesus said this at night to Nicodemus, a respected teacher who came to him with questions.</source>
+        <note from="where">O3 Onboarding feature tour</note>
+      </trans-unit>
       <trans-unit id="onb_tour_discover_theme" resname="onb_tour_discover_theme">
         <source>Love</source>
         <note from="where">O3 Onboarding feature tour</note>
@@ -716,10 +829,6 @@
       </trans-unit>
       <trans-unit id="settings_tour" resname="settings_tour">
         <source>Take the app tour</source>
-        <note from="where">S1-S4 Settings</note>
-      </trans-unit>
-      <trans-unit id="settings_tour_summary" resname="settings_tour_summary">
-        <source>See how the app works again</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="onb_goal_title" resname="onb_goal_title">
@@ -1037,7 +1146,7 @@
       </trans-unit>
       <trans-unit id="study_close" resname="study_close">
         <source>Close study</source>
-        <note from="where">B8/D2 Verse study; D2 Deep study page</note>
+        <note from="where">D2 Deep study page</note>
         <note from="developer">B8/D2 study</note>
       </trans-unit>
       <trans-unit id="study_mark_studied" resname="study_mark_studied">
@@ -1066,7 +1175,7 @@
       </trans-unit>
       <trans-unit id="study_meaning" resname="study_meaning">
         <source>Meaning</source>
-        <note from="where">B8/D2 Verse study</note>
+        <note from="where">B8/D2 Verse study; O3 Onboarding feature tour</note>
       </trans-unit>
       <trans-unit id="study_historical_context" resname="study_historical_context">
         <source>Historical context</source>
@@ -1082,7 +1191,7 @@
       </trans-unit>
       <trans-unit id="study_did_you_know" resname="study_did_you_know">
         <source>Did you know?</source>
-        <note from="where">B8/D2 Verse study; D1 Discover tab</note>
+        <note from="where">B8/D2 Verse study; D1 Discover tab; O3 Onboarding feature tour</note>
       </trans-unit>
       <trans-unit id="study_apply_it" resname="study_apply_it">
         <source>Apply it</source>
@@ -1276,14 +1385,6 @@
         <note from="where">H3 Library</note>
         <note from="placeholders">Keep %1$d (you may reorder them).</note>
       </trans-unit>
-      <trans-unit id="library_group_studies" resname="library_group_studies">
-        <source>Studies</source>
-        <note from="where">H3 Library</note>
-      </trans-unit>
-      <trans-unit id="library_group_bible" resname="library_group_bible">
-        <source>Bible</source>
-        <note from="where">H3 Library</note>
-      </trans-unit>
       <trans-unit id="library_saved_studies" resname="library_saved_studies">
         <source>Saved studies</source>
         <note from="where">H3 Library; H4-H7 Library lists (saved studies, studied, liked &amp; bookmarked, notes)</note>
@@ -1294,11 +1395,11 @@
       </trans-unit>
       <trans-unit id="library_liked_bookmarked" resname="library_liked_bookmarked">
         <source>Liked &amp; bookmarked</source>
-        <note from="where">H3 Library; H4-H7 Library lists (saved studies, studied, liked &amp; bookmarked, notes)</note>
+        <note from="where">H4-H7 Library lists (saved studies, studied, liked &amp; bookmarked, notes)</note>
       </trans-unit>
       <trans-unit id="library_liked" resname="library_liked">
         <source>Liked</source>
-        <note from="where">H1 Home tab; H4-H7 Library lists (saved studies, studied, liked &amp; bookmarked, notes)</note>
+        <note from="where">H1 Home tab; H3 Library; H4-H7 Library lists (saved studies, studied, liked &amp; bookmarked, notes)</note>
       </trans-unit>
       <trans-unit id="library_bookmarked" resname="library_bookmarked">
         <source>Bookmarked</source>
@@ -1480,10 +1581,6 @@
         <note from="where">H1 Home tab; H8 Reading plans browser</note>
         <note from="developer">H8-H10 Reading plans</note>
       </trans-unit>
-      <trans-unit id="plans_home_body" resname="plans_home_body">
-        <source>Short, steady plans for every season</source>
-        <note from="where">UNUSED (not referenced in code)</note>
-      </trans-unit>
       <trans-unit id="plans_my_plans" resname="plans_my_plans">
         <source>My plans</source>
         <note from="where">H8 Reading plans browser</note>
@@ -1502,19 +1599,19 @@
       </trans-unit>
       <trans-unit id="plans_days[one]" resname="plans_days[one]">
         <source>%d day</source>
-        <note from="where">H1 Home tab; H13/H14 Create your own plan; H8 Reading plans browser; Names of plans the reader builds (H14)</note>
+        <note from="where">H1 Home tab; H13/H14 Create your own plan; H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; Names of plans the reader builds (H14)</note>
       </trans-unit>
       <trans-unit id="plans_days[other]" resname="plans_days[other]">
         <source>%d days</source>
-        <note from="where">H1 Home tab; H13/H14 Create your own plan; H8 Reading plans browser; Names of plans the reader builds (H14)</note>
+        <note from="where">H1 Home tab; H13/H14 Create your own plan; H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; Names of plans the reader builds (H14)</note>
       </trans-unit>
       <trans-unit id="plans_minutes_a_day[one]" resname="plans_minutes_a_day[one]">
         <source>about %d min a day</source>
-        <note from="where">H8 Reading plans browser</note>
+        <note from="where">H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog</note>
       </trans-unit>
       <trans-unit id="plans_minutes_a_day[other]" resname="plans_minutes_a_day[other]">
         <source>about %d min a day</source>
-        <note from="where">H8 Reading plans browser</note>
+        <note from="where">H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog</note>
       </trans-unit>
       <trans-unit id="plans_progress[one]" resname="plans_progress[one]">
         <source>%1$d of %2$d day read</source>
@@ -1562,10 +1659,6 @@
       </trans-unit>
       <trans-unit id="plans_finished_before" resname="plans_finished_before">
         <source>You\'ve finished this plan before. Lovely to read it again.</source>
-        <note from="where">H9 Plan detail / H10 Start plan dialog</note>
-      </trans-unit>
-      <trans-unit id="plans_in_progress" resname="plans_in_progress">
-        <source>In progress</source>
         <note from="where">H9 Plan detail / H10 Start plan dialog</note>
       </trans-unit>
       <trans-unit id="plans_reminder_at" resname="plans_reminder_at">
@@ -1733,7 +1826,7 @@
       </trans-unit>
       <trans-unit id="plans_day_status_read" resname="plans_day_status_read">
         <source>Read</source>
-        <note from="where">H12 Plan days &amp; notes</note>
+        <note from="where">H12 Plan days &amp; notes; H9 Plan detail / H10 Start plan dialog</note>
       </trans-unit>
       <trans-unit id="plans_day_status_next" resname="plans_day_status_next">
         <source>Up next</source>
@@ -1741,7 +1834,7 @@
       </trans-unit>
       <trans-unit id="plans_day_status_unread" resname="plans_day_status_unread">
         <source>Not read yet</source>
-        <note from="where">H12 Plan days &amp; notes</note>
+        <note from="where">H12 Plan days &amp; notes; H9 Plan detail / H10 Start plan dialog</note>
       </trans-unit>
       <trans-unit id="plans_day_read_it" resname="plans_day_read_it">
         <source>Read this day</source>
@@ -1928,10 +2021,6 @@
       <trans-unit id="devo_read_today" resname="devo_read_today">
         <source>Read today</source>
         <note from="where">H1 Home: devotional cards</note>
-      </trans-unit>
-      <trans-unit id="devo_tomorrow" resname="devo_tomorrow">
-        <source>Tomorrow\'s devotional</source>
-        <note from="where">UNUSED (not referenced in code)</note>
       </trans-unit>
       <trans-unit id="devo_tomorrow_in" resname="devo_tomorrow_in">
         <source>Tomorrow\'s devotional in %1$s</source>
@@ -2336,16 +2425,16 @@
       </trans-unit>
       <trans-unit id="settings_language" resname="settings_language">
         <source>Language</source>
-        <note from="where">S2 Settings → General → Language</note>
+        <note from="where">S1-S4 Settings</note>
         <note from="developer">Language (S2)</note>
       </trans-unit>
       <trans-unit id="settings_language_system" resname="settings_language_system">
         <source>System default</source>
-        <note from="where">S2 Settings → General → Language</note>
+        <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="two_parts" resname="two_parts">
         <source>%1$s · %2$s</source>
-        <note from="where">B10 Share verse as image; C1 Community tab; D1 Discover tab; H1 Home tab; H11 Plan reader; H12 Plan days &amp; notes; H16 Devotional reader; H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; Home-screen widget; O1-O8 Onboarding; S1-S4 Settings</note>
+        <note from="where">B10 Share verse as image; C1 Community tab; D1 Discover tab; H1 Home tab; H11 Plan reader; H12 Plan days &amp; notes; H16 Devotional reader; H3 Library; H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; Home-screen widget; O1-O8 Onboarding; S1-S4 Settings</note>
         <note from="developer">Two short labels shown together on one line, e.g. "Dark · Sepia". Change the separator if your language needs.</note>
         <note from="placeholders">Keep %1$s %2$s (you may reorder them).</note>
       </trans-unit>
@@ -2370,10 +2459,6 @@
         <source>Help &amp; feedback</source>
         <note from="where">S1-S4 Settings</note>
         <note from="developer">S7 Help &amp; feedback</note>
-      </trans-unit>
-      <trans-unit id="help_summary" resname="help_summary">
-        <source>Report a problem, send feedback, common questions</source>
-        <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="help_report_summary" resname="help_report_summary">
         <source>Something wrong in a study, devotional, plan or the app</source>
@@ -2755,7 +2840,7 @@
       </trans-unit>
       <trans-unit id="actions_study" resname="actions_study">
         <source>Study this verse</source>
-        <note from="where">B7 Verse actions sheet; B8/D2 Verse study; H1 Home tab</note>
+        <note from="where">B7 Verse actions sheet; H1 Home tab</note>
         <note from="developer">B8 Verse study (feed), word sheet, Hide AI view</note>
       </trans-unit>
       <trans-unit id="study_section_ai" resname="study_section_ai">
@@ -2764,14 +2849,6 @@
       </trans-unit>
       <trans-unit id="study_hidden_data_note" resname="study_hidden_data_note">
         <source>AI-written sections are hidden. Showing the original language, cross references and sources.</source>
-        <note from="where">B8/D2 Verse study</note>
-      </trans-unit>
-      <trans-unit id="study_save_study" resname="study_save_study">
-        <source>Save study</source>
-        <note from="where">B8/D2 Verse study</note>
-      </trans-unit>
-      <trans-unit id="study_study_saved" resname="study_study_saved">
-        <source>Study saved</source>
         <note from="where">B8/D2 Verse study</note>
       </trans-unit>
       <trans-unit id="study_word_details" resname="study_word_details">
@@ -2922,7 +2999,7 @@
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_who" resname="privacy_who">
-        <source>Bible Scroll is made by %1$s, an independent developer, who is responsible for the personal data described on this page.</source>
+        <source>The app is made by %1$s, an independent developer in India, which is responsible for the personal data described on this page.</source>
         <note from="where">S1-S4 Settings</note>
         <note from="developer">%1$s = the developer's name</note>
         <note from="placeholders">Keep %1$s (you may reorder them).</note>
@@ -2941,10 +3018,6 @@
         <source>Legal</source>
         <note from="where">S1-S4 Settings</note>
         <note from="developer">S8 Legal</note>
-      </trans-unit>
-      <trans-unit id="legal_summary" resname="legal_summary">
-        <source>Privacy, licences and sources</source>
-        <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="legal_translations" resname="legal_translations">
         <source>Scripture translations</source>
@@ -3038,10 +3111,6 @@
         <note from="where">S1-S4 Settings</note>
         <note from="developer">S5 Widget guide</note>
       </trans-unit>
-      <trans-unit id="widget_guide_summary" resname="widget_guide_summary">
-        <source>Put a verse on your home screen</source>
-        <note from="where">S1-S4 Settings</note>
-      </trans-unit>
       <trans-unit id="widget_guide_intro" resname="widget_guide_intro">
         <source>The Verse widget shows a verse on your home screen. Tap it to open that verse in the app.</source>
         <note from="where">S1-S4 Settings</note>
@@ -3085,6 +3154,38 @@
         <note from="where">S1-S4 Settings</note>
         <note from="developer">%1$s = app name</note>
         <note from="placeholders">Keep %1$s (you may reorder them).</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_sizes_title" resname="widget_guide_sizes_title">
+        <source>Sizes</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_sizes_body" resname="widget_guide_sizes_body">
+        <source>Touch and hold the widget on your home screen, then drag its edges to make it bigger or smaller.</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_size_small" resname="widget_guide_size_small">
+        <source>Small</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_size_small_body" resname="widget_guide_size_small_body">
+        <source>Two lines of the verse</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_size_medium" resname="widget_guide_size_medium">
+        <source>Medium</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_size_medium_body" resname="widget_guide_size_medium_body">
+        <source>The verse and its reference. It starts at this size.</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_size_large" resname="widget_guide_size_large">
+        <source>Large</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="widget_guide_size_large_body" resname="widget_guide_size_large_body">
+        <source>Adds Like, Next and Study</source>
+        <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="help_privacy_summary" resname="help_privacy_summary">
         <source>What the app keeps on your phone, and what leaves it</source>
@@ -3130,10 +3231,6 @@
         <note from="developer">%1$s = date</note>
         <note from="placeholders">Keep %1$s (you may reorder them).</note>
       </trans-unit>
-      <trans-unit id="home_plan_caught_up" resname="home_plan_caught_up">
-        <source>You’re up to date. The next day is here if you’d like to read ahead.</source>
-        <note from="where">UNUSED (not referenced in code)</note>
-      </trans-unit>
       <trans-unit id="home_plan_day_of" resname="home_plan_day_of">
         <source>Day %1$d of %2$d</source>
         <note from="where">H1 Home tab</note>
@@ -3170,21 +3267,11 @@
       </trans-unit>
       <trans-unit id="home_library_bookmarks" resname="home_library_bookmarks">
         <source>Bookmarks</source>
-        <note from="where">H1 Home tab</note>
+        <note from="where">H1 Home tab; H3 Library</note>
       </trans-unit>
       <trans-unit id="home_library_studies" resname="home_library_studies">
         <source>Studies</source>
         <note from="where">H1 Home tab</note>
-      </trans-unit>
-      <trans-unit id="home_plan_minutes[one]" resname="home_plan_minutes[one]">
-        <source>About %1$d minute</source>
-        <note from="where">UNUSED (not referenced in code)</note>
-        <note from="placeholders">Keep %1$d (you may reorder them).</note>
-      </trans-unit>
-      <trans-unit id="home_plan_minutes[other]" resname="home_plan_minutes[other]">
-        <source>About %1$d minutes</source>
-        <note from="where">UNUSED (not referenced in code)</note>
-        <note from="placeholders">Keep %1$d (you may reorder them).</note>
       </trans-unit>
       <trans-unit id="home_plan_read_day" resname="home_plan_read_day">
         <source>Read now</source>
@@ -3256,6 +3343,39 @@
       <trans-unit id="home_verse_search_read" resname="home_verse_search_read">
         <source>Read</source>
         <note from="where">H1 Home tab</note>
+      </trans-unit>
+      <trans-unit id="settings_group_reading" resname="settings_group_reading">
+        <source>Reading</source>
+        <note from="where">S1-S4 Settings</note>
+        <note from="developer">Remaining pages restyle (2026-11-25)</note>
+      </trans-unit>
+      <trans-unit id="settings_group_data" resname="settings_group_data">
+        <source>Your data</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="settings_group_help" resname="settings_group_help">
+        <source>Help</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="settings_group_look" resname="settings_group_look">
+        <source>Look</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="library_group_history" resname="library_group_history">
+        <source>History</source>
+        <note from="where">H3 Library</note>
+      </trans-unit>
+      <trans-unit id="library_studied_summary[one]" resname="library_studied_summary[one]">
+        <source>%d verse you\'ve studied</source>
+        <note from="where">H3 Library</note>
+      </trans-unit>
+      <trans-unit id="library_studied_summary[other]" resname="library_studied_summary[other]">
+        <source>%d verses you\'ve studied</source>
+        <note from="where">H3 Library</note>
+      </trans-unit>
+      <trans-unit id="devo_passages_label" resname="devo_passages_label">
+        <source>Today\'s passages</source>
+        <note from="where">H15 Devotional detail</note>
       </trans-unit>
       <trans-unit id="book_names[0]" resname="book_names[0]">
         <source>Genesis</source>

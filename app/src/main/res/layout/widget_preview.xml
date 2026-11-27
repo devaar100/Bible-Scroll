@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Widget picker preview (Android 12+, previewLayout): a static copy of the medium verse widget on the Paper
+    reading background with the default Amber accent. No "Verse of the Day" label: the
+    picker can't know which mode the widget will show. Plain views only, so it inflates as RemoteViews.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_background"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:fontFamily="serif"
+        android:maxLines="4"
+        android:text="@string/widget_preview_verse"
+        android:textColor="#FF1F1B17"
+        android:textSize="17sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:maxLines="1"
+        android:text="@string/widget_preview_reference"
+        android:textColor="#FF825400"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+</LinearLayout>

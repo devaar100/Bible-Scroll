@@ -117,6 +117,32 @@
     <string name="widget_add_to_home">Agregar a la pantalla de inicio</string>
     <string name="widget_cancel">Cancelar</string>
     <string name="widget_updated">Versículo del widget actualizado</string>
+    <string name="widget_like">Me gusta</string>
+    <string name="widget_next">Siguiente</string>
+    <string name="widget_study">Estudiar</string>
+    <string name="widget_like_cd">Marcar %1$s con Me gusta</string>
+    <string name="widget_unlike_cd">Quitar Me gusta de %1$s</string>
+    <string name="widget_next_cd">Abrir el versículo siguiente en la Biblia</string>
+    <string name="widget_study_cd">Estudiar %1$s</string>
+    <string name="widget_preview_verse">Lámpara es á mis pies tu palabra, y lumbrera á mi camino.</string>
+    <string name="widget_preview_reference">Salmos 119:105 · RV1909</string>
+    <string name="widget_ask_feed_label">Tu pantalla de inicio</string>
+    <string name="widget_ask_feed_title">Ve un versículo cada vez que desbloquees</string>
+    <string name="widget_ask_feed_body">El versículo que estás leyendo, o uno nuevo cada día.</string>
+    <string name="widget_ask_feed_swipe">Desliza hacia arriba para seguir leyendo</string>
+    <string name="widget_ask_add">Añadir widget</string>
+    <string name="widget_ask_not_now">Ahora no</string>
+    <string name="widget_ask_stop">No volver a preguntar</string>
+    <string name="widget_ask_close">Cerrar</string>
+    <string name="widget_ask_likes_title">Ten a la vista un versículo que te encanta</string>
+    <string name="widget_ask_plan_title">Lleva contigo la lectura de hoy</string>
+    <string name="widget_ask_streak_title">Hazlo parte de cada día</string>
+    <string name="widget_ask_verse_body">Pon %1$s en tu pantalla de inicio.</string>
+    <string name="widget_ask_votd_body">Un versículo nuevo en tu pantalla de inicio cada día.</string>
+    <string name="widget_ask_reminder_text">No esperes al recordatorio.</string>
+    <string name="widget_ask_reminder_link">Añade el widget</string>
+    <string name="widget_ask_home_title">Un versículo en tu pantalla de inicio</string>
+    <string name="widget_ask_home_body">Cambia cada día. Tócalo para seguir leyendo.</string>
 
     <!-- Versículo del día (H1, tarjeta de Inicio y widget) -->
     <string name="votd_title">Versículo del día</string>
@@ -138,7 +164,6 @@
     <string name="picker_old_testament">Antiguo Testamento</string>
     <string name="picker_new_testament">Nuevo Testamento</string>
     <string name="picker_no_match">Ningún libro coincide con “%1$s”</string>
-    <string name="picker_current_book">Libro actual</string>
     <plurals name="picker_chapter_count">
         <item quantity="one">%d capítulo</item>
         <item quantity="other">%d capítulos</item>
@@ -174,7 +199,6 @@
     <string name="translations_no_red_letters">Esta traducción no marca las palabras de Jesús, así que ninguna aparece en rojo.</string>
     <!-- Onboarding (O2-O8) -->
     <string name="onb_promise">Cambia unos minutos de scroll por un versículo que se queda contigo.</string>
-    <string name="onb_promise_detail">Gratis. Sin anuncios y sin cuenta.</string>
     <string name="onb_get_started">Empezar</string>
     <string name="onb_continue">Continuar</string>
     <string name="onb_bible_title">¿Qué Biblia quieres leer?</string>
@@ -192,10 +216,11 @@
     <string name="onb_tour_reminder_body">Elige una hora y te enviaremos un versículo. Nada más.</string>
     <string name="onb_tour_discover_title">Estudia cualquier versículo</string>
     <string name="onb_tour_discover_body">En Descubrir, toca una tarjeta para abrir su estudio. Toca dos veces para darle me gusta y mantén pulsado para copiar.</string>
+    <string name="onb_tour_discover_hook">El amor de Dios alcanza al mundo entero: dio a su único Hijo para que todo el que confía en él tenga una vida que no termina.</string>
+    <string name="onb_tour_discover_fact">Jesús dijo esto de noche a Nicodemo, un maestro respetado que vino a él con preguntas.</string>
     <string name="onb_tour_discover_theme">Amor</string>
     <string name="onb_tour_done">Listo</string>
     <string name="settings_tour">Ver el recorrido de la app</string>
-    <string name="settings_tour_summary">Vuelve a ver cómo funciona la app</string>
     <string name="onb_goal_title">¿Qué quieres de cinco minutos al día?</string>
     <string name="onb_goal_peace">Paz</string>
     <string name="onb_goal_peace_detail">Un momento de calma en un día ocupado</string>
@@ -341,8 +366,6 @@
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementos</item>
     </plurals>
-    <string name="library_group_studies">Estudios</string>
-    <string name="library_group_bible">Biblia</string>
     <string name="library_saved_studies">Estudios guardados</string>
     <string name="library_studied">Estudiados</string>
     <string name="library_liked_bookmarked">Me gusta y marcadores</string>
@@ -401,7 +424,6 @@
 
     <!-- H8-H10 Reading plans -->
     <string name="plans_title">Planes de lectura</string>
-    <string name="plans_home_body">Planes cortos y constantes para cada etapa</string>
     <string name="plans_my_plans">Mis planes</string>
     <string name="plans_start_here">Empieza aquí</string>
     <string name="plans_build_title">Crea tu propio plan</string>
@@ -428,7 +450,6 @@
     <string name="plans_start">Empezar plan</string>
     <string name="plans_start_again">Empezar de nuevo</string>
     <string name="plans_finished_before">Ya terminaste este plan antes. Qué lindo leerlo otra vez.</string>
-    <string name="plans_in_progress">En curso</string>
     <string name="plans_reminder_at">Recordatorio a las %1$s</string>
     <string name="plans_days_heading">Días</string>
     <string name="plans_day_number">Día %1$d</string>
@@ -539,7 +560,6 @@
     <string name="devo_archive_missing">Aún no disponible</string>
     <string name="devo_not_read">Sin leer</string>
     <string name="devo_read_today">Leído hoy</string>
-    <string name="devo_tomorrow">Devocional de mañana</string>
     <string name="devo_tomorrow_in">Devocional de mañana en %1$s</string>
     <string name="devo_series_day">%1$s · Día %2$d de %3$d</string>
     <string name="devo_start">Empezar</string>
@@ -676,7 +696,6 @@
 
     <!-- S7 Ayuda y comentarios -->
     <string name="help_title">Ayuda y comentarios</string>
-    <string name="help_summary">Informar de un problema, enviar comentarios, preguntas frecuentes</string>
     <string name="help_report_summary">Algo incorrecto en un estudio, un devocional, un plan o la app</string>
     <string name="help_feedback">Enviar comentarios</string>
     <string name="help_feedback_summary">Ideas, elogios o cualquier otra cosa</string>
@@ -772,8 +791,6 @@
     <string name="actions_study">Estudiar este versículo</string>
     <string name="study_section_ai">Con ayuda de IA</string>
     <string name="study_hidden_data_note">Las secciones escritas con IA están ocultas. Se muestran el idioma original, las referencias cruzadas y las fuentes.</string>
-    <string name="study_save_study">Guardar estudio</string>
-    <string name="study_study_saved">Estudio guardado</string>
     <string name="study_word_details">Detalles de la palabra</string>
     <string name="study_word_cd">%1$s: %2$s</string>
     <string name="study_word_lemma">Forma de diccionario</string>
@@ -811,13 +828,12 @@
     <string name="privacy_children_title">Niños</string>
     <string name="privacy_children">La app está pensada para todo el público. No pide información personal a nadie, tampoco a niños. Si crees que un niño nos ha enviado información personal por correo, escríbenos y la borraremos.</string>
     <string name="privacy_contact_title">Quiénes somos y cómo contactarnos</string>
-    <string name="privacy_who">Bible Scroll es una app de %1$s, desarrollador independiente y responsable de los datos personales descritos en esta página.</string>
+    <string name="privacy_who">La app la hace %1$s, desarrollador independiente en la India, responsable de los datos personales descritos en esta página.</string>
     <string name="privacy_contact">Preguntas sobre privacidad: %1$s</string>
     <string name="privacy_changes">Si esto cambia, actualizaremos esta página y la app antes de que el cambio entre en vigor.</string>
 
     <!-- S8 Legal -->
     <string name="legal_title">Legal</string>
-    <string name="legal_summary">Privacidad, licencias y fuentes</string>
     <string name="legal_translations">Traducciones de la Biblia</string>
     <string name="legal_licence">Licencia</string>
     <string name="legal_attribution">Atribución</string>
@@ -845,7 +861,6 @@
 
     <!-- S5 Guía del widget -->
     <string name="widget_guide_title">Guía del widget</string>
-    <string name="widget_guide_summary">Pon un versículo en tu pantalla de inicio</string>
     <string name="widget_guide_intro">El widget Versículo muestra un versículo en tu pantalla de inicio. Tócalo para abrir ese versículo en la app.</string>
     <string name="widget_guide_fixed_body">Muestra el versículo que elijas hasta que lo cambies. En el feed de la Biblia, abre Opciones del versículo y elige Usar en el widget.</string>
     <string name="widget_guide_votd_body">Muestra el versículo del día, que cambia justo después de la medianoche. Elígelo desde la tarjeta Versículo del día en Inicio, o en Usar en el widget.</string>
@@ -856,6 +871,14 @@
     <string name="widget_guide_step1">Mantén pulsado un espacio vacío de la pantalla de inicio.</string>
     <string name="widget_guide_step2">Toca Widgets.</string>
     <string name="widget_guide_step3">Busca %1$s, mantén pulsado el widget Versículo y arrástralo a la pantalla de inicio.</string>
+    <string name="widget_guide_sizes_title">Tamaños</string>
+    <string name="widget_guide_sizes_body">Mantén pulsado el widget en la pantalla de inicio y arrastra sus bordes para hacerlo más grande o más pequeño.</string>
+    <string name="widget_guide_size_small">Pequeño</string>
+    <string name="widget_guide_size_small_body">Dos líneas del versículo</string>
+    <string name="widget_guide_size_medium">Mediano</string>
+    <string name="widget_guide_size_medium_body">El versículo y su referencia. Empieza con este tamaño.</string>
+    <string name="widget_guide_size_large">Grande</string>
+    <string name="widget_guide_size_large_body">Añade Me gusta, Siguiente y Estudiar</string>
 
     <string name="help_privacy_summary">Qué guarda la app en tu teléfono y qué sale de él</string>
     <string name="widget_guide_step_number">%1$d.</string>
@@ -869,12 +892,7 @@
         <item quantity="other">Leíste los %1$d días. ¡Bien hecho!</item>
     </plurals>
     <string name="home_plan_starts">Empieza el %1$s</string>
-    <string name="home_plan_caught_up">Vas al día. El siguiente día está aquí si quieres adelantarte.</string>
     <string name="home_plan_day_of">Día %1$d de %2$d</string>
-    <plurals name="home_plan_minutes">
-        <item quantity="one">Aprox. %1$d minuto</item>
-        <item quantity="other">Aprox. %1$d minutos</item>
-    </plurals>
     <string name="home_plan_read_day">Leer ahora</string>
     <string name="home_plan_read_ahead">Adelantar lectura</string>
     <string name="home_plan_preview">Echar un vistazo</string>
@@ -915,4 +933,16 @@
     <string name="home_library_open">Abrir</string>
     <string name="home_library_bookmarks">Marcadores</string>
     <string name="home_library_studies">Estudios</string>
+    <!-- Remaining pages restyle (2026-11-25) -->
+    <string name="settings_group_reading">Lectura</string>
+    <string name="settings_group_data">Tus datos</string>
+    <string name="settings_group_help">Ayuda</string>
+    <string name="settings_group_look">Aspecto</string>
+    <string name="library_group_history">Historial</string>
+    <plurals name="library_studied_summary">
+        <item quantity="one">%d versículo que has estudiado</item>
+        <item quantity="many">%d versículos que has estudiado</item>
+        <item quantity="other">%d versículos que has estudiado</item>
+    </plurals>
+    <string name="devo_passages_label">Pasajes de hoy</string>
 </resources>

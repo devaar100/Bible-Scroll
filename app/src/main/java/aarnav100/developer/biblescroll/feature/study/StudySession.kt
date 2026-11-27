@@ -88,9 +88,10 @@ class StudySession(
 
     init {
         // "Opening a study marks the verse studied" (H5): once the study is actually shown, and only if it isn't
-        // already, so reopening doesn't rewrite the row. A study that couldn't load isn't counted.
+        // already, so reopening doesn't rewrite the row. A study that couldn't load isn't counted, nor one shown with
+        // Hide AI studies on (only its data sections show).
         scope.launch {
-            studyState.filter { it is StudyState.Available }.first()
+            combine(studyState, hidden) { state, isHidden -> state is StudyState.Available && !isHidden }.filter { it }.first()
             if (!userData.studyMarks(ref).first().studied) userData.setStudied(ref, true)
         }
     }

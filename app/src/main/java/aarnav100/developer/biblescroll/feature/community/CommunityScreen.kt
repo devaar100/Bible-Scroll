@@ -498,8 +498,11 @@ private fun MinistryCard(
                         Button(
                             onClick = onVote,
                             enabled = canVote,
-                            contentPadding = PaddingValues(horizontal = 28.dp),
-                            modifier = Modifier.padding(end = Spacing.s).heightIn(min = 48.dp).semantics { contentDescription = cd },
+                            // The standard 40 dp button (Material keeps a 48 dp touch target around it). Padding fits
+                            // Vote, Website and Give directly on one line on a 360 dp phone; the FlowRow still wraps
+                            // them for long translations or large text.
+                            contentPadding = PaddingValues(horizontal = Spacing.card),
+                            modifier = Modifier.padding(end = Spacing.xs).semantics { contentDescription = cd },
                         ) {
                             Text(stringResource(R.string.community_vote), style = AppText.button)
                         }
@@ -592,12 +595,12 @@ private fun CategoryPill(text: String, modifier: Modifier = Modifier) {
 private fun LinkButton(icon: ImageVector, label: String, description: String, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 10.dp),
+        contentPadding = PaddingValues(horizontal = Spacing.s),
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description },
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(Spacing.xs))
         Text(label, style = AppText.button, maxLines = 1)
     }
 }

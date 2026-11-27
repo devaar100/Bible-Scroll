@@ -19,6 +19,7 @@ app, or a third-party library with its own data handling.
 | Devotionals finished | user.db `devotional_progress` | data/devotionals/DevotionalProgress.kt |
 | Community vote (month, ministry id, when, sent) | user.db `community_votes` | data/community/CommunityVote.kt |
 | Settings (theme, background, accent, font size, red letters, Hide AI studies, translation, reminder on/time, widget verse/mode, streak grace day, onboarding done, one-off tips) | DataStore `settings.preferences_pb` | data/settings/*, data/reminder/ReminderSettings.kt, widget/WidgetVerseRepository.kt |
+| Widget asks: how many were shown, the day of the last one, which ones were used, "Don't ask again", how many times the daily reminder opened the app, and the app's install time so counts restored onto a new phone start again (counts, a date and a timestamp only) | DataStore `settings.preferences_pb` (not in the export file) | data/widgetask/WidgetAsks.kt |
 | App language on Android 8–12 | SharedPreferences `app_language.xml` | data/settings/AppLanguage.kt |
 | Bible text (WEB, KJV, BSB, RV1909) | bible.db (shipped in the APK) | data/bible/ |
 | Plan catalogue | plans.db (rebuilt from APK assets) | data/plans/PlanCatalogDatabase.kt |
@@ -83,7 +84,9 @@ or tracking SDK; no advertising ID permission; no account or sign-in.
 - Auto Backup encryption on Android 8–11 (depends on Android version, vendor and screen lock).
 - Which Firestore project and region the app finally points at (`FIRESTORE_PROJECT_ID` defaults to
   `biblescroll-content`; not deployed yet).
-- The support mailbox: address not set (`supportEmail` placeholder), provider and retention unknown.
+- The support mailbox: bible.scroll.info@gmail.com (Gmail, `supportEmail` in app/build.gradle.kts); retention not decided.
+- The controller is named as the trade name "Bible Scroll" (developerName), an independent developer in India, not a registered company or a person's name. Check this satisfies GDPR Art. 13 and India's DPDP Act, and that it matches the Play developer account name.
+- Public site https://biblescroll.web.app (web/README.md): privacy policy, terms of use (governed by Indian law, not yet reviewed) and support.
 - Behaviour of third-party email apps, browsers, keyboards and launchers.
 
 ## For legal review

@@ -5,10 +5,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
-import aarnav100.developer.biblescroll.data.settings.ThemeMode
+import androidx.activity.compose.LocalActivity
 import aarnav100.developer.biblescroll.ui.navigation.DeepStudyRoute
 import aarnav100.developer.biblescroll.ui.navigation.DiscoverRoute
 import aarnav100.developer.biblescroll.ui.navigation.PendingPlanLink
+import aarnav100.developer.biblescroll.ui.navigation.PendingStudyLink
 import aarnav100.developer.biblescroll.ui.navigation.PlanDetailRoute
 import aarnav100.developer.biblescroll.ui.navigation.PlanReaderRoute
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
@@ -16,6 +17,7 @@ import aarnav100.developer.biblescroll.ui.navigation.AppNavHost
 import aarnav100.developer.biblescroll.ui.navigation.BibleRoute
 import aarnav100.developer.biblescroll.ui.navigation.TopLevelDestination
 import aarnav100.developer.biblescroll.ui.theme.BibleScrollTheme
+import aarnav100.developer.biblescroll.ui.theme.ReadingTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -31,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -42,12 +45,14 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * [pendingVerse]: a verse link to open (from the widget); switches to the Bible tab, which consumes it.
+ * [pendingStudy]: a study link (the widget's Study button); pushes the D2 study page over whatever is on screen.
  * [onSystemBarsDark]: called with whether the status bar sits on a dark surface.
  */
 @Composable
 fun BibleScrollAppUi(
     pendingVerse: PendingVerseLink,
     pendingPlan: PendingPlanLink,
+    pendingStudy: PendingStudyLink,
     appDark: Boolean,
     onSystemBarsDark: (statusDark: Boolean, navigationDark: Boolean) -> Unit,
 ) {
@@ -97,33 +102,41 @@ fun BibleScrollAppUi(
         navController.navigate(PlanDetailRoute(planId))
         pendingPlan.consume(planId)
     }
+    // Widget "Study": the study page on top of where the reader was, so Back returns there. If the tap started the
+    // app, Back from that study leaves the app instead (its up arrow still goes into the app).
+    var studyExitsApp by rememberSaveable { mutableStateOf<String?>(null) } // back stack entry id
+    val linkedStudy by pendingStudy.ref.collectAsStateWithLifecycle()
+    LaunchedEffect(linkedStudy) {
+        val ref = linkedStudy ?: return@LaunchedEffect
+        val startedApp = pendingStudy.startedApp
+        navController.navigate(DeepStudyRoute(ref.bookId, ref.chapter, ref.verse))
+        studyExitsApp = if (startedApp) navController.currentBackStackEntry?.id else null
+        pendingStudy.consume(ref)
+    }
+    val activity = LocalActivity.current
 
-    // Discover is always dark (docs/ui-direction.md): the tab, and a study opened from one of its cards.
-    val onDiscover = currentDestination?.hasRoute(DiscoverRoute::class) == true ||
-        (currentDestination?.hasRoute(DeepStudyRoute::class) == true &&
-            navController.previousBackStackEntry?.destination?.hasRoute(DiscoverRoute::class) == true)
-    val chromeDark = appDark || onDiscover
-
-    // The feed draws its reading background under the status bar; everything else is app chrome.
+    // One rule (docs/ui-direction.md, 2026-11-25): the tab bar and system bars match the screen above them. Every
+    // screen follows the app theme, except the feed, which shows the reading background from the status bar down to
+    // the tab bar, so on the Bible tab the bars take the reading background's colours.
     val onFeed = currentDestination?.let { it.hasRoute(BibleRoute::class) || it.hasRoute(PlanReaderRoute::class) } ?: true
-    val statusBarDark = if (onFeed) BibleScrollTheme.readingColors.isDark else chromeDark
+    val readingDark = BibleScrollTheme.readingColors.isDark
+    val barsDark = if (onFeed) readingDark else appDark
     val reportBars by rememberUpdatedState(onSystemBarsDark)
-    LaunchedEffect(statusBarDark, chromeDark) { reportBars(statusBarDark, chromeDark) }
+    LaunchedEffect(barsDark) { reportBars(barsDark, barsDark) }
 
     // Settings screens are pushed full-screen, without the tab bar.
     val onTopLevel = currentDestination == null ||
         TopLevelDestination.entries.any { dest -> currentDestination.hierarchy.any { it.hasRoute(dest.route::class) } }
 
-    // Same tree either way (only the theme's values change), so switching tabs keeps every screen's state.
-    val settings = BibleScrollTheme.settings
-    BibleScrollTheme(if (onDiscover) settings.copy(themeMode = ThemeMode.Dark) else settings) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            // On the feed, the strip under the status bar continues the reading background.
-            containerColor = if (onFeed) BibleScrollTheme.readingColors.background else MaterialTheme.colorScheme.background,
-            bottomBar = {
-                if (onTopLevel) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        // On the feed, the strip under the status bar continues the reading background.
+        containerColor = if (onFeed) BibleScrollTheme.readingColors.background else MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (onTopLevel) {
+                val bar = @Composable { container: Color ->
                     AppNavigationBar(
+                        containerColor = container,
                         isSelected = { destination ->
                             currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
                         },
@@ -133,20 +146,33 @@ fun BibleScrollAppUi(
                         },
                     )
                 }
-            },
-        ) { innerPadding ->
-            AppNavHost(
-                navController = navController,
-                modifier = Modifier.padding(innerPadding),
-            )
+                // On the feed the bar is in the reading background's colours: its pill colour, like the feed's top
+                // bar, with the accent tuned for that background. Elsewhere it's the app theme's bar.
+                if (onFeed) ReadingTheme { bar(MaterialTheme.colorScheme.surfaceContainerHigh) }
+                else bar(MaterialTheme.colorScheme.surfaceContainer)
+            }
+        },
+    ) { innerPadding ->
+        AppNavHost(
+            navController = navController,
+            modifier = Modifier.padding(innerPadding),
+        )
+        // After the NavHost so it takes Back before the NavHost's own handler (sheets inside the study still win).
+        BackHandler(enabled = studyExitsApp != null && backStackEntry?.id == studyExitsApp) {
+            studyExitsApp = null
+            activity?.finish()
         }
     }
 }
 
 /** The four tabs. Labels stay on one line (ellipsised if a language makes them too long; screen readers get the full text). */
 @Composable
-internal fun AppNavigationBar(isSelected: (TopLevelDestination) -> Boolean, onSelect: (TopLevelDestination) -> Unit) {
-    NavigationBar {
+internal fun AppNavigationBar(
+    isSelected: (TopLevelDestination) -> Boolean,
+    onSelect: (TopLevelDestination) -> Unit,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
+) {
+    NavigationBar(containerColor = containerColor) {
         TopLevelDestination.entries.forEach { destination ->
             val selected = isSelected(destination)
             NavigationBarItem(

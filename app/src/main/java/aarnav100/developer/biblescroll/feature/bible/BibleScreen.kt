@@ -1,7 +1,12 @@
 package aarnav100.developer.biblescroll.feature.bible
 
-import aarnav100.developer.biblescroll.feature.study.VerseStudySheet
-import aarnav100.developer.biblescroll.feature.study.VerseStudyViewModel
+import aarnav100.developer.biblescroll.data.widgetask.WidgetAsk
+import aarnav100.developer.biblescroll.feature.widgetask.ReminderWidgetLine
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskViewModel
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetFeedCard
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetMomentHost
+import aarnav100.developer.biblescroll.ui.theme.Spacing
+import androidx.compose.foundation.layout.statusBarsPadding
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.data.bible.model.Verse
 import aarnav100.developer.biblescroll.feature.bible.picker.BookPickerSheet
@@ -85,12 +90,13 @@ import kotlinx.coroutines.flow.filterNotNull
  */
 @Composable
 fun BibleScreen(
+    onOpenStudy: (aarnav100.developer.biblescroll.data.bible.model.VerseRef) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BibleFeedViewModel = hiltViewModel(),
     pickerViewModel: BookPickerViewModel = hiltViewModel(),
     noteViewModel: VerseNoteViewModel = hiltViewModel(),
     sheetsViewModel: VerseSheetsViewModel = hiltViewModel(),
-    studyViewModel: VerseStudyViewModel = hiltViewModel(),
+    widgetAskViewModel: WidgetAskViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val chapterSpans by viewModel.chapterSpans.collectAsStateWithLifecycle()
@@ -122,9 +128,14 @@ fun BibleScreen(
                 }
             }
 
+            // Widget asks (feature/widgetask): the 3rd liked verse may ask, after the heart animation.
+            val likedNow by rememberUpdatedState(s.liked)
             val pageActions = remember(viewModel, noteViewModel, sheetsViewModel, context, copyAndConfirm) {
                 PageActions(
-                    onToggleLike = { viewModel.onToggleLike(it.ref) },
+                    onToggleLike = {
+                        if (it.ref !in likedNow) widgetAskViewModel.onLiked(it.ref)
+                        viewModel.onToggleLike(it.ref)
+                    },
                     onToggleBookmark = { viewModel.onToggleBookmark(it.ref) },
                     onNote = noteViewModel::open,
                     onShare = { verse, reference -> context.shareVerse(verse, reference) },
@@ -152,7 +163,10 @@ fun BibleScreen(
                             scrubber = FeedScrubber.Chapter(chapterSpans?.takeIf { it.translationId == s.translationId }),
                             onCurrentVerse = { current = it },
                             onPageChanged = viewModel::onPageChanged,
-                            onVerseSettled = viewModel::onVerseSettled,
+                            onVerseSettled = {
+                                viewModel.onVerseSettled(it)
+                                widgetAskViewModel.onFeedVerseSettled(it.ref)
+                            },
                             onVerseDwelled = viewModel::onVerseDwelled,
                         )
                     } else {
@@ -180,6 +194,30 @@ fun BibleScreen(
                         onOpenBookPicker = { bookPickerOpen = true },
                         modifier = Modifier.align(Alignment.TopCenter),
                     )
+
+                    // Widget asks over the feed: the reminder line under the top bar, or the full-page feed card.
+                    LaunchedEffect(currentVerse?.ref) { widgetAskViewModel.onFeedVerse(currentVerse?.ref) }
+                    val widgetAsk by widgetAskViewModel.shown.collectAsStateWithLifecycle()
+                    when (widgetAsk?.ask) {
+                        WidgetAsk.REMINDER -> ReminderWidgetLine(
+                            onAdd = widgetAskViewModel::add,
+                            onDismiss = widgetAskViewModel::dismiss,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .statusBarsPadding()
+                                .padding(top = 64.dp)
+                                .padding(horizontal = Spacing.gutter),
+                        )
+                        WidgetAsk.FEED_CARD -> currentVerse?.let { verse ->
+                            WidgetFeedCard(
+                                verseText = verse.text,
+                                reference = verse.reference(s.bookNames),
+                                onAdd = widgetAskViewModel::add,
+                                onDismiss = widgetAskViewModel::dismiss,
+                            )
+                        }
+                        else -> Unit
+                    }
 
                     SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
                 }
@@ -217,10 +255,9 @@ fun BibleScreen(
                 bookNames = s.bookNames,
                 screenSnackbar = snackbarHostState,
                 copyAndConfirm = copyAndConfirm,
-                onStudy = { studyViewModel.open(it.ref) },
+                onStudy = { onOpenStudy(it.ref) },
             )
-            // B8 over the feed: the pager underneath never moves while it's open.
-            VerseStudySheet(studyViewModel)
+            WidgetMomentHost(widgetAskViewModel, s.bookNames)
 
             val noteState by noteViewModel.uiState.collectAsStateWithLifecycle()
             (noteState as? VerseNoteUiState.Open)?.let { open ->
@@ -259,7 +296,8 @@ internal fun VerseSheets(
                 },
                 onCompare = { viewModel.openCompare(open.verse) },
                 onShareAsImage = { viewModel.openShareImage(open.verse) },
-                onSetWidgetVerse = { viewModel.openWidgetConfirm(open.verse) },
+                onSetWidgetVerse = { if (open.addToHome) viewModel.addToHomeScreen(open.verse) else viewModel.openWidgetConfirm(open.verse) },
+                addToHome = open.addToHome,
                 onDismiss = viewModel::close,
                 onStudy = onStudy?.let { study -> { viewModel.close(); study(open.verse) } },
             )

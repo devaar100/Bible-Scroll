@@ -8,6 +8,7 @@ import aarnav100.developer.biblescroll.feature.report.ContentType
 import aarnav100.developer.biblescroll.feature.report.ReportContext
 import aarnav100.developer.biblescroll.feature.report.ReportProblemSheet
 import aarnav100.developer.biblescroll.R
+import aarnav100.developer.biblescroll.feature.study.StudyUiState
 import aarnav100.developer.biblescroll.core.content.StudyState
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
 import aarnav100.developer.biblescroll.feature.study.StudyStateContent
@@ -69,6 +70,7 @@ fun DeepStudyScreen(onLeave: () -> Unit, theme: String? = null, viewModel: DeepS
     val reference = stringResource(R.string.ref_verse, state.bookName, state.ref.chapter, state.ref.verse)
     // The study stays open under the jump to the Bible tab, so Back there returns here (BibleScrollAppUi.returnTo).
     val readInContext = { target: VerseRef -> viewModel.readInContext(target) }
+    // Save and Studied are for the full study; with Hide AI studies on only its data sections show.
     val available = state.study is StudyState.Available && !state.hidden
     var reporting by rememberSaveable { mutableStateOf(false) }
     (state.study as? StudyState.Available)?.study?.takeIf { reporting }?.let { study ->
@@ -121,35 +123,59 @@ fun DeepStudyScreen(onLeave: () -> Unit, theme: String? = null, viewModel: DeepS
             )
         },
     ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .navigationBarsPadding()
-                .padding(horizontal = Spacing.gutter)
-                .padding(top = Spacing.s, bottom = Spacing.xxl),
+        DeepStudyBody(
+            state = state,
+            reference = reference,
+            theme = theme,
+            onReadInContext = readInContext,
+            onRetry = viewModel::retry,
+            onShowStudies = viewModel::showStudies,
+            onReport = { reporting = true },
+            modifier = Modifier.padding(padding),
+        )
+    }
+}
+
+/**
+ * D2 below the bar: the verse, "Read in context", then the study. With Hide AI studies on it still shows the study's
+ * data sections (cross references, words), as the old B8 sheet did. Stateless (PseudoLocaleScreenshotTest renders it).
+ */
+@Composable
+fun DeepStudyBody(
+    state: StudyUiState,
+    reference: String,
+    theme: String?,
+    onReadInContext: (VerseRef) -> Unit,
+    onRetry: () -> Unit,
+    onShowStudies: () -> Unit,
+    onReport: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
+            .padding(horizontal = Spacing.gutter)
+            .padding(top = Spacing.s, bottom = Spacing.xxl),
+    ) {
+        StudyVerseHeader(reference, state.verse, verseText = state.verseText, translationId = state.translationId, theme = theme)
+        // Read in context: a quiet accent link under the verse; useful whatever state the study is in.
+        TextButton(
+            onClick = { onReadInContext(state.ref) },
+            contentPadding = PaddingValues(horizontal = 0.dp),
+            modifier = Modifier.padding(top = Spacing.s).heightIn(min = 48.dp),
         ) {
-            StudyVerseHeader(reference, state.verse, verseText = state.verseText, translationId = state.translationId, theme = theme)
-            if (available) {
-                // Read in context: a quiet accent link under the verse (it replaced the filled bottom button).
-                TextButton(
-                    onClick = { readInContext(state.ref) },
-                    contentPadding = PaddingValues(horizontal = 0.dp),
-                    modifier = Modifier.padding(top = Spacing.s).heightIn(min = 48.dp),
-                ) {
-                    Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(Spacing.s))
-                    Text(stringResource(R.string.study_read_in_context), style = AppText.button)
-                    Spacer(Modifier.width(Spacing.xs))
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
-            }
-            Spacer(Modifier.height(Spacing.l))
-            StudyStateContent(
-                state, dataOnlyWhenHidden = false, onRetry = viewModel::retry, onShowStudies = viewModel::showStudies,
-                onOpenReference = readInContext, onReport = { reporting = true },
-            )
+            Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Spacing.s))
+            Text(stringResource(R.string.study_read_in_context), style = AppText.button)
+            Spacer(Modifier.width(Spacing.xs))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
         }
+        Spacer(Modifier.height(Spacing.l))
+        StudyStateContent(
+            state, dataOnlyWhenHidden = true, onRetry = onRetry, onShowStudies = onShowStudies,
+            onOpenReference = onReadInContext, onReport = onReport,
+        )
     }
 }

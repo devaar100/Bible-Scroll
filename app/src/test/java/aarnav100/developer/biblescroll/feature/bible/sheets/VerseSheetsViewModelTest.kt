@@ -47,7 +47,8 @@ class VerseSheetsViewModelTest {
         val vm = viewModel()
 
         vm.openActions(john316)
-        assertEquals(VerseSheet.Actions(john316), vm.sheet.value)
+        // No widget placed yet: B7 leads with "Add to home screen".
+        assertEquals(VerseSheet.Actions(john316, addToHome = true), vm.sheet.value)
 
         vm.openCompare(john316)
         val compare = vm.sheet.value as VerseSheet.Compare
@@ -173,5 +174,18 @@ class VerseSheetsViewModelTest {
         vm.confirmWidgetVerse(pin = false)
 
         assertEquals(0, refresher.refreshes)
+    }
+
+    @Test
+    fun addToHomeScreenSetsTheVerseThenAsksTheLauncher() = runTest {
+        val vm = viewModel()
+        vm.addToHomeScreen(john316)
+        testScheduler.advanceUntilIdle()
+        assertEquals(1, home.pinRequests)
+        assertEquals(VerseSheet.None, vm.sheet.value)
+
+        home.placed = true
+        vm.openActions(john316)
+        assertEquals(VerseSheet.Actions(john316, addToHome = false), vm.sheet.value)
     }
 }

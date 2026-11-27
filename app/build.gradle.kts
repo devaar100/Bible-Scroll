@@ -10,11 +10,11 @@ plugins {
 }
 
 /** S7 support address. Replace the placeholder before a release; release builds stop while it's unset. */
-val supportEmail = "<YOUR ADDRESS>"
+val supportEmail = "bible.scroll.info@gmail.com"
 val supportEmailUnset = !supportEmail.contains('@')
 
 /** Who publishes the app: named in the privacy policy (S8 and web/privacy/). Replace before a release. */
-val developerName = "<YOUR NAME>"
+val developerName = "Bible Scroll"
 val developerNameUnset = developerName.isBlank() || developerName.startsWith("<")
 
 android {

@@ -10,6 +10,7 @@ import aarnav100.developer.biblescroll.data.reminder.ReminderRepository
 import aarnav100.developer.biblescroll.data.reminder.ReminderScheduler
 import aarnav100.developer.biblescroll.data.reminder.ReminderSettings
 import aarnav100.developer.biblescroll.data.settings.ContentLanguage
+import aarnav100.developer.biblescroll.data.bible.References
 import aarnav100.developer.biblescroll.data.settings.ReaderPreferences
 import aarnav100.developer.biblescroll.data.user.UserDataRepository
 import androidx.compose.runtime.Immutable
@@ -46,6 +47,8 @@ data class TourVerses(
     val liked: ShownVerse? = null,
     val card: ShownVerse? = null,
     val reminder: ShownVerse? = null,
+    /** The Discover demo card's related-verse pills, as references in the app's language. */
+    val cardRelated: List<aarnav100.developer.biblescroll.feature.discover.RelatedVerse> = emptyList(),
 )
 
 @Immutable
@@ -275,6 +278,8 @@ class OnboardingViewModel @Inject constructor(
         val TOUR_FEED = listOf(VerseRef(19, 23, 1), VerseRef(19, 23, 2), VerseRef(19, 23, 3), VerseRef(19, 23, 4))
         val TOUR_LIKED = VerseRef(19, 46, 1)
         val TOUR_CARD = VerseRef(43, 3, 16)
+        /** 1 John 4:9 and Romans 5:8: the demo card's related verses. */
+        val TOUR_CARD_RELATED = listOf(VerseRef(62, 4, 9), VerseRef(45, 5, 8))
         val TOUR_REMINDER = VerseRef(19, 118, 24)
     }
 }
@@ -296,6 +301,9 @@ internal fun tourVerses(bible: BibleRepository, translationId: Flow<String>): Fl
                 liked = byRef[OnboardingViewModel.TOUR_LIKED]?.shown(names),
                 card = byRef[OnboardingViewModel.TOUR_CARD]?.shown(names),
                 reminder = byRef[OnboardingViewModel.TOUR_REMINDER]?.shown(names),
+                cardRelated = OnboardingViewModel.TOUR_CARD_RELATED.map {
+                    aarnav100.developer.biblescroll.feature.discover.RelatedVerse(it, References.verse(names[it.bookId].orEmpty(), it))
+                },
             )
         }
 

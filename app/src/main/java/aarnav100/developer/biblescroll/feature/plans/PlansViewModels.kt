@@ -96,6 +96,8 @@ sealed interface PlanDetailUiState {
         val startDialog: StartChoices?,
         /** A plan the reader built (H13/H14): it can be deleted. */
         val custom: Boolean = false,
+        /** For [active]: the days already read (in any order), for the Days list's ticks. */
+        val doneDays: Set<Int> = emptySet(),
     ) : PlanDetailUiState
 }
 
@@ -157,6 +159,7 @@ class PlanDetailViewModel internal constructor(
             finished = copies.firstOrNull { it.completed },
             startDialog = choices,
             custom = detail.custom,
+            doneDays = if (copies.any { !it.completed }) done else emptySet(),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlanDetailUiState.Loading)
 

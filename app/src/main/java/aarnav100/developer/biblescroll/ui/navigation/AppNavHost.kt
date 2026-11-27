@@ -101,6 +101,7 @@ fun AppNavHost(
                 onOpenDevotional = { navController.navigate(DevotionalRoute(it)) },
                 onOpenDevotionalArchive = { navController.navigate(DevotionalArchiveRoute) },
                 onOpenPlanDay = { id, day -> navController.navigate(PlanReaderRoute(id, day)) },
+                onOpenStudy = { ref -> navController.navigate(DeepStudyRoute(ref.bookId, ref.chapter, ref.verse)) },
             )
         }
         composable<DevotionalRoute> {
@@ -160,7 +161,9 @@ fun AppNavHost(
                 onOpenDataBackup = { navController.navigate(DataBackupRoute) },
             )
         }
-        composable<BibleRoute> { BibleScreen() }
+        composable<BibleRoute> {
+            BibleScreen(onOpenStudy = { ref -> navController.navigate(DeepStudyRoute(ref.bookId, ref.chapter, ref.verse)) })
+        }
 
         composable<SettingsRoute> {
             SettingsScreen(

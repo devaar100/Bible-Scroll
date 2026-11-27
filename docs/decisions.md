@@ -254,3 +254,12 @@ Static content from our CDN (no identifiers) and, from Session 33, one anonymous
 C1 is this month's vote with a running tally and "Give directly" links. C2 is past results. Votes are anonymous; the phone remembers locally that it voted (CommunityVote table, Session 33). The app handles no money.
 **Why:** keeps the giving idea from the reference app without accounts, subscriptions or payments.
 **Revisit if:** the counts are clearly manipulated, or the monthly list can't be curated reliably.
+
+## 2026-11-25: Subscriptions later
+
+### 1. The app will add subscriptions after launch
+The user decided the app will have paid subscriptions later. Launch stays free, with no billing code, paywalls or "premium" flags until a dedicated session builds them. What stays free and what's paid is not decided.
+**Why:** a sustainable way to fund content (studies, devotionals) and the Community donation.
+**Constraints that stay:** no ads, no analytics or tracking SDKs, no accounts unless a later decision says so (Play Billing works without our own accounts: purchases are tied to the Google account on the phone). Billing goes through Google Play Billing only.
+**When it's built, update in the same change:** the privacy strings ("no account, no ads, no analytics" stays true; "The app handles no money" in community_intro and privacy_leaves_links won't), docs/privacy-inventory.md (purchase tokens, Google as processor), docs/network-calls.md (Play Billing), docs/data-safety.md (purchase history), the S7 Help topics (billing, restore, refunds via Google Play), and web/terms/ (the subscription section is already drafted there as "if we offer").
+
