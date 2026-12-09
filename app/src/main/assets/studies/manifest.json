@@ -1,0 +1,57 @@
+{
+  "books": [
+    {
+      "book": "MAT",
+      "bookId": 40,
+      "bytes": 1332799,
+      "contentVersion": "b4d23f70ee72",
+      "reviewedCount": 0,
+      "sha256": "b4d23f70ee72ac425d22582d0690900591c89bd580dd114074a7148da641a63f",
+      "url": "MAT.json.gzip",
+      "verseCount": 1071
+    },
+    {
+      "book": "MRK",
+      "bookId": 41,
+      "bytes": 835478,
+      "contentVersion": "e040264dcde3",
+      "reviewedCount": 0,
+      "sha256": "e040264dcde3cb12585805a733722a5ecc8cbe2eebcce8910f66a0d7a126d42c",
+      "url": "MRK.json.gzip",
+      "verseCount": 678
+    },
+    {
+      "book": "LUK",
+      "bookId": 42,
+      "bytes": 1460427,
+      "contentVersion": "9e72932b863b",
+      "reviewedCount": 0,
+      "sha256": "9e72932b863b020e875dff55d814b5e1e1cbf5d59ca9be0f289692df3572864f",
+      "url": "LUK.json.gzip",
+      "verseCount": 1150
+    },
+    {
+      "book": "JHN",
+      "bookId": 43,
+      "bytes": 1064799,
+      "contentVersion": "24f1fb8aee8f",
+      "reviewedCount": 0,
+      "sha256": "24f1fb8aee8fcd115351f7da35a62af1c995063643abf0273a40a17f8d50db8e",
+      "url": "JHN.json.gzip",
+      "verseCount": 879
+    },
+    {
+      "book": "PSA",
+      "bookId": 19,
+      "bytes": 2842501,
+      "contentVersion": "e1ee66523114",
+      "reviewedCount": 0,
+      "sha256": "e1ee665231147b325abcef0baf41aa17082a98427597cae77c94b042962677b4",
+      "url": "PSA.json.gzip",
+      "verseCount": 2461
+    }
+  ],
+  "formatVersion": 1,
+  "release": "ebbdf5c56ab1",
+  "schemaVersion": 2
+}

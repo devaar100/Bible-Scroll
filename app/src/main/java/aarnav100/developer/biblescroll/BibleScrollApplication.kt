@@ -17,6 +17,12 @@ import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import android.os.StrictMode
+import com.google.firebase.analytics.FirebaseAnalytics
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.qonversion.android.sdk.Qonversion
+import com.qonversion.android.sdk.QonversionConfig
+import com.qonversion.android.sdk.dto.QEnvironment
+import com.qonversion.android.sdk.dto.QLaunchMode
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +57,13 @@ class BibleScrollApplication : Application(), Configuration.Provider {
         AppLanguage.applyToApplication(this)
         AppLanguage.migrateToSystem(this)
         super.onCreate()
+        // Firebase Analytics + Crashlytics: switched off in the manifest, on here in the store build only
+        // (decision 2026-11-28). Debug and qa builds never send anything.
+        if (BuildConfig.FIREBASE_COLLECTION) {
+            FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = true
+            FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(true)
+        }
+        initQonversion()
         appLanguage.refresh()
         reminderNotifier.ensureChannel()
         // A force-stop clears our alarms without any broadcast; re-arm whenever the app starts. Alarms aren't
@@ -110,6 +123,20 @@ class BibleScrollApplication : Application(), Configuration.Provider {
         reminderNotifier.ensureChannel()
     }
 
+    /**
+     * Qonversion in Analytics mode (decision 2026-12-09): reports app launches only. The app has no purchase flow,
+     * so nothing calls syncPurchases(). Kids mode stops the SDK reading the advertising ID; Facebook attribution
+     * is off. Runs in every build (debug and qa too), always in the Production environment.
+     */
+    private fun initQonversion() {
+        val config = QonversionConfig.Builder(this, QONVERSION_PROJECT_KEY, QLaunchMode.Analytics)
+            .setEnvironment(QEnvironment.Production)
+            .enableKidsMode()
+            .disableFacebookAttribution()
+            .build()
+        Qonversion.initialize(config)
+    }
+
     /** Debug builds only: logs main-thread disk/network access and leaked resources (tag "StrictMode"). */
     private fun enableStrictMode() {
         StrictMode.setThreadPolicy(
@@ -134,3 +161,6 @@ class BibleScrollApplication : Application(), Configuration.Provider {
         )
     }
 }
+
+/** Public project key from the Qonversion dashboard (ships in the app). Never put a secret key (sk_…) here. */
+private const val QONVERSION_PROJECT_KEY = "n0oy0QiuKkShK_e-j887gqudyU38aqQb"

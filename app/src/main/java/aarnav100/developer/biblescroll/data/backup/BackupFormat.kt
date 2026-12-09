@@ -210,6 +210,11 @@ object BackupSettings {
         "widget_asks_never",
         "widget_reminder_opens",
         "widget_asks_install",
+        // Rating asks (data/rating/RatingAsks.kt): this install's counts.
+        "rating_asks_used",
+        "rating_ask_last_day",
+        "app_launches",
+        "rating_asks_install",
     )
 
     /** Keys imported together or not at all, so a widget verse is never half from each phone. */

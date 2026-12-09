@@ -3,14 +3,14 @@
 Full spec: docs/spec.md. Background: docs/context.md. Read the relevant spec section before building a screen.
 
 ## Hard rules
-- Free for now; subscriptions come later (user decision 2026-11-25, docs/decisions.md). Until that session: no billing library, entitlement checks or "premium" flags in code, and no paywalls or upsell copy. Never: ads or tracking SDKs. When subscriptions are built, use Google Play Billing only, and update the privacy strings, docs/privacy-inventory.md, docs/network-calls.md, docs/data-safety.md and web/terms/ in the same change.
+- Free for now; subscriptions come later (user decision 2026-11-25, docs/decisions.md). Until that session: no billing library (Qonversion pulls Play Billing in transitively, decisions #30; the app calls none of it), entitlement checks or "premium" flags in code, and no paywalls or upsell copy. Never: ads or tracking SDKs. When subscriptions are built, use Google Play Billing only, and update the privacy strings, docs/privacy-inventory.md, docs/network-calls.md, docs/data-safety.md and web/terms/ in the same change.
 - Original name, copy, colours and art. Exception (user decision 2026-11-25): free-licence Unsplash stock photos on Home, plans and the onboarding welcome, bundled in res/drawable-nodpi and listed in feature/home/HomePhotos.kt with photographer and source (Unsplash License: no credit needed, none shown in the app). Add any new photo there too.
 
 ## Privacy & network (decided 2026-11-18; reasons in docs/decisions.md)
 - No accounts, no sign-in, no sync. All user data stays on the device. A new phone is covered by Android Auto Backup plus manual export/import (S9 Data & backup, Session 29).
-- No Firebase Auth, no App Check, no Firebase Analytics, no Crashlytics, and no other analytics, crash-reporting, ads or tracking SDK. No AD_ID permission in the merged manifest.
-- Crashes come from Play Console vitals; keep R8 on so the release bundle carries the mapping file.
-- Allowed network calls only: static content downloads from our CDN (no user identifiers), and from Session 33 one anonymous Community vote counter in Cloud Firestore (add-one only, no IDs, no auth).
+- No Firebase Auth, no App Check, and no ads SDK. No AD_ID permission in the merged manifest.
+- Since 1.0.1 (user decision 2026-11-28, decisions #28): Firebase Analytics + Crashlytics, always on, release build only (BuildConfig.FIREBASE_COLLECTION; manifest starts both off). Screen views carry the screen name only, never verse/plan/note content. No other analytics or crash SDK, except Qonversion (user decision 2026-12-09, decisions #30): Analytics launch mode, launches only, every build type (no build flag; debug/qa launches count in the dashboard too), kids mode on (no advertising ID), no purchases reported until subscriptions exist. Keep R8 on: the Crashlytics plugin uploads the release mapping.
+- Allowed network calls only: static content downloads from our CDN (no user identifiers), one anonymous Community vote counter in Cloud Firestore (add-one only, no IDs, no auth), Firebase Analytics/Crashlytics, Qonversion (api2/sdk-logs.qonversion.io), and Play In-App Review.
 - Any new network call (host, library, worker or widget) must be added to docs/network-calls.md in the same change, and new stored or outgoing data to docs/privacy-inventory.md. After changing privacy_* strings: `python3 tools/build_privacy_page.py`. HTTPS only (network_security_config.xml).
 - Keep updatedAt columns and tombstones on user tables: the Session 29 import merge depends on them.
 - New user.db table or column: bump UserDatabase.VERSION, add it to data/backup/BackupFormat.kt (row class + entity mappers) and its merge key in BackupMerge.kt/BackupValidator.kt. ExportCoversSchemaTest fails until you do. New DataStore key: list it in BackupSettings.EXPORTED or NOT_EXPORTED.
@@ -32,6 +32,7 @@ Full spec: docs/spec.md. Background: docs/context.md. Read the relevant spec sec
 - [ ] Session 32: TBD
 - [x] Session 33: C1/C2 Community anonymous monthly vote: local CommunityVote table (user.db v10) + Firestore REST add-one counter (backend/: rules, emulator tests need JDK 21, seed script). Fill pipeline/community/ministries.json with real ministries before release
 - [ ] Session 34: TBD
+- [x] 1.0.1 (build 2): Firebase Analytics + Crashlytics (release only), Play rating asks (data/rating/RatingAsks.kt; spec "Rating asks", decisions #29)
 
 ## Stack
 Kotlin, Jetpack Compose, Material 3, minSdk 26. MVVM + unidirectional data flow, Hilt, Navigation Compose.

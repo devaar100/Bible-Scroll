@@ -53,7 +53,8 @@ li { margin: 6px 0; }
 .hero img { width: 96px; height: 96px; border-radius: 22px; }
 .hero h1 { font-size: 2.4rem; margin: 22px auto 12px; max-width: 18ch; }
 .hero .lead { max-width: 32rem; margin: 0 auto; }
-.soon { display: inline-block; margin-top: 24px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-weight: 500; font-size: .9rem; }
+.get { display: inline-block; margin-top: 24px; padding: 12px 24px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 1rem; text-decoration: none; }
+.get:hover { filter: brightness(1.08); }
 .verse { margin: 40px 0 8px; padding: 32px 28px; border-radius: 28px; background: var(--verse-bg); color: var(--verse-text); }
 .verse p { font: 400 1.45rem/1.45 Literata, Georgia, serif; margin: 0 0 16px; }
 .verse cite { font-style: normal; font-size: .95rem; font-weight: 500; color: var(--verse-ref); }

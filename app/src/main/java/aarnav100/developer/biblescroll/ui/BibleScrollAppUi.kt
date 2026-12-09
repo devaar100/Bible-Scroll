@@ -14,6 +14,7 @@ import aarnav100.developer.biblescroll.ui.navigation.PlanDetailRoute
 import aarnav100.developer.biblescroll.ui.navigation.PlanReaderRoute
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
 import aarnav100.developer.biblescroll.ui.navigation.AppNavHost
+import aarnav100.developer.biblescroll.data.analytics.ScreenViews
 import aarnav100.developer.biblescroll.ui.navigation.BibleRoute
 import aarnav100.developer.biblescroll.ui.navigation.TopLevelDestination
 import aarnav100.developer.biblescroll.ui.theme.BibleScrollTheme
@@ -39,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.StateFlow
@@ -74,7 +76,9 @@ fun BibleScrollAppUi(
     // seen), and where Back on the Bible tab returns after an in-app verse link.
     var lastTab by rememberSaveable { mutableStateOf<TopLevelDestination?>(null) }
     var returnTo by rememberSaveable { mutableStateOf<TopLevelDestination?>(null) }
+    val appContext = LocalContext.current.applicationContext
     LaunchedEffect(currentDestination) {
+        ScreenViews.log(appContext, currentDestination?.route)
         TopLevelDestination.entries.firstOrNull { dest -> currentDestination?.hierarchy?.any { it.hasRoute(dest.route::class) } == true }
             ?.let { lastTab = it }
     }

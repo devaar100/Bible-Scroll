@@ -1,5 +1,7 @@
 package aarnav100.developer.biblescroll.feature.plans
 
+import aarnav100.developer.biblescroll.data.rating.RatingMoment
+import aarnav100.developer.biblescroll.feature.rating.RatingViewModel
 import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskViewModel
 import aarnav100.developer.biblescroll.feature.widgetask.WidgetMomentHost
 import aarnav100.developer.biblescroll.feature.report.ContentType
@@ -92,14 +94,21 @@ fun PlanReaderScreen(
     noteViewModel: VerseNoteViewModel = hiltViewModel(),
     sheetsViewModel: VerseSheetsViewModel = hiltViewModel(),
     widgetAskViewModel: WidgetAskViewModel = hiltViewModel(),
+    ratingViewModel: RatingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is PlanReaderEvent.Completed -> onCompleted(event.enrollmentId)
+                is PlanReaderEvent.Completed -> {
+                    ratingViewModel.onMoment(RatingMoment.FIRST_PLAN_DAY)
+                    onCompleted(event.enrollmentId)
+                }
                 is PlanReaderEvent.OpenDay -> onOpenDay(event.enrollmentId, event.dayNumber)
-                PlanReaderEvent.DayRead -> widgetAskViewModel.onPlanDayFinished()
+                PlanReaderEvent.DayRead -> {
+                    widgetAskViewModel.onPlanDayFinished()
+                    ratingViewModel.onMoment(RatingMoment.FIRST_PLAN_DAY)
+                }
                 is PlanReaderEvent.Liked -> widgetAskViewModel.onLiked(event.ref)
             }
         }

@@ -34,7 +34,7 @@ LAYOUT = [
     ("p", "privacy_intro"),
     ("h2", "privacy_on_phone_title"), ("p", "privacy_on_phone"),
     ("h2", "privacy_leaves_title"),
-    ("p", "privacy_leaves_content"), ("p", "privacy_leaves_vote"), ("p", "privacy_leaves_email"), ("p", "privacy_leaves_links"),
+    ("p", "privacy_leaves_content"), ("p", "privacy_leaves_vote"), ("p", "privacy_leaves_email"), ("p", "privacy_leaves_links"), ("p", "privacy_leaves_analytics"), ("p", "privacy_leaves_qonversion"),
     ("h2", "privacy_android_title"), ("p", "privacy_android_backup"), ("p", "privacy_android_crashes"),
     ("h2", "privacy_sharing_title"), ("p", "privacy_sharing"),
     ("h2", "privacy_security_title"), ("p", "privacy_security"),

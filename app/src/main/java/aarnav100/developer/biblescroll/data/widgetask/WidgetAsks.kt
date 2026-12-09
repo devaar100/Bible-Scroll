@@ -1,5 +1,7 @@
 package aarnav100.developer.biblescroll.data.widgetask
 
+import aarnav100.developer.biblescroll.data.rating.AskLock
+import aarnav100.developer.biblescroll.data.rating.RatingAsks
 import aarnav100.developer.biblescroll.widget.HomeScreenWidgets
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -15,7 +17,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import java.time.LocalDate
@@ -41,7 +42,7 @@ enum class WidgetAsk(val key: String) {
 
 /**
  * The shared limit on widget asks, so they never feel like nagging: at most [MAX_ASKS] in total, never two on one
- * day, each moment at most once, and none once a widget is on the home screen (or the launcher can't add one in a
+ * day (nor on a day a rating ask showed, data/rating/RatingAsks.kt), each moment at most once, and none once a widget is on the home screen (or the launcher can't add one in a
  * tap). The always-there "Add to home screen" in Verse actions isn't an ask and isn't counted.
  *
  * Everything is kept in the settings DataStore on the phone (a count, a date, which asks were used, how often the
@@ -61,7 +62,7 @@ class WidgetAsks internal constructor(
     constructor(dataStore: DataStore<Preferences>, widgets: HomeScreenWidgets, @ApplicationContext context: Context) :
         this(dataStore, widgets, LocalDate::now, { firstInstallTime(context) })
 
-    private val lock = Mutex()
+    private val lock = AskLock
     private var installChecked = false
 
     private val prefs = flow {
@@ -127,6 +128,7 @@ class WidgetAsks internal constructor(
         p[NEVER] != true &&
             (p[SHOWN] ?: 0) < MAX_ASKS &&
             p[LAST_DAY] != today().toEpochDay().toInt() &&
+            p[RatingAsks.LAST_DAY] != today().toEpochDay().toInt() && // not on a day the Play rating sheet was asked for
             widgets.canPin() &&
             !widgets.hasWidget()
 

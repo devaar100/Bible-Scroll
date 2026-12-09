@@ -2537,7 +2537,7 @@
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="help_a_privacy" resname="help_a_privacy">
-        <source>Nothing. There’s no account, no ads and no analytics. Your notes, likes and settings stay on your phone. The app only goes online to download study and devotional files, without anything that identifies you. Reports and feedback are emails you send yourself, so we only see your email address if you send one.</source>
+        <source>Your notes, likes and settings stay on your phone, and there’s no account and no ads. To fix crashes and improve the app, it sends usage and crash data to Google’s Firebase, linked to a random ID, never to your name, email or what you read. Each app start is also reported to Qonversion, a subscription analytics service. Reports and feedback are emails you send yourself. Settings → Legal → Privacy policy has the details.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="report_title" resname="report_title">
@@ -2899,7 +2899,7 @@
         <note from="placeholders">Keep %1$s (you may reorder them).</note>
       </trans-unit>
       <trans-unit id="privacy_intro" resname="privacy_intro">
-        <source>We don’t track you. There’s no account, no ads and no analytics, and the app contains no tracking or crash-reporting code. This page explains what the app keeps on your phone and the few things that leave it.</source>
+        <source>There’s no account and no ads, and we never use your advertising ID. To fix crashes and see which parts of the app are used, the app sends usage and crash data to Google’s Firebase. This page explains what the app keeps on your phone and what leaves it.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_on_phone_title" resname="privacy_on_phone_title">
@@ -2930,6 +2930,14 @@
         <source>Links you open: a ministry’s Website and Give directly buttons open its page in your browser. That site’s own privacy policy applies. The app handles no money.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
+      <trans-unit id="privacy_leaves_analytics" resname="privacy_leaves_analytics">
+        <source>Usage and crash data: the app uses Firebase Analytics and Firebase Crashlytics, run by Google. Analytics sends which screens you open, when and how long you use the app, and your phone model, Android version, language, app version and approximate country (worked out from your IP address). When the app crashes or freezes, Crashlytics sends a report with the error, your phone model, Android version, app version and free memory and storage. Both use a random ID the app creates on this phone, never your name, email, advertising ID or what you read, like or write. This is always on.</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
+      <trans-unit id="privacy_leaves_qonversion" resname="privacy_leaves_qonversion">
+        <source>App launches: each time the app starts, it tells Qonversion, a subscription analytics service. It sends an ID Qonversion creates on this phone, your phone’s Android ID, the install date, app version, phone maker and model, Android version, language and region setting, time zone and mobile carrier name. Qonversion also sees your IP address. It never gets your advertising ID, your name or email, or what you read, like or write. This is always on.</source>
+        <note from="where">S1-S4 Settings</note>
+      </trans-unit>
       <trans-unit id="privacy_android_title" resname="privacy_android_title">
         <source>What Android and Google Play do</source>
         <note from="where">S1-S4 Settings</note>
@@ -2939,7 +2947,7 @@
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_android_crashes" resname="privacy_android_crashes">
-        <source>If you let your phone share usage and diagnostics with Google, Google Play may send us crash statistics. The app has no crash-reporting code of its own.</source>
+        <source>If you let your phone share usage and diagnostics with Google, Google Play may also send us crash statistics.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_sharing_title" resname="privacy_sharing_title">
@@ -2947,7 +2955,7 @@
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_sharing" resname="privacy_sharing">
-        <source>We don’t sell personal information, we don’t share it for advertising, and nobody else gets data from the app. Google runs our content server and vote counter for us as a service provider, and sees IP addresses as described above. Google’s privacy policy (policies.google.com/privacy) covers that.</source>
+        <source>We don’t sell personal information and we don’t share it for advertising. Google runs our content server, vote counter, Firebase Analytics and Firebase Crashlytics for us as a service provider, and sees the data described above. Google’s privacy policy (policies.google.com/privacy) covers that. Qonversion receives the launch data described above as our service provider, under its own privacy policy (qonversion.io/privacy-policy).</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_security_title" resname="privacy_security_title">
@@ -2963,7 +2971,7 @@
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_retention" resname="privacy_retention">
-        <source>Data on your phone stays until you delete it or uninstall the app. The vote counter keeps only a total per ministry per month. Google keeps its server logs, which include IP addresses, for a limited time under its own policies, and we don’t use them to identify anyone. We keep emails you send only as long as we need them to answer you or correct the content, and we delete them sooner if you ask.</source>
+        <source>Data on your phone stays until you delete it or uninstall the app. The vote counter keeps only a total per ministry per month. Firebase Analytics keeps usage data for up to 14 months, and Crashlytics keeps crash reports for 90 days. Google keeps its server logs, which include IP addresses, for a limited time under its own policies, and we don’t use them to identify anyone. We keep emails you send only as long as we need them to answer you or correct the content, and we delete them sooner if you ask.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_delete_title" resname="privacy_delete_title">
@@ -2971,7 +2979,7 @@
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_delete" resname="privacy_delete">
-        <source>Uninstalling the app, or clearing its data, deletes everything it stored on this phone. A backup in your Google account follows your Google account settings. Community votes can’t be deleted because they aren’t linked to anyone. To ask us to delete an email you sent, write to us.</source>
+        <source>Uninstalling the app, or clearing its data, deletes everything it stored on this phone and gives the app a new random ID. A backup in your Google account follows your Google account settings. Usage and crash data is linked only to that random ID, not to you, so we can’t find yours to delete it early; it’s deleted after the times above. Community votes can’t be deleted because they aren’t linked to anyone. To ask us to delete an email you sent, write to us.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_rights_title" resname="privacy_rights_title">
@@ -2979,11 +2987,11 @@
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_rights" resname="privacy_rights">
-        <source>Depending on where you live (for example under the GDPR in the EU and UK, or the CCPA in California), you can ask to see, correct or delete personal data we hold about you, object to how we use it, and complain to your data protection authority. We have no account or profile for you, so the only personal data we might hold is an email you sent us. Write to us and we’ll answer within 30 days.</source>
+        <source>Depending on where you live (for example under the GDPR in the EU and UK, or the CCPA in California), you can ask to see, correct or delete personal data we hold about you, object to how we use it, and complain to your data protection authority. We have no account or profile for you: we hold usage and crash data linked only to a random ID, and any email you sent us. Write to us and we’ll answer within 30 days.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_legal_basis" resname="privacy_legal_basis">
-        <source>We use your email only to answer it and correct the content, because you chose to send it. IP addresses are needed for any download or vote to work, which is our legitimate interest in running the app.</source>
+        <source>We use your email only to answer it and correct the content, because you chose to send it. Usage and crash data, and the IP addresses any download or vote needs, are used for our legitimate interest in running the app, fixing crashes and improving it.</source>
         <note from="where">S1-S4 Settings</note>
       </trans-unit>
       <trans-unit id="privacy_children_title" resname="privacy_children_title">

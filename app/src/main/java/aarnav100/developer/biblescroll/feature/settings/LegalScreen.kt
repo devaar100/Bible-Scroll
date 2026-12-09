@@ -123,7 +123,7 @@ private fun LazyListScope.privacySection() {
     item { SubHeading(stringResource(R.string.privacy_on_phone_title)) }
     item { Body(stringResource(R.string.privacy_on_phone)) }
     item { SubHeading(stringResource(R.string.privacy_leaves_title)) }
-    items(listOf(R.string.privacy_leaves_content, R.string.privacy_leaves_vote, R.string.privacy_leaves_email, R.string.privacy_leaves_links)) { Body(stringResource(it)) }
+    items(listOf(R.string.privacy_leaves_content, R.string.privacy_leaves_vote, R.string.privacy_leaves_email, R.string.privacy_leaves_links, R.string.privacy_leaves_analytics, R.string.privacy_leaves_qonversion)) { Body(stringResource(it)) }
     item { SubHeading(stringResource(R.string.privacy_android_title)) }
     item { Body(stringResource(R.string.privacy_android_backup)) }
     item { Body(stringResource(R.string.privacy_android_crashes)) }

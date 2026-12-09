@@ -2,6 +2,8 @@ package aarnav100.developer.biblescroll.feature.bible
 
 import aarnav100.developer.biblescroll.data.bible.model.Verse
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
+import aarnav100.developer.biblescroll.data.rating.RatingAsks
+import aarnav100.developer.biblescroll.data.rating.RatingMoment
 import aarnav100.developer.biblescroll.data.user.UserDataRepository
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -34,11 +36,13 @@ sealed interface VerseNoteUiState {
 
 /**
  * B6 verse notes. The text field owns the live text; this saves it 500 ms after the last edit, and
- * immediately when the sheet closes. A blank note deletes the row.
+ * immediately when the sheet closes. A blank note deletes the row. Closing the sheet with a note kept is the
+ * first-note rating moment (not each autosave, so Play's sheet never covers the keyboard mid-sentence).
  */
 @HiltViewModel
 class VerseNoteViewModel @Inject constructor(
     private val userData: UserDataRepository,
+    private val ratingAsks: RatingAsks,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<VerseNoteUiState>(VerseNoteUiState.Closed)
@@ -77,7 +81,9 @@ class VerseNoteViewModel @Inject constructor(
     fun close() {
         flush()
         loadJob?.cancel()
+        val keptNote = (_uiState.value as? VerseNoteUiState.Open)?.hasSavedNote == true
         _uiState.value = VerseNoteUiState.Closed
+        if (keptNote) viewModelScope.launch { ratingAsks.onMoment(RatingMoment.FIRST_NOTE) }
     }
 
     fun delete() {

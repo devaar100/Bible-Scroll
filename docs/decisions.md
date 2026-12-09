@@ -2,6 +2,47 @@
 
 Product and architecture decisions, newest first. Each one has a reason and a "revisit if" trigger.
 
+## 2026-12-09: Qonversion launch analytics
+
+### 30. Qonversion SDK in Analytics mode, launches only, every build
+The user decided to add the Qonversion Android SDK (`io.qonversion.android.sdk:sdk`, project vjRDLWnL) in Analytics
+launch mode, initialised once in `BibleScrollApplication`, with no purchase tracking: the app still has no purchase
+flow and calls no `syncPurchases()`. The public project key ships in the app; a secret key (sk_…) never goes in the
+app or the repo. Every build type initialises it in the Production environment, with no
+build flag (the user chose simplicity over keeping test launches out): debug and qa launches show in the dashboard too. Kids mode is on so the SDK never reads the advertising ID (no AD_ID
+permission either), and Facebook attribution is off: the user wants a user overview and new-user numbers, not ad
+attribution, and the advertising ID is only needed to match installs with ad networks (AppsFlyer, Adjust and similar).
+**Why:** the user wants Qonversion's user overview and new-user data now; purchases come with the subscriptions session.
+**Changes:** relaxes #28's "no other analytics SDK" and the closed network list (#4) for Qonversion only. The SDK
+pulls in the Play Billing library and its BILLING permission; the app calls no billing API until subscriptions are
+built (2026-11-25 #1 still governs paywalls and premium flags).
+**When subscriptions are built:** report purchases with `Qonversion.shared.syncPurchases()` after each purchase, as
+the Analytics mode docs say, and keep acknowledging every purchase within 3 days.
+**Revisit if:** Play review flags the Android ID or device data, or the Data safety form can't be kept accurate.
+
+## 2026-11-28: Firebase Analytics, Crashlytics and rating asks (version 1.0.1)
+
+### 28. Firebase Analytics and Crashlytics, always on in the store build
+Supersedes 2026-11-18 #3 and narrows the "no analytics" constraint in 2026-11-25 #1. The `release` build sends
+Firebase Analytics (automatic events plus screen views by screen name only) and Crashlytics crash/ANR reports to
+the `biblescroll-content` Firebase project. Both start switched off in the manifest and are switched on in
+`BibleScrollApplication` only when `BuildConfig.FIREBASE_COLLECTION` (release); debug, qa and benchmark builds
+never send anything or upload a mapping. No advertising ID (AD_ID permission removed, ad ID collection and ad
+personalization off), no in-app switch (user's call). Privacy policy, terms, Help, site, store listing,
+docs/privacy-inventory.md, docs/network-calls.md and docs/data-safety.md updated in the same change.
+**Why:** the user wants usage numbers and crash reports with breadcrumbs that Play vitals doesn't give.
+**Revisit if:** counsel says EU/UK users need consent or an opt-out (then add a Settings switch and, for the EU,
+ask first), or Play flags the Data safety form.
+
+### 29. Ask for a Play rating at first-time moments and every second launch
+Google Play In-App Review (no "Enjoying the app?" question first, per Play's guidelines), from
+`data/rating/RatingAsks.kt`: right after onboarding, the first like, bookmark, note, plan day read and image shared
+(each once), and the 3rd, 5th, 7th… fresh launch. Never two on one day, never on a day a widget ask showed (and
+the other way round; one lock for both), no overall cap. A first-time moment that lands on a day that already had
+an ask is used up. Moments count only while the app is on screen (a widget like doesn't).
+**Why:** the user's call (2026-11-28); the widget asks set the one-a-day pattern.
+**Revisit if:** reviews mention being asked too often. Google's quota already limits how often the sheet shows.
+
 ## 2026-11-24: Studies stored compressed on the phone
 
 ### 27. Each study is stored as its own zlib stream with a shared preset dictionary
@@ -240,7 +281,7 @@ Auto Backup / device transfer carry user.db and settings; S9 Data & backup adds 
 **Why:** covers the main real need (changing phones) without a server. `updatedAt` columns and tombstones stay for the merge.
 **Revisit if:** restores often fail or lose data in reviews/support, or Auto Backup's 25 MB limit gets close.
 
-### 3. No Crashlytics, analytics, crash-reporting or tracking SDK
+### 3. No Crashlytics, analytics, crash-reporting or tracking SDK (superseded 2026-11-28, #28)
 Crashes are read from Play Console Android vitals; the release bundle carries the R8 mapping so traces are deobfuscated.
 **Why:** no third-party SDK collecting data; a simpler Data safety form; Play vitals is enough for a small app. Crashlytics was never live (it needed a google-services.json that was never added).
 **Revisit if:** Play vitals can't explain a crash that affects a significant share of users (e.g. missing breadcrumbs or non-fatal errors). Prefer an opt-in, self-hosted option before any SDK.

@@ -1,0 +1,33 @@
+{
+  "formatVersion": 1,
+  "donations": [
+    {
+      "month": "2026-11",
+      "ministryId": "caritas-internationalis",
+      "ministryName": "Caritas Internationalis",
+      "amount": 1700,
+      "currency": "USD"
+    },
+    {
+      "month": "2026-10",
+      "ministryId": "malteser-international",
+      "ministryName": "Malteser International (Order of Malta)",
+      "amount": 1500,
+      "currency": "USD"
+    },
+    {
+      "month": "2026-09",
+      "ministryId": "aid-to-the-church-in-need",
+      "ministryName": "Aid to the Church in Need",
+      "amount": 800,
+      "currency": "USD"
+    },
+    {
+      "month": "2026-08",
+      "ministryId": "caritas-internationalis",
+      "ministryName": "Caritas Internationalis",
+      "amount": 500,
+      "currency": "USD"
+    }
+  ]
+}

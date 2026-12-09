@@ -29,5 +29,9 @@ Before publishing:
 - Feed (01) and Discover (05) were taken before the 2026-11-25 tab-bar change: retake them (the tab bar is cropped off
   for now, so they still look right).
 - Community (06) shows the ministries in `pipeline/community/ministries.json`; retake it if that list changes.
-- Spanish listing: retake the screens with the phone in Spanish and add an `es` entry to SHOTS.
+- Spanish listing (`es/`, same 7 images): 02 and 03 reuse the English study captures (`raw/study*.png`); retake them
+  with the phone in Spanish (save as `raw/study_es.png`, `raw/study_s4_es.png`) and point the `es` SHOTS at them.
 - A widget screenshot needs the widget placed on a real home screen; not included yet.
+
+Note: raw/community_es.png is a real Spanish capture with the Caritas photo put back in (the phone was offline, so the
+app showed its grey placeholder). Retake it on a connected phone if the Community screen changes.

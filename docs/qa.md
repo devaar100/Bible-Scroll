@@ -41,6 +41,12 @@ build, so run the checklist below on `qa`, not debug.
 - 2026-11-18, SM-M146B (Android 14), qa build: Spanish onboarding (Bible step, tour, permission), feed in RV1909,
   translation picker (red-letter notes). No crashes, no R8 errors in logcat. Found and fixed: book names in English
   on a Spanish UI (ResourceBookNames; ResourceBookNamesTest). Steps 2-9 not run yet.
+- 2026-11-28, SM-M146B, qa 1.0.1 (beside the Play-installed 1.0): rating asks, one per day, using time-zone
+  switches to change day: onboarding, first like, bookmark, note, image share and 3rd launch all asked; first plan
+  day went to the widget ask (same-day rule). Fixed: the note ask fired mid-typing (now on sheet close) and the
+  share ask fired under the chooser (now on return). Play's review service answered (no sheet: sideloaded). qa logs
+  "App measurement disabled". Instrumented tests not run: debug has the release package id, and the phone has the
+  Play build with real data (installing debug would need an uninstall).
 
 ## Instrumented tests
 
