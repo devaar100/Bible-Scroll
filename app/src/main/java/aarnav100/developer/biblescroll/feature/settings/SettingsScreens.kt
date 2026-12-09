@@ -9,42 +9,48 @@ import aarnav100.developer.biblescroll.ui.theme.colors
 import aarnav100.developer.biblescroll.ui.theme.isDark
 import aarnav100.developer.biblescroll.ui.theme.tones
 import android.os.Build
+import aarnav100.developer.biblescroll.ui.theme.Spacing
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.AlertDialog
@@ -66,39 +72,48 @@ fun SettingsScreen(
     onOpenHelp: () -> Unit,
     onOpenWidgetGuide: () -> Unit,
     onOpenLegal: () -> Unit,
+    onOpenTour: () -> Unit = {},
 ) {
     SettingsPage(title = stringResource(R.string.settings_title), onBack = onBack) {
-        NavRow(Icons.Outlined.Tune, stringResource(R.string.settings_general), stringResource(R.string.settings_general_summary), onOpenGeneral)
-        NavRow(
-            Icons.Outlined.Notifications,
-            stringResource(R.string.settings_notifications),
-            stringResource(R.string.settings_notifications_summary),
-            onOpenNotifications,
+        SettingsGroup(
+            stringResource(R.string.settings_group_reading),
+            {
+                NavRow(Icons.Outlined.Tune, stringResource(R.string.settings_general), stringResource(R.string.settings_general_summary), onOpenGeneral)
+            },
+            {
+                NavRow(
+                    Icons.Outlined.Notifications,
+                    stringResource(R.string.settings_notifications),
+                    stringResource(R.string.settings_notifications_summary),
+                    onOpenNotifications,
+                )
+            },
         )
-        NavRow(
-            Icons.Outlined.Storage,
-            stringResource(R.string.settings_storage),
-            stringResource(R.string.settings_storage_summary),
-            onOpenStorage,
+        SettingsGroup(
+            stringResource(R.string.settings_group_data),
+            {
+                NavRow(Icons.Outlined.Storage, stringResource(R.string.settings_storage), stringResource(R.string.settings_storage_summary), onOpenStorage)
+            },
+            {
+                NavRow(
+                    Icons.Outlined.Backup,
+                    stringResource(R.string.settings_data_backup),
+                    stringResource(R.string.settings_data_backup_summary),
+                    onOpenDataBackup,
+                )
+            },
         )
-        NavRow(
-            Icons.Outlined.Backup,
-            stringResource(R.string.settings_data_backup),
-            stringResource(R.string.settings_data_backup_summary),
-            onOpenDataBackup,
+        SettingsGroup(
+            stringResource(R.string.settings_group_help),
+            { NavRow(Icons.Outlined.Widgets, stringResource(R.string.widget_guide_title), onClick = onOpenWidgetGuide) },
+            { NavRow(Icons.Outlined.Slideshow, stringResource(R.string.settings_tour), onClick = onOpenTour) },
+            { NavRow(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.help_title), onClick = onOpenHelp) },
+            { NavRow(Icons.Outlined.Gavel, stringResource(R.string.legal_title), onClick = onOpenLegal) },
         )
-        NavRow(Icons.Outlined.Widgets, stringResource(R.string.widget_guide_title), stringResource(R.string.widget_guide_summary), onOpenWidgetGuide)
-        NavRow(
-            Icons.AutoMirrored.Outlined.HelpOutline,
-            stringResource(R.string.help_title),
-            stringResource(R.string.help_summary),
-            onOpenHelp,
-        )
-        NavRow(Icons.Outlined.Gavel, stringResource(R.string.legal_title), stringResource(R.string.legal_summary), onOpenLegal)
     }
 }
 
-/** S2. */
+/** S2: "Look" (Appearance, Font size, Language, each with its current value) and "Reading" (switches, verse scrubber). */
 @Composable
 fun GeneralSettingsScreen(
     onBack: () -> Unit,
@@ -108,40 +123,46 @@ fun GeneralSettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     SettingsPage(title = stringResource(R.string.settings_general), onBack = onBack) {
-        NavRow(
-            Icons.Outlined.Palette,
-            stringResource(R.string.settings_appearance),
-            stringResource(R.string.two_parts, stringResource(settings.themeMode.label), stringResource(settings.readingBackground.label)),
-            onOpenAppearance,
+        SettingsGroup(
+            stringResource(R.string.settings_group_look),
+            {
+                NavRow(
+                    Icons.Outlined.Palette,
+                    stringResource(R.string.settings_appearance),
+                    onClick = onOpenAppearance,
+                    value = stringResource(settings.readingBackground.label),
+                )
+            },
+            {
+                NavRow(
+                    Icons.Outlined.FormatSize,
+                    stringResource(R.string.settings_font_size),
+                    onClick = onOpenFontSize,
+                    value = stringResource(settings.scriptureSize.label),
+                )
+            },
+            { LanguageNavRow() },
         )
-        NavRow(
-            Icons.Outlined.FormatSize,
-            stringResource(R.string.settings_font_size),
-            stringResource(settings.scriptureSize.label),
-            onOpenFontSize,
+        SettingsGroup(
+            stringResource(R.string.settings_group_reading),
+            {
+                SwitchRow(
+                    stringResource(R.string.settings_red_letters),
+                    stringResource(R.string.settings_red_letters_summary),
+                    checked = settings.redLetters,
+                    onCheckedChange = viewModel::setRedLetters,
+                )
+            },
+            {
+                SwitchRow(
+                    stringResource(R.string.settings_hide_ai_studies),
+                    stringResource(R.string.settings_hide_ai_studies_summary),
+                    checked = settings.hideAiStudies,
+                    onCheckedChange = viewModel::setHideAiStudies,
+                )
+            },
+            { VerseScrubberRow(settings.verseScrubber, viewModel::setVerseScrubber) },
         )
-        LanguageRow()
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_red_letters)) },
-            supportingContent = { Text(stringResource(R.string.settings_red_letters_summary)) },
-            trailingContent = { Switch(checked = settings.redLetters, onCheckedChange = null) },
-            modifier = Modifier.toggleable(
-                value = settings.redLetters,
-                role = Role.Switch,
-                onValueChange = viewModel::setRedLetters,
-            ),
-        )
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_hide_ai_studies)) },
-            supportingContent = { Text(stringResource(R.string.settings_hide_ai_studies_summary)) },
-            trailingContent = { Switch(checked = settings.hideAiStudies, onCheckedChange = null) },
-            modifier = Modifier.toggleable(
-                value = settings.hideAiStudies,
-                role = Role.Switch,
-                onValueChange = viewModel::setHideAiStudies,
-            ),
-        )
-        VerseScrubberRow(settings.verseScrubber, viewModel::setVerseScrubber)
     }
 }
 
@@ -149,36 +170,110 @@ fun GeneralSettingsScreen(
 @Composable
 private fun VerseScrubberRow(selected: ScrubberMode, onSelect: (ScrubberMode) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    ListItem(
-        headlineContent = { Text(stringResource(R.string.settings_verse_scrubber)) },
-        supportingContent = { Text(stringResource(selected.label)) },
-        modifier = Modifier.clickable { open = true },
+    NavRow(
+        icon = null,
+        title = stringResource(R.string.settings_verse_scrubber),
+        onClick = { open = true },
+        value = stringResource(selected.label),
+        chevron = false,
     )
     if (open) {
-        AlertDialog(
-            onDismissRequest = { open = false },
-            title = { Text(stringResource(R.string.settings_verse_scrubber)) },
-            text = {
-                Column(Modifier.selectableGroup()) {
-                    ScrubberMode.entries.forEach { mode ->
-                        ListItem(
-                            headlineContent = { Text(stringResource(mode.label)) },
-                            leadingContent = { RadioButton(selected = mode == selected, onClick = null) },
-                            modifier = Modifier.fillMaxWidth().selectable(
-                                selected = mode == selected,
-                                role = Role.RadioButton,
-                                onClick = {
-                                    onSelect(mode)
-                                    open = false
-                                },
-                            ),
-                        )
-                    }
-                }
+        ChoiceDialog(
+            title = stringResource(R.string.settings_verse_scrubber),
+            options = ScrubberMode.entries,
+            selected = selected,
+            label = { stringResource(it.label) },
+            onSelect = {
+                onSelect(it)
+                open = false
             },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.notifications_cancel)) } },
+            onDismiss = { open = false },
         )
     }
+}
+
+/**
+ * S2 → Language, as a Look-card row with the current language on the right. Same behaviour as [LanguageRow]:
+ * Android 13+ opens the system per-app language screen; Android 8–12 (or a device without that screen) gets a dialog.
+ */
+@Composable
+private fun LanguageNavRow(viewModel: LanguageViewModel = hiltViewModel()) {
+    val context = LocalContext.current
+    viewModel.locale.collectAsStateWithLifecycle().value // recompose when the language changes
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val selected = viewModel.selected()
+    val system = stringResource(R.string.settings_language_system)
+
+    NavRow(
+        Icons.Outlined.Language,
+        stringResource(R.string.settings_language),
+        onClick = { if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !context.openAppLanguageScreen()) choosing = true },
+        value = selected?.let(::nativeName) ?: system,
+    )
+
+    if (choosing) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_language),
+            options = listOf<String?>(null) + viewModel.supported(),
+            selected = selected,
+            label = { it?.let(::nativeName) ?: system },
+            onSelect = { tag ->
+                choosing = false
+                if (tag != selected) {
+                    viewModel.select(tag)
+                    // Below Android 13 nothing else redraws the open screens: recreate so they inflate in the new language.
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) context.activity()?.recreate()
+                }
+            },
+            onDismiss = { choosing = false },
+        )
+    }
+}
+
+private fun Context.openAppLanguageScreen(): Boolean = try {
+    startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", packageName, null)))
+    true
+} catch (e: ActivityNotFoundException) {
+    false
+}
+
+private tailrec fun Context.activity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.activity()
+    else -> null
+}
+
+/** A single-choice dialog with radio rows (radio-group semantics) and Cancel. */
+@Composable
+private fun <T> ChoiceDialog(
+    title: String,
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                options.forEach { option ->
+                    ListItem(
+                        headlineContent = { Text(label(option)) },
+                        leadingContent = { RadioButton(selected = option == selected, onClick = null) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.fillMaxWidth().selectable(
+                            selected = option == selected,
+                            role = Role.RadioButton,
+                            onClick = { onSelect(option) },
+                        ),
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.notifications_cancel)) } },
+    )
 }
 
 /** S3 Appearance (proposal #5). */
@@ -190,11 +285,11 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
         VersePreviewCard(
             verse = verse,
             reference = stringResource(R.string.settings_preview_reference),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = Spacing.gutter),
         )
 
         SectionHeader(stringResource(R.string.settings_app_mode))
-        SingleChoiceSegmentedButtonRow(Modifier.padding(horizontal = 24.dp)) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter)) {
             ThemeMode.entries.forEachIndexed { i, mode ->
                 SegmentedButton(
                     selected = settings.themeMode == mode,
@@ -234,19 +329,15 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltView
                         )
                     }
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Spacing.s))
             }
         }
         if (DynamicColorSupported) {
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.settings_dynamic_color)) },
-                supportingContent = { Text(stringResource(R.string.settings_dynamic_color_summary)) },
-                trailingContent = { Switch(checked = settings.dynamicColor, onCheckedChange = null) },
-                modifier = Modifier.toggleable(
-                    value = settings.dynamicColor,
-                    role = Role.Switch,
-                    onValueChange = viewModel::setDynamicColor,
-                ),
+            SwitchRow(
+                stringResource(R.string.settings_dynamic_color),
+                stringResource(R.string.settings_dynamic_color_summary),
+                checked = settings.dynamicColor,
+                onCheckedChange = viewModel::setDynamicColor,
             )
         }
     }
@@ -261,13 +352,13 @@ fun FontSizeScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
         VersePreviewCard(
             verse = verse,
             reference = stringResource(R.string.settings_preview_reference),
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = Spacing.gutter),
         )
         Text(
             stringResource(R.string.settings_font_size_summary),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = Spacing.gutter, vertical = Spacing.l),
         )
         Column(Modifier.selectableGroup()) {
             ScriptureSize.entries.forEach { size ->
@@ -283,17 +374,6 @@ fun FontSizeScreen(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMo
             }
         }
     }
-}
-
-@Composable
-internal fun NavRow(icon: ImageVector, title: String, summary: String, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(summary) },
-        leadingContent = { Icon(icon, contentDescription = null) },
-        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
 }
 
 private val DynamicColorSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S

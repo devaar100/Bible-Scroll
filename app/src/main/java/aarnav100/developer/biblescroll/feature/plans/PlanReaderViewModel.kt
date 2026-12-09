@@ -66,6 +66,12 @@ sealed interface PlanReaderEvent {
     /** The last unread day was just read: show the completion screen. */
     data class Completed(val enrollmentId: String) : PlanReaderEvent
     data class OpenDay(val enrollmentId: String, val dayNumber: Int) : PlanReaderEvent
+
+    /** A day was read and the plan goes on (widget asks: the plan-day moment). */
+    data object DayRead : PlanReaderEvent
+
+    /** A verse was liked here (widget asks: the likes moment). */
+    data class Liked(val ref: VerseRef) : PlanReaderEvent
 }
 
 private data class DayContent(val translationId: String, val verses: List<Verse>)
@@ -139,7 +145,7 @@ class PlanReaderViewModel internal constructor(
         viewModelScope.launch {
             try {
                 val result = plans.markDayRead(route.enrollmentId, route.dayNumber)
-                if (result.planCompleted) _events.emit(PlanReaderEvent.Completed(route.enrollmentId))
+                _events.emit(if (result.planCompleted) PlanReaderEvent.Completed(route.enrollmentId) else PlanReaderEvent.DayRead)
             } finally {
                 marking.value = false
             }
@@ -152,6 +158,7 @@ class PlanReaderViewModel internal constructor(
 
     fun onToggleLike(ref: VerseRef, liked: Boolean) {
         viewModelScope.launch { userData.setLiked(ref, !liked) }
+        if (!liked) _events.tryEmit(PlanReaderEvent.Liked(ref))
     }
 
     fun onToggleBookmark(ref: VerseRef, bookmarked: Boolean) {

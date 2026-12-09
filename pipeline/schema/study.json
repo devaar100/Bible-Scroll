@@ -195,6 +195,11 @@
           "type": "string",
           "minLength": 1
         },
+        "editNote": {
+          "description": "What a person changed outside the review tool, e.g. hand fixes applied by `pipeline fixes apply` (not published).",
+          "type": "string",
+          "minLength": 1
+        },
         "editedAt": {
           "type": "string",
           "format": "date-time",
@@ -229,6 +234,13 @@
         },
         "rubric": {
           "$ref": "#/$defs/rubric"
+        },
+        "advisory": {
+          "description": "Reasons that don't block the study (the AI reviewer and the non-blocking code checks); listed in the reviewer report.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/checkReason"
+          }
         }
       }
     }
@@ -266,9 +278,6 @@
             "minLength": 1
           },
           "theology": {
-            "minLength": 1
-          },
-          "didYouKnow": {
             "minLength": 1
           },
           "applyIt": {
@@ -446,7 +455,10 @@
             "dotted_translit",
             "generic_traditions",
             "translit_form",
-            "context_mismatch"
+            "context_mismatch",
+            "did_you_know_word",
+            "placeholder",
+            "translit_capitals"
           ]
         },
         "message": {

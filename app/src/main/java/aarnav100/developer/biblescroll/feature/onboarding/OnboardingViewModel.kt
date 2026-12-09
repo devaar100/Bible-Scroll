@@ -10,6 +10,7 @@ import aarnav100.developer.biblescroll.data.reminder.ReminderRepository
 import aarnav100.developer.biblescroll.data.reminder.ReminderScheduler
 import aarnav100.developer.biblescroll.data.reminder.ReminderSettings
 import aarnav100.developer.biblescroll.data.settings.ContentLanguage
+import aarnav100.developer.biblescroll.data.bible.References
 import aarnav100.developer.biblescroll.data.settings.ReaderPreferences
 import aarnav100.developer.biblescroll.data.user.UserDataRepository
 import androidx.compose.runtime.Immutable
@@ -46,6 +47,8 @@ data class TourVerses(
     val liked: ShownVerse? = null,
     val card: ShownVerse? = null,
     val reminder: ShownVerse? = null,
+    /** The Discover demo card's related-verse pills, as references in the app's language. */
+    val cardRelated: List<aarnav100.developer.biblescroll.feature.discover.RelatedVerse> = emptyList(),
 )
 
 @Immutable
@@ -117,16 +120,7 @@ class OnboardingViewModel @Inject constructor(
             if (g == null) flow { emit(null) } else combine(bible.verse(tid, g.verse), bookNames) { v, names -> v?.shown(names) }
         }
 
-    private val tourVerses: Flow<TourVerses> = combine(translationId, bookNames, ::Pair)
-        .mapLatest { (tid, names) ->
-            val byRef = bible.versesByRefs(tid, TOUR_FEED + TOUR_LIKED + TOUR_CARD + TOUR_REMINDER).associateBy { it.ref }
-            TourVerses(
-                feed = TOUR_FEED.mapNotNull { byRef[it]?.shown(names) },
-                liked = byRef[TOUR_LIKED]?.shown(names),
-                card = byRef[TOUR_CARD]?.shown(names),
-                reminder = byRef[TOUR_REMINDER]?.shown(names),
-            )
-        }
+    private val tourVerses: Flow<TourVerses> = tourVerses(bible, translationId)
 
     private val answers = combine(history, goal, timing, reminderOn, reminderMinute) { h, g, t, on, minute ->
         OnboardingUiState(
@@ -267,7 +261,7 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    private companion object {
+    internal companion object {
         const val KEY_HISTORY = "onb_history"
         const val KEY_GOAL = "onb_goal"
         const val KEY_TIMING = "onb_timing"
@@ -284,6 +278,8 @@ class OnboardingViewModel @Inject constructor(
         val TOUR_FEED = listOf(VerseRef(19, 23, 1), VerseRef(19, 23, 2), VerseRef(19, 23, 3), VerseRef(19, 23, 4))
         val TOUR_LIKED = VerseRef(19, 46, 1)
         val TOUR_CARD = VerseRef(43, 3, 16)
+        /** 1 John 4:9 and Romans 5:8: the demo card's related verses. */
+        val TOUR_CARD_RELATED = listOf(VerseRef(62, 4, 9), VerseRef(45, 5, 8))
         val TOUR_REMINDER = VerseRef(19, 118, 24)
     }
 }
@@ -291,6 +287,25 @@ class OnboardingViewModel @Inject constructor(
 private fun LocalTime.toMinuteOfDay() = hour * 60 + minute
 
 private fun Verse.shown(bookNames: Map<Int, String>) = ShownVerse(this, bookNames[ref.bookId].orEmpty())
+
+/** The tour's demo verses in [translationId] (O3, and the tour replayed from Settings). */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun tourVerses(bible: BibleRepository, translationId: Flow<String>): Flow<TourVerses> =
+    combine(translationId, bible.books().map { books -> books.associate { it.id to it.name } }, ::Pair)
+        .mapLatest { (tid, names) ->
+            val refs = OnboardingViewModel.TOUR_FEED + OnboardingViewModel.TOUR_LIKED +
+                OnboardingViewModel.TOUR_CARD + OnboardingViewModel.TOUR_REMINDER
+            val byRef = bible.versesByRefs(tid, refs).associateBy { it.ref }
+            TourVerses(
+                feed = OnboardingViewModel.TOUR_FEED.mapNotNull { byRef[it]?.shown(names) },
+                liked = byRef[OnboardingViewModel.TOUR_LIKED]?.shown(names),
+                card = byRef[OnboardingViewModel.TOUR_CARD]?.shown(names),
+                reminder = byRef[OnboardingViewModel.TOUR_REMINDER]?.shown(names),
+                cardRelated = OnboardingViewModel.TOUR_CARD_RELATED.map {
+                    aarnav100.developer.biblescroll.feature.discover.RelatedVerse(it, References.verse(names[it.bookId].orEmpty(), it))
+                },
+            )
+        }
 
 private inline fun <reified E : Enum<E>> String?.toEnum(): E? =
     this?.let { name -> enumValues<E>().firstOrNull { it.name == name } }

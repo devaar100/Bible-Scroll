@@ -82,6 +82,7 @@ def main() -> None:
     draft.add_argument("--stale", action="store_true", help="redraft unreviewed, unedited ones whose calendar row or prompt changed")
     draft.add_argument("--force", action="store_true", help="redraft even reviewed or edited ones")
     draft.add_argument("--limit", type=int, help="stop after this many days")
+    draft.add_argument("--workers", type=int, default=8, help="drafts in flight at once (default 8)")
     dcheck = devo_sub.add_parser("check", help="auto-check drafted devotionals: status -> auto_checked or flagged")
     dcheck.add_argument("ids", nargs="*", help="only these (devotional-MM-DD)")
     dcheck.add_argument("--no-ai", action="store_true")
@@ -90,6 +91,7 @@ def main() -> None:
     dcheck.add_argument("--rubric-always", action="store_true")
     dcheck.add_argument("--recheck", action="store_true")
     dcheck.add_argument("--limit", type=int)
+    dcheck.add_argument("--workers", type=int, default=8, help="reviewer requests in flight at once (default 8)")
     dbundle = devo_sub.add_parser("bundle", help="copy the current and next month from out/site/ into the app's assets")
     dbundle.add_argument("--date", help="YYYY-MM-DD release date (default: today)")
     batch = sub.add_parser("batch", help="study prose via the Message Batches API (claude-haiku-5-5, effort medium)")
@@ -114,10 +116,15 @@ def main() -> None:
     collect = batch_sub.add_parser("collect", help="write ended batches, run checks + Haiku rubric, submit one retry round")
     collect.add_argument("--no-retry", action="store_true", help="don't submit the retry round")
     collect.add_argument("--no-ai", action="store_true", help="free checks only (no Haiku rubric)")
+    collect.add_argument("--workers", type=int, default=6, help="reviewer requests in flight at once (default 6)")
     bcheck = batch_sub.add_parser("check", help="re-run the checks on collected verses (no generation, no retry)")
     bcheck.add_argument("--wave", help="only this wave")
     bcheck.add_argument("--recheck", action="store_true", help="also verses already auto_checked/flagged")
     bcheck.add_argument("--no-ai", action="store_true", help="free checks only (no Haiku rubric)")
+    bcheck.add_argument("--workers", type=int, default=6, help="reviewer requests in flight at once (default 6)")
+    bcheck.add_argument("--reuse-reviews", action="store_true",
+                        help="re-apply each study's stored Haiku review instead of calling the API (implies --recheck; "
+                             "also verses failed on a check); use after changing how a review is scored")
     batch_sub.add_parser("report", help="write out/batch_runs/<wave>/generate_summary.json + check_summary.json "
                                         "and print them (no API calls)")
     bback = batch_sub.add_parser("backup", help="zip out/ and state/ into backups/ (same as `pipeline backup`)")
@@ -164,6 +171,14 @@ def main() -> None:
     vf.add_argument("--canaries-from", help="folder holding the canary studies (out/studies; read only)")
     rpt = cc_sub.add_parser("report", help="print the round table")
     rpt.add_argument("--round", type=int, required=True)
+    fx = sub.add_parser("fixes", help="hand-fixed prose (studyFixes/1 or devotionalFixes/1 files)")
+    fx_sub = fx.add_subparsers(dest="fixes_command", required=True)
+    fxa = fx_sub.add_parser("apply", help="replace a section only where the current text equals 'before'; marks the "
+                                          "study edited (protected from batch retries) and re-runs the code checks")
+    fxa.add_argument("file", help="e.g. fixes/discover_fixes.json")
+    fxa.add_argument("--by", required=True, help="name recorded as meta.editedBy")
+    fxa.add_argument("--note", help="meta.editNote (default: 'Hand-edited from FILE'); the applied sections are appended")
+    fxa.add_argument("--dry-run", action="store_true", help="report what would change; write nothing")
     sub.add_parser("discover", help="audit discover.txt: bad ids, duplicates, verses whose Hebrew/Greek numbering differs")
     bk = sub.add_parser("backup", help="zip out/ and state/ into backups/")
     bk.add_argument("--dest", help="folder for the zip (default pipeline/backups)")
@@ -211,6 +226,23 @@ def main() -> None:
         serve(StudyStore(STUDIES_DIR), Bible(SOURCE_DB, APP_BIBLE_DB), args.reviewer, args.port)
     if args.command in ("report", "reports"):
         run_reports(args)
+    if args.command == "fixes":
+        from . import fixes as fx
+        from .paths import APP_BIBLE_DB, SOURCE_DB
+        from .store import Bible, StudyStore
+        from .studies import STUDIES_DIR
+        try:
+            if json.loads(Path(args.file).read_text()).get("format") == fx.DEVOTIONAL_FORMAT:
+                from .devotionals import calendar as dcal
+                from .devotionals.store import DevotionalStore
+                results = fx.apply_devotional_fixes(Path(args.file), DevotionalStore(), Bible(SOURCE_DB, APP_BIBLE_DB),
+                                                    dcal.load(), by=args.by, note=args.note, dry_run=args.dry_run)
+            else:
+                results = fx.apply_fixes(Path(args.file), StudyStore(STUDIES_DIR), Bible(SOURCE_DB, APP_BIBLE_DB),
+                                         by=args.by, note=args.note, dry_run=args.dry_run)
+        except fx.FixesError as error:
+            raise SystemExit(str(error))
+        print(fx.render(results, dry_run=args.dry_run))
     if args.command == "publish":
         run_publish(args)
     if args.command == "bundle":
@@ -369,8 +401,8 @@ def run_devotionals(args) -> None:
         print(json.dumps(cal.balance(days), indent=2))
     elif command == "redraft-series":
         from .devotionals.calendar_ai import redraft_series
-        from .plans.ai import AnthropicDrafter
-        for d in redraft_series(args.first_date, AnthropicDrafter(), title=args.title, guidance=args.guidance,
+        from .devotionals.generate import default_drafter
+        for d in redraft_series(args.first_date, default_drafter(), title=args.title, guidance=args.guidance,
                                 verses=bible.verses, store=DevotionalStore(), force=args.force):
             print(f"{d.date}  {d.theme}  ({d.anchor.text})")
         print("Calendar updated. Draft these days again with: devotionals draft --stale")
@@ -382,7 +414,8 @@ def run_devotionals(args) -> None:
         except FileNotFoundError as error:
             raise SystemExit(str(error))
         chosen = select_days(days, args.dates)[: args.limit]
-        for line in draft_days(chosen, default_drafter(), DevotionalStore(), force=args.force, stale=args.stale):
+        for line in draft_days(chosen, default_drafter(), DevotionalStore(), force=args.force, stale=args.stale,
+                               workers=args.workers):
             print(line)
     elif command == "check":
         from .devotionals.checks import run
@@ -391,9 +424,14 @@ def run_devotionals(args) -> None:
             from .rubric import RUBRIC_MODEL, AnthropicJudge
             judge = AnthropicJudge(model=args.reviewer_model or RUBRIC_MODEL)
         summary = run(DevotionalStore(), days, bible, judge, recheck=args.recheck,
-                      rubric_always=args.rubric_always, ids=args.ids or None, limit=args.limit)
+                      rubric_always=args.rubric_always, ids=args.ids or None, limit=args.limit,
+                      workers=args.workers)
+        from .devotionals.checks import repeated_openings
+        store = DevotionalStore()
         report = {"checked": summary.checked, "statuses": dict(summary.statuses), "reasons": dict(summary.reasons),
-                  "skipped": summary.skipped, "rubric_unavailable": summary.rubric_unavailable}
+                  "skipped": summary.skipped, "rubric_unavailable": summary.rubric_unavailable,
+                  # Advisory, never blocking: openings used more than twice in a month, over every devotional.
+                  "advisory": {"repeatedOpenings": repeated_openings([store.load(i) for i in store.ids()])}}
         (OUT / "devotionals_check_summary.json").write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report, indent=2))
     elif command == "bundle":
@@ -538,7 +576,8 @@ def run_batch(args) -> None:
             "calibration": None if cal is None else {
                 "from": str(cal.folder.relative_to(g.PIPELINE)), "verses": cal.verses,
                 "outputPerVerse": round(cal.output_per_verse),
-                "flaggedShare": None if cal.retry_rate is None else round(cal.retry_rate, 3)},
+                "flaggedShare": None if cal.retry_rate is None else round(cal.retry_rate, 3),
+                "rubricUsdPerVerse": None if cal.rubric_cost_per_verse is None else round(cal.rubric_cost_per_verse, 5)},
             "waves": rows,
         }
         print(json.dumps(report, indent=2))
@@ -549,6 +588,21 @@ def run_batch(args) -> None:
 
     if args.batch_command == "report":
         show("report")
+        return
+
+    if args.batch_command == "check":
+        judge = None
+        if args.reuse_reviews:
+            from .rubric import StoredJudge
+            judge = StoredJudge()
+        elif not args.no_ai:
+            from .rubric import AnthropicJudge
+            judge = AnthropicJudge()
+        statuses = bt.check_collected(state, Bible(SOURCE_DB, APP_BIBLE_DB), judge, wave=args.wave,
+                                      recheck=args.recheck or args.reuse_reviews, include_failed=args.reuse_reviews,
+                                      workers=args.workers)
+        print(f"Checked: {dict(statuses)}")
+        show("check")
         return
 
     from .offline import anthropic_client
@@ -566,22 +620,13 @@ def run_batch(args) -> None:
     elif args.batch_command == "status":
         bt.refresh(client, state)
         show("status")
-    elif args.batch_command == "check":
-        judge = None
-        if not args.no_ai:
-            from .rubric import AnthropicJudge
-            judge = AnthropicJudge()
-        statuses = bt.check_collected(state, Bible(SOURCE_DB, APP_BIBLE_DB), judge, wave=args.wave,
-                                      recheck=args.recheck)
-        print(f"Checked: {dict(statuses)}")
-        show("check")
     elif args.batch_command == "collect":
         bt.refresh(client, state)
         judge = None
         if not args.no_ai:
             from .rubric import AnthropicJudge
             judge = AnthropicJudge()
-        retry = bt.collect(client, state, source, Bible(SOURCE_DB, APP_BIBLE_DB), judge)
+        retry = bt.collect(client, state, source, Bible(SOURCE_DB, APP_BIBLE_DB), judge, workers=args.workers)
         show("collect")
         if retry and not args.no_retry:
             groups: dict[tuple[str, str], list[str]] = {}
@@ -705,6 +750,7 @@ def run_check(args) -> None:
                   recheck=args.recheck, rubric_always=args.rubric_always, ids=args.ids or None, limit=args.limit)
     report = {
         "checked": summary.checked, "statuses": dict(summary.statuses), "reasons": dict(summary.reasons),
+        "advisory": dict(summary.advisory),
         "skipped_not_written": summary.skipped_not_written, "skipped_already_done": summary.skipped_already_done,
         "rubric_unavailable": summary.rubric_unavailable, "seconds": round(time.monotonic() - started, 1),
     }
@@ -713,6 +759,11 @@ def run_check(args) -> None:
     summary_file = OUT / "check_summary.json" if not args.out else folder / "check_summary.json"
     summary_file.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
+    from . import advisory
+    from .store import is_written
+    store = StudyStore(folder)
+    written = [s for s in (store.load(i) for i in store.ids()) if is_written(s)]
+    print(f"Reviewer report (advisory): {advisory.write(advisory.build(written, folder.name), summary_file.parent)}")
 
 
 if __name__ == "__main__":

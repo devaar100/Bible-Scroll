@@ -4,6 +4,25 @@ import aarnav100.developer.biblescroll.ui.text.localizedList
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.data.plans.MyPlan
 import aarnav100.developer.biblescroll.feature.settings.ReminderTimeDialog
+import aarnav100.developer.biblescroll.feature.home.HomePhotos
+import aarnav100.developer.biblescroll.ui.components.SectionHeader
+import aarnav100.developer.biblescroll.ui.theme.AppShapes
+import aarnav100.developer.biblescroll.ui.theme.AppText
+import aarnav100.developer.biblescroll.ui.theme.Spacing
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import android.Manifest
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,11 +41,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
@@ -48,7 +65,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -102,24 +118,6 @@ fun PlanDetailScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            TopAppBar(
-                title = {},
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
-                    }
-                },
-                actions = {
-                    if ((state as? PlanDetailUiState.Ready)?.custom == true) {
-                        IconButton(onClick = { confirmDelete = true }) {
-                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.plans_delete))
-                        }
-                    }
-                },
-                windowInsets = WindowInsets(0),
-            )
-        },
     ) { padding ->
         if (confirmDelete) {
             AlertDialog(
@@ -136,15 +134,23 @@ fun PlanDetailScreen(
             )
         }
         when (val s = state) {
-            PlanDetailUiState.Loading -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+            PlanDetailUiState.Loading -> Box(Modifier.padding(padding).fillMaxSize()) {
+                CircularProgressIndicator(Modifier.align(Alignment.Center))
+                BackButton(onBack, Modifier.align(Alignment.TopStart).padding(Spacing.xs), overPhoto = false)
             }
-            PlanDetailUiState.NotFound -> Box(Modifier.padding(padding).fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.plans_not_found), style = MaterialTheme.typography.bodyLarge)
+            PlanDetailUiState.NotFound -> Box(Modifier.padding(padding).fillMaxSize()) {
+                Text(
+                    stringResource(R.string.plans_not_found),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.align(Alignment.Center).padding(Spacing.xxl),
+                )
+                BackButton(onBack, Modifier.align(Alignment.TopStart).padding(Spacing.xs), overPhoto = false)
             }
             is PlanDetailUiState.Ready -> {
                 PlanDetailContent(
                     s, Modifier.padding(padding),
+                    onBack = onBack,
+                    onDelete = { confirmDelete = true },
                     onStart = viewModel::openStartDialog,
                     onReadDay = onReadDay,
                     onOpenDays = onOpenDays,
@@ -170,6 +176,8 @@ fun PlanDetailScreen(
 private fun PlanDetailContent(
     s: PlanDetailUiState.Ready,
     modifier: Modifier,
+    onBack: () -> Unit,
+    onDelete: () -> Unit,
     onStart: () -> Unit,
     onReadDay: (String, Int) -> Unit,
     onOpenDays: (String) -> Unit,
@@ -177,64 +185,139 @@ private fun PlanDetailContent(
 ) {
     var showAll by rememberSaveable { mutableStateOf(false) }
     val shownDays = if (showAll) s.days else s.days.take(COLLAPSED_DAYS)
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp)) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Spacing.xxl)) {
+        item(key = "photo") { PhotoHeader(s, onBack, onDelete) }
         item(key = "header") {
-            Column {
-                Text(s.title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                Spacer(Modifier.height(8.dp))
-                Text(s.shortDescription, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    stringResource(R.string.two_parts, planMeta(s.totalDays, s.minutesPerDay), difficultyLabel(s.difficulty)),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+            Column(Modifier.padding(horizontal = Spacing.gutter).padding(top = Spacing.l)) {
+                FactChips(
+                    listOf(
+                        pluralStringResource(R.plurals.plans_days, s.totalDays, s.totalDays),
+                        pluralStringResource(R.plurals.plans_minutes_a_day, s.minutesPerDay, s.minutesPerDay),
+                        difficultyLabel(s.difficulty),
+                    ),
                 )
+                Spacer(Modifier.height(Spacing.m))
+                Text(s.shortDescription, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (s.description != s.shortDescription) { // custom plans have only the one line
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Spacing.m))
                     Text(s.description, style = MaterialTheme.typography.bodyMedium)
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(Spacing.l))
                 when {
                     s.active != null -> ProgressCard(s.active, s.nextDay, s.daysToCatchUp, onReadDay, onOpenDays, onAdjustSchedule)
-                    else -> Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(if (s.finished != null) R.string.plans_start_again else R.string.plans_start))
+                    else -> Button(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(if (s.finished != null) R.string.plans_start_again else R.string.plans_start), style = AppText.button)
                     }
                 }
                 if (s.active == null && s.finished != null) {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(Spacing.s))
                     Text(stringResource(R.string.plans_finished_before), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(
-                    stringResource(R.string.plans_days_heading),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 28.dp, bottom = 4.dp).semantics { heading() },
-                )
+                SectionHeader(stringResource(R.string.plans_days_heading), Modifier.padding(top = Spacing.l))
             }
         }
-        items(shownDays, key = { it.dayNumber }) { day ->
-            DayItem(day)
-            HorizontalDivider()
+        itemsIndexed(shownDays, key = { _, day -> day.dayNumber }) { i, day ->
+            Column(Modifier.padding(horizontal = Spacing.gutter)) {
+                // Exact ticks for the copy in progress (days can be read out of order); none otherwise.
+                DayItem(day, read = s.active != null && day.dayNumber in s.doneDays)
+                if (i < shownDays.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            }
         }
         if (s.days.size > COLLAPSED_DAYS) {
             item(key = "toggle") {
-                TextButton(onClick = { showAll = !showAll }, modifier = Modifier.padding(top = 4.dp)) {
+                TextButton(onClick = { showAll = !showAll }, modifier = Modifier.padding(horizontal = Spacing.s, vertical = Spacing.xs)) {
                     Text(
                         if (showAll) stringResource(R.string.plans_show_fewer_days)
                         else pluralStringResource(R.plurals.plans_show_all_days, s.days.size, s.days.size),
+                        style = AppText.button,
                     )
                 }
             }
         }
         if (s.credits.isNotBlank()) {
             item(key = "credits") {
-                Text(s.credits, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
+                Text(
+                    s.credits,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Spacing.gutter).padding(top = Spacing.l),
+                )
+            }
+        }
+    }
+}
+
+/** H9 header: the plan's photo with a bottom scrim, round back (and delete, for your own plans) buttons, the title in white. */
+@Composable
+private fun PhotoHeader(s: PlanDetailUiState.Ready, onBack: () -> Unit, onDelete: () -> Unit) {
+    Box(Modifier.fillMaxWidth().height(220.dp)) {
+        Image(
+            painterResource(HomePhotos.forPlan(s.id).res),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(0f to Color.Transparent, 0.4f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f)),
+            ),
+        )
+        BackButton(onBack, Modifier.align(Alignment.TopStart).padding(Spacing.s), overPhoto = true)
+        if (s.custom) {
+            IconButton(
+                onClick = onDelete,
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.35f), contentColor = Color.White),
+                modifier = Modifier.align(Alignment.TopEnd).padding(Spacing.s),
+            ) {
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.plans_delete))
+            }
+        }
+        Text(
+            s.title,
+            style = AppText.cardTitle,
+            color = Color.White,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = Spacing.gutter, vertical = Spacing.l)
+                .semantics { heading() },
+        )
+    }
+}
+
+@Composable
+private fun BackButton(onBack: () -> Unit, modifier: Modifier, overPhoto: Boolean) {
+    IconButton(
+        onClick = onBack,
+        colors = if (overPhoto) {
+            IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.35f), contentColor = Color.White)
+        } else {
+            IconButtonDefaults.iconButtonColors()
+        },
+        modifier = modifier,
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
+    }
+}
+
+/** Days, minutes a day and difficulty as small neutral pills. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FactChips(facts: List<String>) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        facts.forEach { fact ->
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Text(
+                    fact,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = Spacing.m, vertical = 6.dp),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun DayItem(day: DayRow) {
+private fun DayItem(day: DayRow, read: Boolean) {
     var expanded by rememberSaveable(day.dayNumber) { mutableStateOf(false) }
     val expandable = day.intro != null
     val heading = dayHeading(day.dayNumber, day.title)
@@ -242,21 +325,28 @@ private fun DayItem(day: DayRow) {
         Modifier
             .fillMaxWidth()
             .then(if (expandable) Modifier.clickable(onClickLabel = stringResource(if (expanded) R.string.plans_day_collapse else R.string.plans_day_expand)) { expanded = !expanded } else Modifier)
-            .padding(vertical = 12.dp),
+            .padding(vertical = Spacing.m),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (read) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                contentDescription = stringResource(if (read) R.string.plans_day_status_read else R.string.plans_day_status_unread),
+                tint = if (read) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.width(Spacing.m))
             Column(Modifier.weight(1f)) {
                 Text(heading, style = MaterialTheme.typography.titleSmall)
                 Text(localizedList(day.passages), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (expandable) Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+            if (expandable) Icon(if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (expandable && expanded) {
-            Text(day.intro!!, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(day.intro!!, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = Spacing.s, start = 24.dp + Spacing.m))
         }
     }
 }
 
+/** Tonal card: days read with a "Days & notes" link, a thin accent bar, then the one accent button. */
 @Composable
 private fun ProgressCard(
     plan: MyPlan,
@@ -266,30 +356,41 @@ private fun ProgressCard(
     onOpenDays: (String) -> Unit,
     onAdjustSchedule: () -> Unit,
 ) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.plans_in_progress), style = MaterialTheme.typography.titleSmall)
-            Spacer(Modifier.height(8.dp))
-            PlanProgressBar(plan)
-            Spacer(Modifier.height(8.dp))
-            Text(myPlanStatus(plan), style = MaterialTheme.typography.bodyMedium)
-            val context = LocalContext.current
-            plan.reminder?.let {
-                Text(stringResource(R.string.plans_reminder_at, formatTime(it, DateFormat.is24HourFormat(context))), style = MaterialTheme.typography.bodySmall)
-            }
-            nextDay?.let { day ->
-                Spacer(Modifier.height(12.dp))
-                Button(onClick = { onReadDay(plan.enrollmentId, day) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.plans_read_day, day))
+    Surface(shape = AppShapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(start = Spacing.card, end = Spacing.s, top = Spacing.s, bottom = Spacing.card)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(myPlanStatus(plan), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                TextButton(onClick = { onOpenDays(plan.enrollmentId) }, contentPadding = PaddingValues(horizontal = Spacing.m)) {
+                    Text(stringResource(R.string.plans_days_and_notes), style = AppText.button)
                 }
             }
-            if (daysToCatchUp > 0) {
-                // Never "behind": just what's next, and an easy way to line the schedule up with today.
-                Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.plans_catch_up_body), style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = onAdjustSchedule) { Text(stringResource(R.string.plans_adjust_schedule)) }
+            Column(Modifier.padding(end = Spacing.m)) {
+                Spacer(Modifier.height(Spacing.xs))
+                PlanProgressBar(plan)
+                val context = LocalContext.current
+                plan.reminder?.let {
+                    Spacer(Modifier.height(Spacing.s))
+                    Text(
+                        stringResource(R.string.plans_reminder_at, formatTime(it, DateFormat.is24HourFormat(context))),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                nextDay?.let { day ->
+                    Spacer(Modifier.height(Spacing.l))
+                    Button(onClick = { onReadDay(plan.enrollmentId, day) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Text(stringResource(R.string.plans_read_day, day), style = AppText.button)
+                    }
+                }
+                if (daysToCatchUp > 0) {
+                    // Never "behind": just what's next, and an easy way to line the schedule up with today.
+                    Spacer(Modifier.height(Spacing.m))
+                    Text(stringResource(R.string.plans_catch_up_body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = onAdjustSchedule, contentPadding = PaddingValues(horizontal = 0.dp)) {
+                        Text(stringResource(R.string.plans_adjust_schedule), style = AppText.button)
+                    }
+                }
             }
-            TextButton(onClick = { onOpenDays(plan.enrollmentId) }) { Text(stringResource(R.string.plans_days_and_notes)) }
         }
     }
 }

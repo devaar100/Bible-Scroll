@@ -1,33 +1,29 @@
-# web/: the privacy policy page (not deployed)
+# web/: the public site (https://biblescroll.web.app)
 
-`web/privacy/index.html` (English) and `web/privacy/es/index.html` (Spanish) are **generated** from the app's own
-strings by `tools/build_privacy_page.py`, the same text S8 Legal → Privacy shows. Never edit them by hand:
+A second Firebase Hosting site, `biblescroll`, in the `biblescroll-content` project (created 2026-11-25). It's the URL
+for Google Play: privacy policy, terms and support.
+
+| Page | English | Spanish | Source |
+|---|---|---|---|
+| Home | `/` | `/es/` | `_src/home.{en,es}.html` |
+| Privacy policy | `/privacy/` | `/privacy/es/` | **generated** by `tools/build_privacy_page.py` from the app's privacy_* strings (the same text S8 Legal → Privacy shows). Never edit by hand |
+| Terms of use | `/terms/` | `/terms/es/` | `_src/terms.{en,es}.html` (English prevails) |
+| Support | `/support/` | `/support/es/` | `_src/support.{en,es}.html` |
+
+Home, terms and support are body fragments in `web/_src/`, wrapped by `tools/build_site.py`. Every page gets the same
+header (app icon, name, links) and footer from `tools/site_chrome.py`, and one stylesheet, `site.css`: the app's
+Paper/Charcoal neutrals, Amber accent, Literata and Inter. Fonts and the icon (`img/`, from
+app/src/main/ic_launcher-playstore.png) are served from this site, so pages make no third-party requests.
 
 ```sh
-python3 tools/build_privacy_page.py          # after changing any privacy_* string, PRIVACY_UPDATED or supportEmail
+python3 tools/build_site.py                  # after editing web/_src/ or tools/site_chrome.py
+python3 tools/build_privacy_page.py          # after changing any privacy_* string, PRIVACY_UPDATED, supportEmail or developerName
 python3 tools/build_privacy_page.py --check  # fails if the pages are out of date (LegalTextTest runs the same check)
+cd web && firebase deploy --only hosting --project biblescroll-content
 ```
 
-## Where to host it
+Not on the content site (`biblescroll-content.web.app`): `pipeline publish` deploys `pipeline/out/site/` as a complete
+release there, which would wipe these pages. This site has its own deploy history and the content publish can't touch it.
 
-**Not** on the content site (`biblescroll-content.web.app`). `pipeline publish` deploys `pipeline/out/site/` as a
-complete Firebase Hosting release, and Firebase replaces a site's whole file set on every deploy, so a privacy page
-there would disappear at the next content publish.
-
-Use a **second Hosting site in the same Firebase project**. It has its own URL and deploy history, and the content
-publish (which only deploys the project's default site from `pipeline/firebase.json`) can't touch it:
-
-```sh
-# once
-firebase hosting:sites:create biblescroll-legal --project <your-project-id>
-# each time the text changes
-python3 tools/build_privacy_page.py
-cd web && firebase deploy --only hosting --project <your-project-id>
-```
-
-The URL is then `https://biblescroll-legal.web.app/privacy/` (Spanish: `/privacy/es/`). That's the one to give
-Google Play (store listing → Privacy policy). If `biblescroll-legal` is taken, pick another site id and change it in
-`web/firebase.json`. Any static host you control (GitHub Pages, your own domain) works too.
-
-Before deploying: set `supportEmail` in `app/build.gradle.kts`, regenerate, and have the text reviewed
-(docs/privacy-inventory.md → "For legal review").
+Before release: have the privacy policy and terms reviewed (docs/privacy-inventory.md → "For legal review"). When
+subscriptions are built, update the terms (section 8 is drafted as "if we offer them") and the privacy policy.

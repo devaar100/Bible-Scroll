@@ -41,6 +41,12 @@ build, so run the checklist below on `qa`, not debug.
 - 2026-11-18, SM-M146B (Android 14), qa build: Spanish onboarding (Bible step, tour, permission), feed in RV1909,
   translation picker (red-letter notes). No crashes, no R8 errors in logcat. Found and fixed: book names in English
   on a Spanish UI (ResourceBookNames; ResourceBookNamesTest). Steps 2-9 not run yet.
+- 2026-11-28, SM-M146B, qa 1.0.1 (beside the Play-installed 1.0): rating asks, one per day, using time-zone
+  switches to change day: onboarding, first like, bookmark, note, image share and 3rd launch all asked; first plan
+  day went to the widget ask (same-day rule). Fixed: the note ask fired mid-typing (now on sheet close) and the
+  share ask fired under the chooser (now on return). Play's review service answered (no sheet: sideloaded). qa logs
+  "App measurement disabled". Instrumented tests not run: debug has the release package id, and the phone has the
+  Play build with real data (installing debug would need an uninstall).
 
 ## Instrumented tests
 
@@ -71,3 +77,7 @@ Play's per-device download will be a little under the universal APK (it drops un
 phone, Room copies bible.db out of the APK on first run, so installed size is about 13.9 MB + 25.5 MB ≈ 40 MB
 before downloaded studies. bible.db is two-thirds of the APK. If size becomes a concern, the options are shipping
 RV1909 as a download for Spanish phones only or storing verses compressed. Neither is needed now.
+
+Studies (2026-11-24, decision 27): content.db stores each study compressed, about 3.4x smaller than its JSON. The
+bundled Gospels and Psalms (`pipeline bundle`, 7.5 MB of .json.gzip in the APK) take about 9.6 MB in content.db
+instead of 33 MB, so a new install is about 21.5 MB from Play and about 57 MB on the phone after first launch.

@@ -1,6 +1,7 @@
 package aarnav100.developer.biblescroll.feature.onboarding
 
 import aarnav100.developer.biblescroll.R
+import aarnav100.developer.biblescroll.feature.home.HomePhotos
 import aarnav100.developer.biblescroll.data.bible.model.Translation
 import aarnav100.developer.biblescroll.feature.bible.picker.translationDescription
 import aarnav100.developer.biblescroll.feature.bible.redLetterText
@@ -11,6 +12,14 @@ import aarnav100.developer.biblescroll.ui.theme.BibleScrollTheme
 import aarnav100.developer.biblescroll.ui.theme.ReadingTheme
 import aarnav100.developer.biblescroll.ui.theme.ScriptureTextStyle
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import java.util.Locale
+import aarnav100.developer.biblescroll.ui.theme.AppText
+import aarnav100.developer.biblescroll.ui.theme.Spacing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -159,43 +168,72 @@ private fun StepTitle(text: String) {
 
 @Composable
 internal fun WelcomeStep(onGetStarted: () -> Unit) {
-    StepScaffold(
-        onBack = null,
-        verticalArrangement = Arrangement.Center,
-        bottom = { PrimaryButton(stringResource(R.string.onb_get_started), onGetStarted) },
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier
-                .size(112.dp)
-                .align(Alignment.CenterHorizontally),
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { heading() },
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.onb_promise),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.onb_promise_detail),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(48.dp))
+    // A calm photo over the top of the screen (under the status bar), fading into the background; then the name,
+    // the promise and Get started. Scrolls when text is large.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val photoHeight = maxHeight * 0.45f
+        val background = MaterialTheme.colorScheme.background
+        Column(Modifier.fillMaxSize()) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(photoHeight),
+                ) {
+                    Image(
+                        painter = painterResource(HomePhotos.welcome.res),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize(),
+                    )
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to background)),
+                    )
+                }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(R.string.app_name).uppercase(Locale.getDefault()),
+                        style = AppText.sectionLabel,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { heading() },
+                    )
+                    Spacer(Modifier.height(Spacing.s))
+                    Text(
+                        text = stringResource(R.string.onb_promise),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(Spacing.xl))
+                }
+            }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                PrimaryButton(stringResource(R.string.onb_get_started), onGetStarted)
+            }
+        }
     }
 }
 

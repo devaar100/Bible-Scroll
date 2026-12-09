@@ -19,17 +19,29 @@ Offline Python tool that builds `data/source.db`. Separate from the Android app;
   max_tokens 32,000; a max_tokens stop is a failed attempt. Waves in waves.yaml (waves.py, strict mini-parser, no
   YAML dependency), at most batch_size (500) requests per batch. Summaries: out/batch_runs/<wave>/generate_summary.json
   + check_summary.json (and all/). One retry round; a second failure -> status `failed` (never published). Batch ids
-  live in state/ (gitignored): `backup` zips out/ + state/ before collecting.
+  live in state/ (gitignored): `backup` zips out/ + state/ before collecting. Attempts and failures are counted per
+  output folder (state format 2), so a test run into its own folder doesn't use up out/studies' retry.
+  `batch check|collect --workers N` (default 6) runs the reviewer on N threads; only judge.judge runs off the main
+  thread (saving, counting and DB reads stay on it). `batch check --reuse-reviews` re-scores the stored Haiku reviews with the current code (no API call); use it after
+  changing how a review is scored. `batch estimate` calibrates from the latest batch wave in out/batch_runs.
 - Study request input: context.py is shared by the request and the reference check (4 verses each side within the
   book; whole psalm if <= 30 verses, plus its heading labelled as superscription). prompts/books.json (book
   background, textNotes) is read by the user before any batch; only a textNote allows a manuscript remark.
 - Discover: discover.txt ("ID theme label" per line, display order; the label is free text up to publish.DISCOVER_THEME_MAX characters, shown on the card as written; one card design for all) feeds both `batch --wave discover` and publish's
   discover.json through publish.load_discover / load_discover_entries (publish refuses a line without a theme; the wave ignores themes). Keep them the single loader so the order can't diverge.
   `python -m pipeline discover` audits it; never edit discover.txt for the user.
-- Checks: rules in `checks/` (banned.txt, pipeline_wording.txt, limits.json; lengths pass up to 20% over max); code
-  checks also reject verse-number/position wording and dotted transliterations. Bump `CHECKER_VERSION` in checks.py
-  when a check changes. The AI rubric (rubric.py, claude-haiku-5-5) runs only after the free checks pass; API outages
-  must leave a study unchanged, never flag it. Tests never call the API (fake clients).
+- Checks (decision 25): only code checks in `checks.BLOCKING` block a study (references, lengths, verse
+  numbers (not positions: "the verses before it" passes), leaked instructions (pipeline_wording.txt) and placeholders, quoted original words in the verse,
+  raw transliterations (dots or a stress capital inside one word), plus schema/generation/report); one retry, then
+  `failed`. Everything else (banned.txt, generic_lines.txt, a listed word's raw form (translit_form), and the whole AI rubric, rubric.py, claude-haiku-5-5) is advisory: `checks.advisory`, listed in
+  reviewer_report.md (out/batch_runs/<wave>/, or next to check_summary.json), never blocking or retried. The rubric
+  runs only when no blocking check failed; API outages leave a study unchanged. "Did you know?" is optional (empty
+  passes; checks.OPTIONAL_SECTIONS). Bump `CHECKER_VERSION` when a check changes. Tests never call the API.
+- Frozen (decision 25): prompts/study.md, the rubric prompts/schema and .claude/agents/study-reviewer.md
+  (tests/test_frozen.py). No rubric changes or test rounds without a new decision.
+- Hand fixes (`fixes apply FILE --by NAME`, fixes.py): replace a section only where the text equals `before`; marks
+  the study edited (meta.editedBy/editedAt/editNote, contentVersion .N) so batch retries skip it; code checks only.
+  A devotionalFixes/1 file does the same for out/devotionals (devotional code checks; reviewer reasons dropped).
 - Review tool binds to 127.0.0.1 only; every write is schema-validated and atomic.
 - Reports (`report <ids> --reason`, `reports`, reports.py): flag + `checks.reasons` check "report" + a line in
   out/regenerate_queue.jsonl. An open report (no generatedAt/editedAt/reviewedAt after it) keeps the study out of
@@ -42,14 +54,20 @@ Offline Python tool that builds `data/source.db`. Separate from the Android app;
   its line-for-line port. Change either → change both, run `python -m pipeline plans vectors` (rewrites
   app assets/plans/verses.bin + core/plans splitting_vectors.json), and run both test suites. Paragraph
   ends = Masoretic marks (OT only); don't use TAGNT (NA28) paragraphing without a licence check.
-- Devotionals (`python -m pipeline devotionals calendar|redraft-series|draft|check|bundle`): calendar in
+- Devotionals (`python -m pipeline devotionals calendar|redraft-series|draft|check|bundle`): drafted by Haiku 5.5 at
+  effort medium (decision 26: generate.DRAFT_MODEL/DRAFT_EFFORT, max_tokens 32,000); plans keep Opus. `draft` and
+  `check` run up to --workers (default 8) requests at once; only the API call is off the main thread. Each request
+  names an applyIt action type (generate.APPLY_IT_ACTIONS, by day of year); `check` reports openings used more than
+  twice a month (advisory only, checks.repeated_openings). calendar in
   devotionals/calendar.csv (366 rows, MM-DD, 02-29 bonus; must validate), schema/devotional.json, prompt in
   prompts/devotional.md, limits in checks/devotional_limits.json. Calendar fields and passage data come from
   the CSV/source.db, never from AI. Never overwrite a reviewed or edited devotional without --force. Bump
   devotionals/checks.py CHECKER_VERSION when a devotional check changes. Published per month with the studies
   release; `devotionals bundle` puts the current + next month in app assets.
   Each devotional stands alone and is date-independent: the request carries no date and no "day X of Y"; checks
-  (devotionals-3) block "yesterday/tomorrow/this week/as we saw", Easter/Lent/Advent date words, Paul-wrote-Hebrews,
+  (devotionals-5) block references to the series or calendar ("tomorrow's reading", "yesterday's", "last/next time
+  we", "this week's", "come back tomorrow", "this season", "as we saw") but allow everyday "next time you feel…",
+  "next week", "tomorrow" in a sentence; Easter/Lent/Advent date words, Paul-wrote-Hebrews,
   faith-instead-of-medical-help and pipeline wording ("the theme", "related passages", "listed"). The model may cite
   only the passage's chapter and up to 6 related passages taken from out/studies crossReferences (store.
   related_passages; `draft` refuses to run without out/studies); extraVerses must come from that list. Reviewer:
@@ -70,6 +88,11 @@ Offline Python tool that builds `data/source.db`. Separate from the Android app;
   deletes them. Never overwrite reviewed without --force; flagged only with --retry-flagged. Devotional translation
   refuses to run without the target Bible's text (RV1909, Session 30a). Prompts: prompts/translate.md, drift.md.
   Bump engine.CHECKER_VERSION when a translation check changes. Tests use fake clients.
+  Without the API (Claude Code subagents): `translate requests --out DIR` (batchNN.md, own file names per batch;
+  `--retry-flagged` adds the problems as feedback) -> translator subagents write batchNN.json -> `translate
+  drift-requests --dir DIR` (skips free-check failures) -> a second set of subagents writes drift_batchNN.json ->
+  `translate import devotionals --translations .. --drift .. --model M --drift-model M2` (same rules as run_unit;
+  record the model the subagents actually ran on). LORD in Spanish prose = Jehová (glossary, user's choice 2026-11-24).
 - Community (community.py): community/ministries.json (schema/ministries.json) is published as /ministries.json and
   pinned in manifest.community. Ministry ids name Firestore docs (YYYY-MM_id): never rename or reuse one once featured.
   test:true entries need ids starting test- (debug and qa builds only). backend/scripts/seed-month.mjs reads the same file.

@@ -115,6 +115,8 @@ class ReminderNotifier @Inject constructor(
 
         val open = Intent(context, MainActivity::class.java).apply {
             data = Uri.parse(VerseLinks.build(verse.ref))
+            // Counted on the phone for the widget asks (ReminderWidgetAsk); nothing else reads it.
+            putExtra(EXTRA_FROM_REMINDER, true)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         val contentIntent = PendingIntent.getActivity(
@@ -137,6 +139,8 @@ class ReminderNotifier @Inject constructor(
     }
 
     companion object {
+        /** Set on the daily reminder's open intent. */
+        const val EXTRA_FROM_REMINDER = "from_reminder"
         const val CHANNEL_ID = "daily_reminder"
         const val PLAN_CHANNEL_ID = "plan_reminders"
         private const val PLAN_NOTIFICATION_ID = 1002

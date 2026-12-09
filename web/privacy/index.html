@@ -4,24 +4,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Privacy – Bible Scroll</title>
-<style>
-  :root { color-scheme: light dark; --fg: #1c1b1a; --bg: #faf8f4; --muted: #5f5b55; --link: #9b1c2e; }
-  @media (prefers-color-scheme: dark) { :root { --fg: #ece8e1; --bg: #1a1918; --muted: #b3ada4; --link: #f08a96; } }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
-  h1 { font-size: 1.8rem; line-height: 1.25; margin: 0 0 .25rem; }
-  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
-  .meta { color: var(--muted); font-size: .9rem; }
-  a { color: var(--link); }
-</style>
+<title>Privacy policy – Bible Scroll</title>
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link rel="preload" href="/fonts/literata.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<main>
-<p class="meta"><a href="es/" hreflang="es">Español</a></p>
-<h1>Privacy</h1>
-<p class="meta">Last updated: 18 November 2026</p>
-<p>We don’t track you. There’s no account, no ads and no analytics, and the app contains no tracking or crash-reporting code. This page explains what the app keeps on your phone and the few things that leave it.</p>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/img/logo.png" alt="" width="36" height="36"><span>Bible Scroll</span></a>
+<nav class="links"><a href="/privacy/" aria-current="page">Privacy</a><a href="/terms/">Terms</a><a href="/support/">Support</a></nav>
+</div></header>
+<main><div class="wrap doc">
+<p class="label">Bible Scroll</p>
+<h1>Privacy policy</h1>
+<p class="meta">Last updated: 9 December 2026</p>
+<p>There’s no account and no ads, and we never use your advertising ID. To fix crashes and see which parts of the app are used, the app sends usage and crash data to Google’s Firebase. This page explains what the app keeps on your phone and what leaves it.</p>
 <h2>What stays on your phone</h2>
 <p>Your notes, likes, bookmarks, reading plans, reading progress, streak, Community vote and settings are stored in the app on this phone. We can’t see them.</p>
 <h2>What leaves your phone</h2>
@@ -29,14 +26,33 @@
 <p>Community vote: if you vote, the app sends “+1 for this ministry this month” to a counter hosted by Google (Cloud Firestore). It carries no account or device ID, and the counter stores only a number, but Google sees your IP address with the request. Checking whether voting is open works the same way. The app never shows vote counts. Your own choice stays on your phone.</p>
 <p>Emails you choose to send: Report a problem and Send feedback open your own email app with a message you can read and change first. Nothing is sent unless you send it. If you do, we see your email address and what you wrote, and we may use it to correct the content.</p>
 <p>Links you open: a ministry’s Website and Give directly buttons open its page in your browser. That site’s own privacy policy applies. The app handles no money.</p>
+<p>Usage and crash data: the app uses Firebase Analytics and Firebase Crashlytics, run by Google. Analytics sends which screens you open, when and how long you use the app, and your phone model, Android version, language, app version and approximate country (worked out from your IP address). When the app crashes or freezes, Crashlytics sends a report with the error, your phone model, Android version, app version and free memory and storage. Both use a random ID the app creates on this phone, never your name, email, advertising ID or what you read, like or write. This is always on.</p>
+<p>App launches: each time the app starts, it tells Qonversion, a subscription analytics service. It sends an ID Qonversion creates on this phone, your phone’s Android ID, the install date, app version, phone maker and model, Android version, language and region setting, time zone and mobile carrier name. Qonversion also sees your IP address. It never gets your advertising ID, your name or email, or what you read, like or write. This is always on.</p>
 <h2>What Android and Google Play do</h2>
 <p>If backup is turned on in your phone’s settings, Android may save a copy of your notes, plans and settings to your own Google account. On Android 12 and later, the app allows this only when Android can encrypt the backup end to end, which needs a screen lock. If you use Export my data, the file goes wherever you save it.</p>
-<p>If you let your phone share usage and diagnostics with Google, Google Play may send us crash statistics. The app has no crash-reporting code of its own.</p>
+<p>If you let your phone share usage and diagnostics with Google, Google Play may also send us crash statistics.</p>
+<h2>Who we share data with</h2>
+<p>We don’t sell personal information and we don’t share it for advertising. Google runs our content server, vote counter, Firebase Analytics and Firebase Crashlytics for us as a service provider, and sees the data described above. Google’s privacy policy (policies.google.com/privacy) covers that. Qonversion receives the launch data described above as our service provider, under its own privacy policy (qonversion.io/privacy-policy).</p>
+<h2>Keeping data safe</h2>
+<p>Everything the app downloads or sends goes over an encrypted connection (HTTPS), and the app refuses unencrypted ones. Downloaded files are checked against a published fingerprint before they’re used. Your notes and other data stay in the app’s private storage, which other apps can’t read.</p>
+<h2>How long data is kept</h2>
+<p>Data on your phone stays until you delete it or uninstall the app. The vote counter keeps only a total per ministry per month. Firebase Analytics keeps usage data for up to 14 months, and Crashlytics keeps crash reports for 90 days. Google keeps its server logs, which include IP addresses, for a limited time under its own policies, and we don’t use them to identify anyone. We keep emails you send only as long as we need them to answer you or correct the content, and we delete them sooner if you ask.</p>
 <h2>Deleting your data</h2>
-<p>Uninstalling the app, or clearing its data, deletes everything it stored on this phone. A backup in your Google account follows your Google account settings. Community votes can’t be deleted because they aren’t linked to anyone. To ask us to delete an email you sent, write to us.</p>
-<h2>Contact</h2>
-<p>Questions about privacy: <a href="mailto:&lt;YOUR ADDRESS&gt;">&lt;YOUR ADDRESS&gt;</a></p>
+<p>Uninstalling the app, or clearing its data, deletes everything it stored on this phone and gives the app a new random ID. A backup in your Google account follows your Google account settings. Usage and crash data is linked only to that random ID, not to you, so we can’t find yours to delete it early; it’s deleted after the times above. Community votes can’t be deleted because they aren’t linked to anyone. To ask us to delete an email you sent, write to us.</p>
+<h2>Your rights</h2>
+<p>Depending on where you live (for example under the GDPR in the EU and UK, or the CCPA in California), you can ask to see, correct or delete personal data we hold about you, object to how we use it, and complain to your data protection authority. We have no account or profile for you: we hold usage and crash data linked only to a random ID, and any email you sent us. Write to us and we’ll answer within 30 days.</p>
+<p>We use your email only to answer it and correct the content, because you chose to send it. Usage and crash data, and the IP addresses any download or vote needs, are used for our legitimate interest in running the app, fixing crashes and improving it.</p>
+<h2>Children</h2>
+<p>The app is for a general audience. It doesn’t ask anyone, including children, for personal information. If you think a child has emailed us personal information, write to us and we’ll delete it.</p>
+<h2>Who we are and how to contact us</h2>
+<p>The app is made by Bible Scroll, an independent developer in India, which is responsible for the personal data described on this page.</p>
+<p>Questions about privacy: <a href="mailto:bible.scroll.info@gmail.com">bible.scroll.info@gmail.com</a></p>
 <p>If this changes, we’ll update this page and the app before the change takes effect.</p>
-</main>
+</div></main>
+<footer class="bottom"><div class="wrap">
+<span class="spacer">© 2026 Bible Scroll</span>
+<a href="mailto:bible.scroll.info@gmail.com">bible.scroll.info@gmail.com</a>
+<a href="/privacy/es/" hreflang="es">Español</a>
+</div></footer>
 </body>
 </html>

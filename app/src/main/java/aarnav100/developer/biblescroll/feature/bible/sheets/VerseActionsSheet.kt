@@ -24,6 +24,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.LocalContentColor
 
 /**
  * B7: actions for one verse. "Study this verse" opens B8 (shown when [onStudy] is given: the Bible feed and the
@@ -39,6 +41,7 @@ fun VerseActionsSheet(
     onSetWidgetVerse: () -> Unit,
     onDismiss: () -> Unit,
     onStudy: (() -> Unit)? = null,
+    addToHome: Boolean = false,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = { SheetDragHandle() }) {
         Column(Modifier.padding(bottom = 16.dp)) {
@@ -47,20 +50,24 @@ fun VerseActionsSheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
+            // No widget yet: "Add to home screen" leads, in the accent, and adds it in one tap.
+            if (addToHome) {
+                ActionRow(Icons.Outlined.Widgets, stringResource(R.string.widget_add_to_home), onSetWidgetVerse, accent = true)
+            }
             onStudy?.let { ActionRow(Icons.Outlined.School, stringResource(R.string.actions_study), it) }
             ActionRow(Icons.Outlined.ContentCopy, stringResource(R.string.actions_copy), onCopy)
             ActionRow(Icons.AutoMirrored.Outlined.CompareArrows, stringResource(R.string.actions_compare), onCompare)
             ActionRow(Icons.Outlined.Image, stringResource(R.string.actions_share_image), onShareAsImage)
-            ActionRow(Icons.Outlined.Widgets, stringResource(R.string.actions_widget_verse), onSetWidgetVerse)
+            if (!addToHome) ActionRow(Icons.Outlined.Widgets, stringResource(R.string.actions_widget_verse), onSetWidgetVerse)
         }
     }
 }
 
 @Composable
-private fun ActionRow(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun ActionRow(icon: ImageVector, label: String, onClick: () -> Unit, accent: Boolean = false) {
     ListItem(
-        headlineContent = { Text(label) },
-        leadingContent = { Icon(icon, contentDescription = null) },
+        headlineContent = { Text(label, fontWeight = if (accent) FontWeight.SemiBold else null) },
+        leadingContent = { Icon(icon, contentDescription = null, tint = if (accent) MaterialTheme.colorScheme.primary else LocalContentColor.current) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier
             .clickable(onClick = onClick)

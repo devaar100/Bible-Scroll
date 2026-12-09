@@ -8,7 +8,7 @@ import aarnav100.developer.biblescroll.data.plans.PlanProgressDao
 import aarnav100.developer.biblescroll.data.streak.LocalStreakRepository
 import aarnav100.developer.biblescroll.data.streak.StreakDao
 import aarnav100.developer.biblescroll.data.streak.StreakRepository
-import aarnav100.developer.biblescroll.data.user.LocalUserDataRepository
+import aarnav100.developer.biblescroll.data.rating.RatingUserDataRepository
 import aarnav100.developer.biblescroll.data.user.UserDao
 import aarnav100.developer.biblescroll.data.user.UserDataRepository
 import aarnav100.developer.biblescroll.data.user.UserDatabase
@@ -60,7 +60,7 @@ object UserDatabaseModule {
 @InstallIn(SingletonComponent::class)
 abstract class UserRepositoryModule {
     @Binds
-    abstract fun bindUserDataRepository(impl: LocalUserDataRepository): UserDataRepository
+    abstract fun bindUserDataRepository(impl: RatingUserDataRepository): UserDataRepository
 
     @Binds
     abstract fun bindStreakRepository(impl: LocalStreakRepository): StreakRepository

@@ -1,5 +1,9 @@
 package aarnav100.developer.biblescroll.feature.plans
 
+import aarnav100.developer.biblescroll.data.rating.RatingMoment
+import aarnav100.developer.biblescroll.feature.rating.RatingViewModel
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskViewModel
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetMomentHost
 import aarnav100.developer.biblescroll.feature.report.ContentType
 import aarnav100.developer.biblescroll.feature.report.ReportContext
 import aarnav100.developer.biblescroll.feature.report.ReportProblemSheet
@@ -71,6 +75,11 @@ import aarnav100.developer.biblescroll.ui.components.scrubber.VerseScrubberDefau
 import aarnav100.developer.biblescroll.ui.theme.BibleScrollTheme
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Dp
+import aarnav100.developer.biblescroll.ui.theme.AppText
+import aarnav100.developer.biblescroll.ui.theme.Literata
+import aarnav100.developer.biblescroll.ui.theme.Spacing
+import androidx.compose.ui.text.font.FontWeight
+import java.util.Locale
 
 /**
  * H11: the day's reading as an immersive verse feed. Same pager, page and gestures as B1 (double-tap to
@@ -84,13 +93,23 @@ fun PlanReaderScreen(
     viewModel: PlanReaderViewModel = hiltViewModel(),
     noteViewModel: VerseNoteViewModel = hiltViewModel(),
     sheetsViewModel: VerseSheetsViewModel = hiltViewModel(),
+    widgetAskViewModel: WidgetAskViewModel = hiltViewModel(),
+    ratingViewModel: RatingViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is PlanReaderEvent.Completed -> onCompleted(event.enrollmentId)
+                is PlanReaderEvent.Completed -> {
+                    ratingViewModel.onMoment(RatingMoment.FIRST_PLAN_DAY)
+                    onCompleted(event.enrollmentId)
+                }
                 is PlanReaderEvent.OpenDay -> onOpenDay(event.enrollmentId, event.dayNumber)
+                PlanReaderEvent.DayRead -> {
+                    widgetAskViewModel.onPlanDayFinished()
+                    ratingViewModel.onMoment(RatingMoment.FIRST_PLAN_DAY)
+                }
+                is PlanReaderEvent.Liked -> widgetAskViewModel.onLiked(event.ref)
             }
         }
     }
@@ -104,7 +123,7 @@ fun PlanReaderScreen(
                         stringResource(R.string.plans_not_found),
                         modifier = Modifier.align(Alignment.Center).padding(32.dp),
                     )
-                    is PlanReaderUiState.Ready -> ReaderContent(s, viewModel, noteViewModel, sheetsViewModel)
+                    is PlanReaderUiState.Ready -> ReaderContent(s, viewModel, noteViewModel, sheetsViewModel, widgetAskViewModel)
                 }
                 IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(4.dp)) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.plans_reader_close))
@@ -120,6 +139,7 @@ private fun ReaderContent(
     viewModel: PlanReaderViewModel,
     noteViewModel: VerseNoteViewModel,
     sheetsViewModel: VerseSheetsViewModel,
+    widgetAskViewModel: WidgetAskViewModel,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -127,8 +147,7 @@ private fun ReaderContent(
     val copied = stringResource(R.string.feed_copied)
     val copyAndConfirm: (Verse, String, SnackbarHostState) -> Unit = remember(context, scope, copied) {
         { verse, reference, host ->
-            context.copyVerse(verse, reference)
-            scope.launch {
+            if (context.copyVerse(verse, reference)) scope.launch {
                 host.currentSnackbarData?.dismiss()
                 host.showSnackbar(copied, duration = SnackbarDuration.Short)
             }
@@ -212,6 +231,7 @@ private fun ReaderContent(
     }
 
     VerseSheets(viewModel = sheetsViewModel, bookNames = s.bookNames, screenSnackbar = snackbar, copyAndConfirm = copyAndConfirm)
+    WidgetMomentHost(widgetAskViewModel, s.bookNames)
     val noteState by noteViewModel.uiState.collectAsStateWithLifecycle()
     (noteState as? VerseNoteUiState.Open)?.let { open ->
         VerseNoteSheet(
@@ -224,26 +244,45 @@ private fun ReaderContent(
     }
 }
 
+/** Day start: the plan as a spaced accent label, "Day N" large in Literata, the passages, then the quiet swipe hint. */
 @Composable
 private fun IntroPage(page: ReaderPage.Intro, planTitle: String, textStart: Dp) {
     PageColumn(textStart) {
-        Text(planTitle, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(12.dp))
         Text(
-            page.title ?: stringResource(R.string.plans_day_number, page.dayNumber),
-            style = MaterialTheme.typography.headlineMedium,
+            planTitle.uppercase(Locale.getDefault()),
+            style = AppText.sectionLabel,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(Spacing.s))
+        Text(
+            stringResource(R.string.plans_day_number, page.dayNumber),
+            style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.SemiBold),
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
-        Spacer(Modifier.height(8.dp))
-        Text(localizedList(page.passages), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(20.dp))
+        page.title?.let {
+            Spacer(Modifier.height(Spacing.xs))
+            Text(it, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+        }
+        Spacer(Modifier.height(Spacing.s))
         Text(
-            page.intro ?: pluralStringResource(R.plurals.plans_reader_minutes, page.minutes, page.minutes),
-            style = MaterialTheme.typography.bodyLarge,
+            localizedList(page.passages),
+            style = MaterialTheme.typography.titleLarge.copy(fontFamily = Literata, fontWeight = FontWeight.Normal),
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(40.dp))
+        page.intro?.let {
+            Spacer(Modifier.height(Spacing.l))
+            Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        }
+        Spacer(Modifier.height(Spacing.s))
+        Text(
+            pluralStringResource(R.plurals.plans_reader_minutes, page.minutes, page.minutes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(56.dp))
         Icon(Icons.Outlined.KeyboardDoubleArrowUp, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.plans_reader_swipe), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

@@ -13,6 +13,17 @@ import aarnav100.developer.biblescroll.feature.share.CardContent
 import aarnav100.developer.biblescroll.feature.share.ShareImageSheet
 import aarnav100.developer.biblescroll.ui.theme.Literata
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import aarnav100.developer.biblescroll.feature.home.HomePhotos
+import aarnav100.developer.biblescroll.ui.theme.AppText
+import aarnav100.developer.biblescroll.ui.theme.Spacing
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import java.util.Locale
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,14 +87,11 @@ fun DevotionalReaderScreen(onClose: () -> Unit, viewModel: DevotionalReaderViewM
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val devotional = (state.content as? DevotionalState.Available)?.devotional
     when {
-        devotional != null && state.visible == true && state.pages.isNotEmpty() -> StoryPager(state, devotional, onClose, viewModel::finish)
+        devotional != null && state.pages.isNotEmpty() -> StoryPager(state, devotional, onClose, viewModel::finish)
         else -> Surface(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize()) {
                 Column(Modifier.align(Alignment.Center).padding(24.dp)) {
-                    when {
-                        state.visible == false -> AiDevotionalsNotice(onShowAnyway = viewModel::showAnyway)
-                        devotional == null -> DevotionalStateMessage(state.content, onRetry = {})
-                    }
+                    if (devotional == null) DevotionalStateMessage(state.content, onRetry = {})
                 }
                 IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(4.dp)) {
                     Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.devo_close))
@@ -120,6 +128,9 @@ private fun StoryPager(state: DevotionalReaderUiState, devotional: Devotional, o
             },
     ) {
         HorizontalPager(state = pager, beyondViewportPageCount = 1, modifier = Modifier.fillMaxSize()) { index ->
+            // One container per page, so the cover photo is drawn under the page's text (not beside it as a second item).
+            Box(Modifier.fillMaxSize()) {
+            if (pages[index] == StoryPage.Cover) CoverPhoto(devotional.coverStyle)
             Box(
                 Modifier
                     .fillMaxSize()
@@ -130,11 +141,24 @@ private fun StoryPager(state: DevotionalReaderUiState, devotional: Devotional, o
                     .padding(top = 72.dp, start = 28.dp, end = 28.dp, bottom = 28.dp),
             ) {
                 when (val page = pages[index]) {
-                    StoryPage.Cover -> DevotionalCover(
-                        style = devotional.coverStyle, title = devotional.title, theme = devotional.theme,
-                        eyebrow = stringResource(R.string.devo_series_day, devotional.series.title, devotional.series.day, devotional.series.length),
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    StoryPage.Cover -> Column(Modifier.align(Alignment.BottomStart).padding(bottom = Spacing.l)) {
+                        Text(
+                            stringResource(R.string.devo_series_day, devotional.series.title, devotional.series.day, devotional.series.length)
+                                .uppercase(Locale.getDefault()),
+                            style = AppText.sectionLabel,
+                            color = Color.White.copy(alpha = 0.85f),
+                        )
+                        Spacer(Modifier.height(Spacing.s))
+                        Text(
+                            devotional.title,
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Spacer(Modifier.height(Spacing.s))
+                        Text(devotional.theme, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.85f))
+                    }
                     is StoryPage.VersePage -> Column(Modifier.align(Alignment.Center)) {
                         Text(page.verse.text, color = cover.ink, fontFamily = Literata, fontSize = 26.sp, lineHeight = 38.sp)
                         Spacer(Modifier.height(16.dp))
@@ -160,14 +184,18 @@ private fun StoryPager(state: DevotionalReaderUiState, devotional: Devotional, o
                     }
                 }
             }
+            }
         }
-        StoryProgress(pages.size, pager.currentPage, cover, Modifier.align(Alignment.TopCenter).padding(top = 12.dp, start = 16.dp, end = 16.dp))
+        // On the photo cover the segments and buttons go white (the photo's top veil keeps them readable).
+        val onPhoto = pages.getOrNull(pager.currentPage) == StoryPage.Cover
+        val chrome = if (onPhoto) Color.White else cover.ink
+        StoryProgress(pages.size, pager.currentPage, chrome, Modifier.align(Alignment.TopCenter).padding(top = 12.dp, start = 16.dp, end = 16.dp))
         Row(Modifier.align(Alignment.TopEnd).padding(top = 20.dp, end = 4.dp)) {
             IconButton(onClick = { reporting = true }) {
-                Icon(Icons.Outlined.Flag, contentDescription = stringResource(R.string.report_title), tint = cover.ink)
+                Icon(Icons.Outlined.Flag, contentDescription = stringResource(R.string.report_title), tint = chrome)
             }
             IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.devo_close), tint = cover.ink)
+                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.devo_close), tint = chrome)
             }
         }
     }
@@ -195,9 +223,32 @@ private fun StoryPager(state: DevotionalReaderUiState, devotional: Devotional, o
     }
 }
 
+/** The first page: the devotional's photo (HomePhotos, as on Home and H15) full-bleed under a dark scrim. */
+@Composable
+private fun CoverPhoto(coverStyle: String) {
+    Box(Modifier.fillMaxSize()) {
+        Image(
+            painterResource(HomePhotos.forDevotional(coverStyle).res),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(
+                    0f to Color.Black.copy(alpha = 0.35f),
+                    0.15f to Color.Black.copy(alpha = 0.15f),
+                    0.5f to Color.Black.copy(alpha = 0.15f),
+                    1f to Color.Black.copy(alpha = 0.8f),
+                ),
+            ),
+        )
+    }
+}
+
 /** A segment per page: done and current filled, the rest faint. */
 @Composable
-private fun StoryProgress(count: Int, current: Int, cover: CoverStyle, modifier: Modifier) {
+private fun StoryProgress(count: Int, current: Int, ink: Color, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         repeat(count) { i ->
             Box(
@@ -205,7 +256,7 @@ private fun StoryProgress(count: Int, current: Int, cover: CoverStyle, modifier:
                     .weight(1f)
                     .height(3.dp)
                     .clip(RoundedCornerShape(2.dp))
-                    .background(if (i <= current) cover.ink else cover.ink.copy(alpha = 0.25f)),
+                    .background(if (i <= current) ink else ink.copy(alpha = if (ink == Color.White) 0.35f else 0.25f)),
             )
         }
     }

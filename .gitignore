@@ -24,5 +24,6 @@ pipeline/backups/
 pipeline/jobs/
 pipeline/.venv/
 pipeline/.firebase/
+web/.firebase/
 __pycache__/
 .pytest_cache/

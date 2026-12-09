@@ -9,12 +9,15 @@ object DiscoverCardRules {
     const val SHORT_MAX = 110
     const val MEDIUM_MAX = 190
 
+    /** The verse slot shows at most this many lines (auto-sized to fit, then ellipsis); the full verse is one tap away. */
+    const val VERSE_MAX_LINES = 8
+
     fun verseSize(text: String): VerseSize {
         val length = text.trim().length
         return when {
             length <= SHORT_MAX -> VerseSize(24f, 1.4f)
-            length <= MEDIUM_MAX -> VerseSize(21f, 1.45f)
-            else -> VerseSize(19f, 1.5f)
+            length <= MEDIUM_MAX -> VerseSize(21f, 1.4f)
+            else -> VerseSize(19f, 1.4f)
         }
     }
 

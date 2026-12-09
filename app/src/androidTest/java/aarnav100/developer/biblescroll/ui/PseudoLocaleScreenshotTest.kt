@@ -1,5 +1,11 @@
 package aarnav100.developer.biblescroll.ui
 
+import aarnav100.developer.biblescroll.data.widgetask.WidgetAsk
+import aarnav100.developer.biblescroll.feature.widgetask.HomeWidgetCard
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskUi
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetFeedCard
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetMomentContent
+import aarnav100.developer.biblescroll.ui.theme.ReadingTheme
 import aarnav100.developer.biblescroll.data.bible.model.Verse
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
 import aarnav100.developer.biblescroll.data.settings.AppSettings
@@ -43,12 +49,15 @@ import aarnav100.developer.biblescroll.core.content.model.TextBasis
 import aarnav100.developer.biblescroll.core.content.model.Word
 import aarnav100.developer.biblescroll.feature.study.CrossReferenceUi
 import aarnav100.developer.biblescroll.feature.study.StudyUiState
-import aarnav100.developer.biblescroll.feature.study.VerseStudyContent
+import aarnav100.developer.biblescroll.feature.discover.DeepStudyBody
 import aarnav100.developer.biblescroll.feature.community.CommunityContent
 import aarnav100.developer.biblescroll.feature.community.CommunitySamples
 import aarnav100.developer.biblescroll.feature.community.HistoryContent
+import aarnav100.developer.biblescroll.feature.community.HowItWorksContent
+import aarnav100.developer.biblescroll.feature.community.VoteConfirmContent
 import aarnav100.developer.biblescroll.feature.community.HistoryUiState
 import aarnav100.developer.biblescroll.feature.discover.DiscoverCard
+import aarnav100.developer.biblescroll.feature.discover.DiscoverShareContent
 import aarnav100.developer.biblescroll.feature.discover.DiscoverSamples
 import aarnav100.developer.biblescroll.feature.community.CommunityEmpty
 import aarnav100.developer.biblescroll.feature.community.CommunityUiState
@@ -58,6 +67,7 @@ import aarnav100.developer.biblescroll.feature.report.ProblemReport
 import aarnav100.developer.biblescroll.feature.report.ReportContext
 import aarnav100.developer.biblescroll.feature.report.ReportProblemContent
 import aarnav100.developer.biblescroll.feature.report.ReportType
+import aarnav100.developer.biblescroll.data.settings.ThemeMode
 import aarnav100.developer.biblescroll.ui.theme.BibleScrollTheme
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -110,7 +120,7 @@ class PseudoLocaleScreenshotTest {
     private val target = InstrumentationRegistry.getInstrumentation().targetContext
     private val outDir = File(target.getExternalFilesDir(null), "pseudolocale").apply { mkdirs() }
 
-    private fun shot(name: String, heightDp: Int = 720, content: @Composable () -> Unit) {
+    private fun shot(name: String, heightDp: Int = 720, dark: Boolean = false, content: @Composable () -> Unit) {
         val config = Configuration(target.resources.configuration).apply { setLocale(Locale.forLanguageTag("en-XA")) }
         val pseudo = target.createConfigurationContext(config)
         assertTrue("en-XA resources missing: is isPseudoLocalesEnabled on for debug?", pseudo.getString(aarnav100.developer.biblescroll.R.string.settings_title).contains('['))
@@ -122,7 +132,8 @@ class PseudoLocaleScreenshotTest {
                 LocalConfiguration provides config,
                 LocalResources provides pseudo.resources,
             ) {
-                BibleScrollTheme(AppSettings()) {
+                // [dark]: screens the app always shows dark (Discover and its studies).
+                BibleScrollTheme(if (dark) AppSettings(themeMode = ThemeMode.Dark) else AppSettings()) {
                     Box(Modifier.size(320.dp, heightDp.dp)) { Surface { content() } }
                 }
             }
@@ -155,17 +166,28 @@ class PseudoLocaleScreenshotTest {
     }
     @Test fun featureTour() = shot("onboarding_tour") { FeatureTourStep(TourVerses(), onBack = {}, onSkip = {}, onContinue = {}) }
 
-    @Test fun discoverCard() = shot("d1_discover_card", heightDp = 900) {
+    @Test fun discoverCard() = shot("d1_discover_card", heightDp = 760, dark = true) {
         DiscoverCard(DiscoverSamples.trust(), DiscoverSamples.noActions, Modifier.fillMaxSize())
     }
-    @Test fun discoverCardHiddenAi() = shot("d1_discover_card_hide_ai", heightDp = 720) {
+    @Test fun discoverCardHiddenAi() = shot("d1_discover_card_hide_ai", heightDp = 720, dark = true) {
         DiscoverCard(DiscoverSamples.trust(aiHidden = true), DiscoverSamples.noActions, Modifier.fillMaxSize())
     }
+    @Test fun discoverPending() = shot("d1_discover_card_pending", heightDp = 760, dark = true) {
+        DiscoverCard(DiscoverSamples.pending(), DiscoverSamples.noActions, Modifier.fillMaxSize())
+    }
+    @Test fun discoverOffline() = shot("d1_discover_card_offline", heightDp = 760, dark = true) {
+        DiscoverCard(DiscoverSamples.offline(), DiscoverSamples.noActions, Modifier.fillMaxSize())
+    }
+    @Test fun discoverShare() = shot("d1_discover_share", heightDp = 400, dark = true) { DiscoverShareContent("Jeremiah 17:8", {}, {}, {}) }
     @Test fun community() = shot("community", heightDp = 1500) {
         CommunityContent(CommunitySamples.beforeVoting(), onVote = {}, onOpen = {}, onRetry = {})
     }
     @Test fun communityVoted() = shot("community_voted", heightDp = 1500) {
         CommunityContent(CommunitySamples.afterVoting(), onVote = {}, onOpen = {}, onRetry = {})
+    }
+    @Test fun communityHowItWorks() = shot("community_how_it_works", heightDp = 1000) { HowItWorksContent() }
+    @Test fun communityConfirm() = shot("community_confirm", heightDp = 400) {
+        VoteConfirmContent(CommunitySamples.river, image = null, onConfirm = {}, onCancel = {})
     }
     @Test fun history() = shot("community_history", heightDp = 600) { HistoryContent(CommunitySamples.history, onRetry = {}) }
     @Test fun historyEmpty() = shot("community_history_empty", heightDp = 400) { HistoryContent(HistoryUiState.Ready(emptyList()), onRetry = {}) }
@@ -196,11 +218,21 @@ class PseudoLocaleScreenshotTest {
         ),
         crossReferences = listOf(CrossReferenceUi(VerseRef(62, 4, 9), "1 John 4:9", "In this was manifested the love of God.", "love")),
     )
-    @Test fun verseStudy() = shot("b8_verse_study", heightDp = 1600) {
-        VerseStudyContent(studyState(hidden = false), "John 3:16", {}, {}, {}, {}, {}, {})
+    @Test fun verseStudy() = shot("d2_verse_study", heightDp = 1600) {
+        DeepStudyBody(studyState(hidden = false), "John 3:16", null, {}, {}, {}, {})
     }
-    @Test fun verseStudyHiddenAi() = shot("b8_verse_study_hide_ai", heightDp = 1100) {
-        VerseStudyContent(studyState(hidden = true), "John 3:16", {}, {}, {}, {}, {}, {})
+    @Test fun verseStudyHiddenAi() = shot("d2_verse_study_hide_ai", heightDp = 1100) {
+        DeepStudyBody(studyState(hidden = true), "John 3:16", null, {}, {}, {}, {})
+    }
+
+    @Test fun widgetAskMoment() = shot("widget_ask_moment", heightDp = 520) {
+        WidgetMomentContent(WidgetAskUi(WidgetAsk.LIKES, VerseRef(19, 23, 1)), "Psalm 23:1", {}, {}, {})
+    }
+    @Test fun widgetAskFeedCard() = shot("widget_ask_feed_card", heightDp = 720, dark = true) {
+        ReadingTheme { WidgetFeedCard("The Lord is my shepherd; I shall lack nothing.", "Psalm 23:1", {}, {}) }
+    }
+    @Test fun widgetAskHomeCard() = shot("widget_ask_home_card", heightDp = 460) {
+        HomeWidgetCard("The Lord is my shepherd; I shall lack nothing.", "Psalm 23:1", {}, {})
     }
 
     @Test fun legal() = shot("s8_legal", heightDp = 2400) {
@@ -213,7 +245,7 @@ class PseudoLocaleScreenshotTest {
             onBack = {}, onOpenLicence = {}, onReport = {},
         )
     }
-    @Test fun widgetGuide() = shot("s5_widget_guide", heightDp = 1400) {
+    @Test fun widgetGuide() = shot("s5_widget_guide", heightDp = 1800) {
         WidgetGuideContent(
             WidgetGuideUiState(preview = WidgetDisplay(VerseRef(19, 119, 105), "Your word is a lamp to my feet, and a light for my path.", "Psalm 119:105", "WEB"), placed = false, canPin = true),
             onBack = {}, onPin = {},
@@ -249,6 +281,24 @@ class PseudoLocaleScreenshotTest {
         VerseOfTheDayCard(
             votd = VotdVerse(LocalDate.of(2028, 3, 16), verse, "John 3:16", requestedTranslationId = "BSB", translationName = "King James Version"),
             onReadInContext = {}, onShareImage = {}, onSetWidget = {}, onCopy = {}, onStudy = {},
+        )
+    }
+
+    @Test fun homePlans() = shot("home_plans", heightDp = 320) {
+        aarnav100.developer.biblescroll.feature.home.HomePlansRow(
+            plans = listOf(
+                aarnav100.developer.biblescroll.data.plans.PlanSummary("gospels-30", "The Gospels in 30 days", "", "start-here", 30, 15, "easy"),
+                aarnav100.developer.biblescroll.data.plans.PlanSummary("psalms-31", "Psalms for every day", "", "start-here", 31, 10, "easy"),
+            ),
+            onOpenPlan = {}, onBuildYourOwn = {}, onSeeAll = {},
+        )
+    }
+    @Test fun homeLibrary() = shot("home_library", heightDp = 240) {
+        aarnav100.developer.biblescroll.feature.home.HomeLibraryCard(
+            aarnav100.developer.biblescroll.feature.library.LibraryUiState(
+                aarnav100.developer.biblescroll.data.user.LibraryCounts(liked = 12, bookmarked = 5, studied = 7, saved = 3, notes = 4),
+            ),
+            onOpenLibrary = {}, onOpenList = {},
         )
     }
 

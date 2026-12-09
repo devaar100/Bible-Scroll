@@ -151,6 +151,27 @@ published shape didn't change.
   study in out/cc_test/, refused by publish and bundle) and `meta.round`.
 - 3, 2026-11-19 (no bump): optional unpublished `meta.promptHash` (sha256 of the cached system block sent),
   `meta.booksHash` (sha256 of prompts/books.json) and `meta.wave`; check names `verse_position` and `dotted_translit`.
+- Published 2 / internal 3, 2026-11-22 (no bump): `didYouKnow` may be an empty string (the writer leaves it out when
+  it isn't confident the fact is about this verse's own words; the key stays, and the app already hides an empty
+  section). Unpublished `checks.advisory` (non-blocking reasons); check name `placeholder`.
+- 3, 2026-11-22 (no bump): check names `did_you_know_word`, `placeholder` and `translit_capitals` (the code produced them
+  since decision 25 / checker 12, but the schema rejected them).
+- 3, 2026-11-22 (no bump): optional unpublished `meta.editNote` (what a person changed outside the review tool, e.g.
+  `pipeline fixes apply`).
+
+## Hand fixes (`fixes apply`)
+
+`python -m pipeline fixes apply fixes/FILE.json --by NAME [--note TEXT] [--dry-run]` applies a `studyFixes/1` file
+(`{"studies": {ID: {section: {"before", "after"}}}}`) to out/studies. A section is replaced only when its current text
+equals `before`; anything else is listed as skipped. A changed study is marked edited like the review tool's Edit
+(`meta.editedBy`/`editedAt`, `contentVersion` `.N`) plus `meta.editNote`; the model fields stay. `editedBy` makes it
+protected, so `batch submit`/`collect` and the retry round never overwrite it. The code checks re-run (no AI) and set
+auto_checked or flagged. Sends nothing (works with PIPELINE_OFFLINE=1).
+
+Devotionals use the same command with a `devotionalFixes/1` file (`{"devotionals": {devotional-MM-DD: {section:
+{"before", "after"}}}}`; sections title, context, reflect, applyIt, prayer) on out/devotionals: same matching, same
+editedBy/editedAt/editNote and contentVersion `.N`, then the devotional code checks (no AI). An AI reviewer reason
+isn't kept, so run `devotionals check --recheck ID` to have edited text reviewed again.
 
 ## Reported studies (`report`, `reports`)
 
@@ -230,6 +251,11 @@ It never edits the file. Malformed ids or duplicates stop `--wave discover` and 
   `[A-Za-z0-9_-]`.
 - `status`: polls open batches.
 - `check`: re-runs the checks on collected verses (`--wave`, `--recheck`, `--no-ai`); no generation, no retry.
+- Reviewer concurrency (`check` and `collect`, `--workers N`, default 6): code checks run on the main thread; studies
+  that pass go to the Haiku reviewer on up to N threads (normal Messages API requests, SDK `max_retries` 6 with
+  backoff on 429/5xx). Each study is saved atomically as its review comes in; rubric tokens are counted from each
+  call's own usage; state/ is saved every 25 studies and when the run stops (Ctrl-C too). An interrupted or
+  unavailable review leaves the study as it was, so re-running carries on.
 - `report`: rewrites the summary files from state/ and the study files, without calling the API.
 - `backup`: same as `python -m pipeline backup`.
 - `collect`: writes ended batches (never over a reviewed or edited study), runs the free checks and the Haiku
@@ -267,7 +293,7 @@ v3) listing every reason with its check name and section.
 | length | a section under its minimum, or more than 20% over its maximum, in `checks/limits.json` (up to 20% over passes) |
 | reference | a Bible reference in the prose that doesn't parse or isn't a KJV verse (e.g. "John 3:99", "Hezekiah 3:5", a backwards range). Relative "v. 17" is checked against the study's own chapter |
 | reference_not_allowed | a real reference outside the verses the request showed (the verse and its context, `context.context_keys`) and its listed cross references. A whole-chapter reference passes if it is the verse's chapter or contains a listed reference |
-| verse_position | a nearby verse named by number or position: "verse 5", "vv. 3-4", "the next/previous verse", "two verses later" |
+| verse_position | a verse named by number: "verse 5", "verses 3 to 5", "vv. 3-4", "v. 5", "verse three". Position wording ("the verses before it", "the lines after it", "the next verse") passes (checker 13) |
 | dotted_translit | a transliteration with syllable dots ("be.re.Shit"); e.g./i.e.-style abbreviations pass |
 | original_language | a Strong's number, a Hebrew/Greek word, or a "Greek word *x*" transliteration that isn't in this verse's word list (points, accents and leading zeros ignored) |
 | banned_phrase | any line of `checks/banned.txt` (plain phrases, or `re:` regexes), unless negated: "not", "no", "never", "nor", "without" or "n't" within the 4 words before it in the same clause |
@@ -407,9 +433,9 @@ Masoretic paragraph end in the Old Testament, sentence end) and `core/plans/src/
 
 ```sh
 PYTHONPATH=src .venv/bin/python -m pipeline devotionals calendar             # validate calendar.csv, OT/NT balance
-PYTHONPATH=src .venv/bin/python -m pipeline devotionals draft [03 | 03-14]  # draft with Claude (needs a key)
+PYTHONPATH=src .venv/bin/python -m pipeline devotionals draft [03 | 03-14]  # draft with Claude (needs a key; --workers N, default 8)
 PYTHONPATH=src .venv/bin/python -m pipeline devotionals draft --stale       # redraft rows/prompt that changed
-PYTHONPATH=src .venv/bin/python -m pipeline devotionals check [--no-ai]     # auto_checked or flagged
+PYTHONPATH=src .venv/bin/python -m pipeline devotionals check [--no-ai]     # auto_checked or flagged (--workers N, default 8)
 PYTHONPATH=src .venv/bin/python -m pipeline devotionals redraft-series 07-16 --guidance "..."
 PYTHONPATH=src .venv/bin/python -m pipeline devotionals bundle [--date 2027-03-01]
 ```
@@ -439,7 +465,17 @@ reviewed (unless `--force`).
   (25-60), and up to two extra `verses`.
 
 **Drafting** (`devotionals/generate.py`, prompt in [`prompts/devotional.md`](prompts/devotional.md)):
-- Model: Claude Opus 5.5 with structured output and the refusal fallback.
+- Model: Claude Haiku 5.5 at effort medium (max_tokens 32,000), with structured output and the refusal fallback
+  (decision 26; `devotionals/generate.py` DRAFT_MODEL/DRAFT_EFFORT). `redraft-series` uses the same drafter. Plans
+  keep Opus 5.5 at high effort (`plans/ai.py`).
+- "Apply it" action type: each day's request names one of 8 kinds of step (`generate.APPLY_IT_ACTIONS`: pause and
+  breathe, write one sentence, say a short prayer aloud, send a message to someone, reread a verse slowly, ask someone
+  a question, notice something during the day, do one small thing for someone), chosen by day of year so consecutive
+  days never share one. The prompt also tells the writer not to open applyIt with "Today", and to open the prayer
+  from the passage's own words rather than a stock address ("Lord, you know", "God, you are").
+- Parallel: `draft` and `check` keep up to `--workers` (default 8) API requests in flight. Only the API call runs on a
+  worker thread; requests are built and each devotional is saved on the main thread as its answer comes in, so
+  Ctrl-C keeps finished days and a re-run carries on. The client retries 429/5xx up to 6 times with backoff.
 - The prompt gets the passage text (WEB, from the app's Bible) and the passage's Hebrew/Greek words (from
   source.db), so nothing is recalled from memory. The rules are the same as for studies: no invented facts,
   fair on disputed views, warm and plain, fixed lengths.
@@ -447,11 +483,21 @@ reviewed (unless `--force`).
   but never reviewed or hand-edited ones; only `--force` touches those. Word limits live in
   `checks/devotional_limits.json`.
 
-**Checks** (`devotionals/checks.py`, `CHECKER_VERSION` `devotionals-2`):
+**Checks** (`devotionals/checks.py`, `CHECKER_VERSION` `devotionals-6`):
+- "listed" is pipeline wording only when it points at the writer's input ("the passages/words listed", "listed
+  above/below/under", "as listed"); a list in the text itself ("The offers listed are costly ones") passes.
+- Stands alone: blocks references to the series or the calendar ("tomorrow's devotional/reading", "yesterday's",
+  "last time we", "next time we", "this week's", "come back tomorrow/later/again/here", "this season", "as we saw",
+  "day 3 of 14", Easter/Lent/Advent dates). Everyday "next time you feel…", "next week", "tomorrow" in a sentence pass.
+- Banned "you must" / "you need to" only when it opens a sentence or clause as a direct command (not "something you
+  must earn", not negated); "word count" is pipeline wording unless a quoted word follows (checker 14 for studies too).
 - The study checks, applied to the devotional's sections: schema, lengths, Bible references, original-language
   mentions (against the passage's words), banned phrases, then the Haiku rubric with a devotional prompt.
 - A calendar check: date, theme, series, cover and anchor still match the CSV.
 - An API outage leaves a devotional unchanged.
+- Advisory, never blocking (checker `devotionals-4`): `check` lists every first-three-words opening (title, context,
+  reflect, applyIt, prayer) used more than twice in one month, over all devotionals, under `advisory.repeatedOpenings`
+  in `out/devotionals_check_summary.json`.
 
 **Review**: the Devotionals tab in `review` shows each devotional beside its passages and calendar row, with
 live word counts. Approval is blocked while a schema, length, reference, original-language, banned-phrase

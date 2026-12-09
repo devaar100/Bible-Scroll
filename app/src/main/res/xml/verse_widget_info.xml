@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    B11 verse widget. Default 4x2 (medium, a full row on a 4-column home screen); resizes down to 2x1 (small: two lines and the reference) and up to 4x3 and
+    beyond (large: the verse plus Like / Next / Study). previewLayout is the picker preview on Android 12+,
+    previewImage below that.
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
-    android:minWidth="140dp"
-    android:minHeight="100dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_preview"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
     android:minResizeWidth="110dp"
-    android:minResizeHeight="80dp"
-    android:targetCellWidth="3"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"

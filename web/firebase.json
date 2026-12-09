@@ -1,16 +1,36 @@
 {
   "hosting": {
-    "site": "biblescroll-legal",
+    "site": "biblescroll",
     "public": ".",
-    "ignore": ["firebase.json", "README.md", "**/.*"],
+    "ignore": [
+      "firebase.json",
+      "README.md",
+      "_src/**",
+      "**/.*"
+    ],
     "cleanUrls": false,
     "trailingSlash": true,
     "headers": [
       {
-        "source": "**/*.html",
+        "source": "**/*.@(html|css)",
         "headers": [
-          {"key": "Cache-Control", "value": "public, max-age=300"},
-          {"key": "X-Content-Type-Options", "value": "nosniff"}
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=300"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(ttf|png)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
         ]
       }
     ]

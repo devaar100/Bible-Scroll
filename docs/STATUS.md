@@ -191,7 +191,7 @@ anywhere in the code or strings.
 |---|---|
 | Billing library | **None.** Release runtime classpath (1,317 lines) has no billing/play-services/gms artefact |
 | Premium / entitlement flags | **None** in code (`premium|entitle|billing|subscription|paywall|isPro|unlock`: no hits outside baseline-profile class names from Compose's `SingleSubscriptionSnapshotFlowManager`) |
-| Crashlytics / Firebase SDK / analytics | **None.** No `google-services.json`, no Firebase or analytics dependency. "Firebase" only appears in comments describing the CDN host (Firebase Hosting, static files) |
+| Crashlytics / Firebase SDK / analytics | **Changed 2026-11-28 (1.0.1):** Firebase Analytics + Crashlytics added, release only (decisions #28). Before that: **None.** No `google-services.json`, no Firebase or analytics dependency. "Firebase" only appears in comments describing the CDN host (Firebase Hosting, static files) |
 | Accounts / sign-in | **None.** The only "account" string is `onb_promise_detail` ("No ads, no account.") |
 | Network calls not in docs/network-calls.md | **None found.** The only host in code is `CONTENT_BASE_URL = https://biblescroll-content.web.app/` (`core/content/build.gradle.kts:19`), which is listed. OkHttp/Retrofit are the only HTTP libraries; no coil-network. Open flag (already in network-calls.md): manifest URLs aren't pinned to that host |
 | Cleartext traffic | **Blocked.** `network_security_config.xml` `cleartextTrafficPermitted="false"`, merged manifest `usesCleartextTraffic="false"` |

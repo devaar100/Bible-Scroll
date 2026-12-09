@@ -1,5 +1,9 @@
 package aarnav100.developer.biblescroll.feature.share
 
+import aarnav100.developer.biblescroll.data.rating.RatingMoment
+import aarnav100.developer.biblescroll.feature.rating.RatingViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import aarnav100.developer.biblescroll.ui.components.SheetDragHandle
 import aarnav100.developer.biblescroll.R
 import android.Manifest
@@ -87,6 +91,7 @@ fun ShareImageSheet(
     shareText: String,
     onDismiss: () -> Unit,
     viewModel: ShareImageViewModel = hiltViewModel(),
+    ratingViewModel: RatingViewModel = hiltViewModel(),
 ) {
     var format by rememberSaveable { mutableStateOf(CardFormat.Square) }
     var style by rememberSaveable { mutableStateOf(CardStyle.Paper) }
@@ -102,10 +107,22 @@ fun ShareImageSheet(
     val savedMsg = stringResource(R.string.share_saved, stringResource(R.string.app_name))
     val failedMsg = stringResource(R.string.share_failed)
     val permissionMsg = stringResource(R.string.share_permission_needed)
+    // First image shared: the rating ask comes when the user is back from the share sheet, not over it.
+    var sharedImage by rememberSaveable { mutableStateOf(false) }
+    // ON_RESUME only fires on a real return (a keyed resume effect would run at once, under the chooser).
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (sharedImage) {
+            sharedImage = false
+            ratingViewModel.onMoment(RatingMoment.FIRST_SHARE_IMAGE)
+        }
+    }
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is ShareImageEvent.LaunchShare -> context.startActivity(event.chooser)
+                is ShareImageEvent.LaunchShare -> {
+                    context.startActivity(event.chooser)
+                    sharedImage = true
+                }
                 ShareImageEvent.Saved -> snackbar.showSnackbar(savedMsg)
                 ShareImageEvent.Failed -> snackbar.showSnackbar(failedMsg)
             }

@@ -7,11 +7,17 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.licensee)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 /** S7 support address. Replace the placeholder before a release; release builds stop while it's unset. */
-val supportEmail = "<YOUR ADDRESS>"
+val supportEmail = "bible.scroll.info@gmail.com"
 val supportEmailUnset = !supportEmail.contains('@')
+
+/** Who publishes the app: named in the privacy policy (S8 and web/privacy/). Replace before a release. */
+val developerName = "Bible Scroll"
+val developerNameUnset = developerName.isBlank() || developerName.startsWith("<")
 
 android {
     namespace = "aarnav100.developer.biblescroll"
@@ -23,13 +29,14 @@ android {
         applicationId = "aarnav100.developer.biblescroll"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // S7 "Report a problem" / "Send feedback": the address reports are emailed to. Defined here only.
         buildConfigField("String", "SUPPORT_EMAIL", "\"$supportEmail\"")
+        buildConfigField("String", "DEVELOPER_NAME", "\"$developerName\"")
     }
 
     buildTypes {
@@ -39,8 +46,8 @@ android {
             isPseudoLocalesEnabled = true
         }
         release {
-            // R8 + resource shrinking. The bundle carries the R8 mapping (BUNDLE-METADATA/.../proguard.map),
-            // so Play Console deobfuscates crash stack traces. No crash-reporting SDK (docs/decisions.md).
+            // R8 + resource shrinking. The bundle carries the R8 mapping (BUNDLE-METADATA/.../proguard.map), so Play
+            // Console deobfuscates crash stack traces; the Crashlytics plugin uploads the same mapping to Firebase.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -59,7 +66,15 @@ android {
             matchingFallbacks += "release"
             buildConfigField("boolean", "QA", "true")
         }
-        all { if (name != "qa") buildConfigField("boolean", "QA", "false") }
+        all {
+            if (name != "qa") buildConfigField("boolean", "QA", "false")
+            // Firebase Analytics + Crashlytics send data from the store build only (decision 2026-11-28). The manifest
+            // starts both switched off; BibleScrollApplication turns them on when this is true. Debug, qa, benchmark
+            // and baseline-profile builds never send anything and never upload a mapping file.
+            val collects = name == "release"
+            buildConfigField("boolean", "FIREBASE_COLLECTION", collects.toString())
+            configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> { mappingFileUploadEnabled = collects }
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -79,6 +94,10 @@ android {
 licensee {
     allow("Apache-2.0")
     allow("BSD-3-Clause")
+    allow("MIT")
+    // Firebase Analytics/Crashlytics and Play Services (Android SDK licence), Play In-App Review (Play Core SDK terms)
+    allowUrl("https://developer.android.com/studio/terms.html")
+    allowUrl("https://developer.android.com/guide/playcore/license")
     bundleAndroidAsset.set(true)
 }
 
@@ -147,6 +166,17 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler) // @HiltWorker in the app (CommunityVoteWorker)
 
+    // Firebase Analytics + Crashlytics (store build only, see FIREBASE_COLLECTION) and Play In-App Review
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.play.review)
+    implementation(libs.play.review.ktx)
+
+    // Qonversion in Analytics mode: launches only, no purchases (decision 2026-12-09). Brings Play Billing in
+    // transitively; the app itself calls no billing API.
+    implementation(libs.qonversion)
+
     // Installs the Baseline Profile on sideloaded/non-Play installs too.
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
@@ -179,6 +209,9 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     doFirst {
         if (supportEmailUnset) {
             throw GradleException("Set supportEmail in app/build.gradle.kts (S7 support address) before building a release.")
+        }
+        if (developerNameUnset) {
+            throw GradleException("Set developerName in app/build.gradle.kts (named in the privacy policy) before building a release.")
         }
     }
 }

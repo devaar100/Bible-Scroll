@@ -2,9 +2,102 @@
 
 Product and architecture decisions, newest first. Each one has a reason and a "revisit if" trigger.
 
+## 2026-12-09: Qonversion launch analytics
+
+### 30. Qonversion SDK in Analytics mode, launches only, every build
+The user decided to add the Qonversion Android SDK (`io.qonversion.android.sdk:sdk`, project vjRDLWnL) in Analytics
+launch mode, initialised once in `BibleScrollApplication`, with no purchase tracking: the app still has no purchase
+flow and calls no `syncPurchases()`. The public project key ships in the app; a secret key (sk_…) never goes in the
+app or the repo. Every build type initialises it in the Production environment, with no
+build flag (the user chose simplicity over keeping test launches out): debug and qa launches show in the dashboard too. Kids mode is on so the SDK never reads the advertising ID (no AD_ID
+permission either), and Facebook attribution is off: the user wants a user overview and new-user numbers, not ad
+attribution, and the advertising ID is only needed to match installs with ad networks (AppsFlyer, Adjust and similar).
+**Why:** the user wants Qonversion's user overview and new-user data now; purchases come with the subscriptions session.
+**Changes:** relaxes #28's "no other analytics SDK" and the closed network list (#4) for Qonversion only. The SDK
+pulls in the Play Billing library and its BILLING permission; the app calls no billing API until subscriptions are
+built (2026-11-25 #1 still governs paywalls and premium flags).
+**When subscriptions are built:** report purchases with `Qonversion.shared.syncPurchases()` after each purchase, as
+the Analytics mode docs say, and keep acknowledging every purchase within 3 days.
+**Revisit if:** Play review flags the Android ID or device data, or the Data safety form can't be kept accurate.
+
+## 2026-11-28: Firebase Analytics, Crashlytics and rating asks (version 1.0.1)
+
+### 28. Firebase Analytics and Crashlytics, always on in the store build
+Supersedes 2026-11-18 #3 and narrows the "no analytics" constraint in 2026-11-25 #1. The `release` build sends
+Firebase Analytics (automatic events plus screen views by screen name only) and Crashlytics crash/ANR reports to
+the `biblescroll-content` Firebase project. Both start switched off in the manifest and are switched on in
+`BibleScrollApplication` only when `BuildConfig.FIREBASE_COLLECTION` (release); debug, qa and benchmark builds
+never send anything or upload a mapping. No advertising ID (AD_ID permission removed, ad ID collection and ad
+personalization off), no in-app switch (user's call). Privacy policy, terms, Help, site, store listing,
+docs/privacy-inventory.md, docs/network-calls.md and docs/data-safety.md updated in the same change.
+**Why:** the user wants usage numbers and crash reports with breadcrumbs that Play vitals doesn't give.
+**Revisit if:** counsel says EU/UK users need consent or an opt-out (then add a Settings switch and, for the EU,
+ask first), or Play flags the Data safety form.
+
+### 29. Ask for a Play rating at first-time moments and every second launch
+Google Play In-App Review (no "Enjoying the app?" question first, per Play's guidelines), from
+`data/rating/RatingAsks.kt`: right after onboarding, the first like, bookmark, note, plan day read and image shared
+(each once), and the 3rd, 5th, 7th… fresh launch. Never two on one day, never on a day a widget ask showed (and
+the other way round; one lock for both), no overall cap. A first-time moment that lands on a day that already had
+an ask is used up. Moments count only while the app is on screen (a widget like doesn't).
+**Why:** the user's call (2026-11-28); the widget asks set the one-a-day pattern.
+**Revisit if:** reviews mention being asked too often. Google's quota already limits how often the sheet shows.
+
+## 2026-11-24: Studies stored compressed on the phone
+
+### 27. Each study is stored as its own zlib stream with a shared preset dictionary
+content.db v3 keeps a study as compressed bytes (`StudyEntity.data`, core/content `StudyCompression`): one zlib
+stream per verse, level 6, with a 32 KB preset dictionary of sample Discover studies
+(`core/content/src/main/resources/.../db/study_dictionary.bin`, built by `tools/build_study_dictionary.py`). The
+Gospels and Psalms (6,239 verses) are 33 MB as JSON and about 9.6 MB stored (14 MB with plain zlib). Reading a verse
+inflates ~2 KB on the decode dispatcher. A row that won't inflate removes its book, so it downloads (or re-imports
+from the bundle) again. Devotionals stay plain JSON (0.9 MB for the year). No migration from v2: nobody had the app
+yet, and the destructive fallback rebuilds the cache.
+**Why:** studies are ~5.3 KB a verse, so the whole Bible would be ~165 MB on the phone as JSON; this makes it ~48 MB
+with no visible cost. Per-verse streams keep every read a single row (no chapter blobs, no cache); the dictionary
+gives a third more saving than plain zlib because one verse is too short to learn the JSON keys and house style.
+**Revisit if:** studies change shape a lot (rebuild the dictionary and bump ContentDatabase's version in the same
+change), downloaded books need a size cap (LRU eviction, not built), or the original-language word lists should
+move to a shared lexicon (another 15-25%, needs a pipeline format change).
+
+## 2026-11-22: Devotionals on Haiku
+
+### 26. Devotionals are drafted by Claude Haiku 5.5 at effort medium
+`devotionals draft` and `redraft-series` use claude-haiku-5-5 at effort medium (max_tokens 32,000), like the study
+launch run (decision 17); the reviewer was already Haiku. Plans keep Opus 5.5 at high effort. The 30 January drafts
+made with Opus are redrafted with Haiku so the year reads as one voice.
+**Why:** your call (2026-11-22): Haiku only for devotionals, not Opus; it keeps the whole year to a few dollars.
+**Revisit if:** the January drafts read noticeably worse than the Opus ones, or the flagged share is well above the
+studies' (then raise the effort or the model for devotionals only). Spanish translation (`translate devotionals`)
+still uses Opus 5.5 with a Sonnet drift check; it isn't covered by this decision.
+
+## 2026-11-22: Study pipeline simplified
+
+### 25. Only code checks block a study; the AI reviewer is advisory; prompts are frozen
+Blocking checks are code only (pipeline/src/pipeline/checks.py BLOCKING): references correct and allowed, length
+limits, no verse numbers or positions, no leaked instructions or placeholders, and quoted original words present in
+the verse (plus schema, a generation failure and an open reader report). A study that fails one gets at most one
+retry, then status `failed`. Everything else, the Haiku reviewer (factual risk, one-sided theology, tone,
+contextMismatch) and the non-blocking code checks (banned phrases, stock traditions lines, a listed word's raw form
+such as "he'ōs"), is advisory: kept in `checks.advisory`, listed in reviewer_report.md per wave, never blocking and
+never retried. Amended 2026-11-22 (your call): a transliteration written the raw STEPBible way inside one word, with
+syllable dots ("be.re.Shit") or a stress capital ("bereShit"), blocks too (checker 12).
+Amended again 2026-11-22 (your call): "no verse numbers or positions" now means numbers only ("verse 5", "vv. 3-4",
+"v. 5", "verse three"); position wording such as "the verses before it" or "the next verse" passes (checker 13).
+"Did you know?" is optional: the writer leaves it empty unless it is confident the fact is about this verse's own
+words; an empty one passes and the app hides it. The writer prompt (prompts/study.md) and the reviewer rubric
+(rubric.py prompts and schema, .claude/agents/study-reviewer.md) are frozen as of this decision
+(pipeline/tests/test_frozen.py); no more rubric changes or test rounds.
+**Why:** your call (2026-11-22). Tuning the reviewer took several rounds without converging (decision 21's bar, then
+the contextMismatch fixes), and in the 10-verse API run the reviewer's flags were mostly judgment calls; the code
+checks catch the mistakes a reader would notice. Supersedes decision 21.
+**Revisit if:** reviewer reports show a pattern of real errors a reader would notice that no code check catches.
+Changing a frozen prompt needs a new decision and an update to pipeline/tests/test_frozen.py.
+
 ## 2026-11-19: Study readiness bar
 
 ### 21. Only reviewer ERRORs block; up to 6 WARNs per 20 studies are allowed
+**Superseded by decision 25 (2026-11-22).**
 In the Claude Code test rounds (pipeline/CHANGELOG-prompts.md), a round is ready when, among other criteria, the
 reviewer reports ERROR = 0 and at most 6 WARNs per 20 studies (was: ERROR = 0 and WARN <= 4). These are always ERROR,
 never WARN (.claude/agents/study-reviewer.md): subject and object reversed, a phrase attached to the wrong person or
@@ -42,8 +135,8 @@ or a donation needs to be shown before the month ends.
 
 ### 22. Discover cards carry a required theme label, and stay visible with Hide AI studies on
 discover.json moved to format 2: each verse is `{"id", "theme"}`, where theme is a free-text label of 1-40 characters
-("Trust and guidance") shown on the card as written. Every card uses the one approved design (colours, wave art, wave
-icon); the label is the only thing that changes, so new themes need no app release (2026-11-19: replaced the earlier
+("Trust and guidance") shown on the card as written. Every card uses the one approved layout (wave art, wave icon, in the
+app's own colours); the label is the only thing that changes, so new themes need no app release (2026-11-19: replaced the earlier
 three fixed themes with their own colours, at your call). The pipeline refuses to publish a discover.txt line without
 a theme or with one over 40 characters (the batch wave still reads ids alone), and the app ignores a format-1 file and
 any entry with a blank or over-long theme, so a card is never drawn without one. The list itself is Scripture, so Discover no longer disappears when Hide AI
@@ -188,7 +281,7 @@ Auto Backup / device transfer carry user.db and settings; S9 Data & backup adds 
 **Why:** covers the main real need (changing phones) without a server. `updatedAt` columns and tombstones stay for the merge.
 **Revisit if:** restores often fail or lose data in reviews/support, or Auto Backup's 25 MB limit gets close.
 
-### 3. No Crashlytics, analytics, crash-reporting or tracking SDK
+### 3. No Crashlytics, analytics, crash-reporting or tracking SDK (superseded 2026-11-28, #28)
 Crashes are read from Play Console Android vitals; the release bundle carries the R8 mapping so traces are deobfuscated.
 **Why:** no third-party SDK collecting data; a simpler Data safety form; Play vitals is enough for a small app. Crashlytics was never live (it needed a google-services.json that was never added).
 **Revisit if:** Play vitals can't explain a crash that affects a significant share of users (e.g. missing breadcrumbs or non-fatal errors). Prefer an opt-in, self-hosted option before any SDK.
@@ -202,3 +295,12 @@ Static content from our CDN (no identifiers) and, from Session 33, one anonymous
 C1 is this month's vote with a running tally and "Give directly" links. C2 is past results. Votes are anonymous; the phone remembers locally that it voted (CommunityVote table, Session 33). The app handles no money.
 **Why:** keeps the giving idea from the reference app without accounts, subscriptions or payments.
 **Revisit if:** the counts are clearly manipulated, or the monthly list can't be curated reliably.
+
+## 2026-11-25: Subscriptions later
+
+### 1. The app will add subscriptions after launch
+The user decided the app will have paid subscriptions later. Launch stays free, with no billing code, paywalls or "premium" flags until a dedicated session builds them. What stays free and what's paid is not decided.
+**Why:** a sustainable way to fund content (studies, devotionals) and the Community donation.
+**Constraints that stay:** no ads, no analytics or tracking SDKs, no accounts unless a later decision says so (Play Billing works without our own accounts: purchases are tied to the Google account on the phone). Billing goes through Google Play Billing only.
+**When it's built, update in the same change:** the privacy strings ("no account, no ads, no analytics" stays true; "The app handles no money" in community_intro and privacy_leaves_links won't), docs/privacy-inventory.md (purchase tokens, Google as processor), docs/network-calls.md (Play Billing), docs/data-safety.md (purchase history), the S7 Help topics (billing, restore, refunds via Google Play), and web/terms/ (the subscription section is already drafted there as "if we offer").
+

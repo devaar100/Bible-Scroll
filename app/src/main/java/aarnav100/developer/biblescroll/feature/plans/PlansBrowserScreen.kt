@@ -4,7 +4,20 @@ import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.data.plans.MyPlan
 import aarnav100.developer.biblescroll.data.plans.PlanCategory
 import aarnav100.developer.biblescroll.data.plans.PlanImporter
-import aarnav100.developer.biblescroll.data.plans.PlanSummary
+import aarnav100.developer.biblescroll.feature.home.HomePhotos
+import aarnav100.developer.biblescroll.feature.home.PlanCard
+import aarnav100.developer.biblescroll.ui.components.SectionHeader
+import aarnav100.developer.biblescroll.ui.theme.AppShapes
+import aarnav100.developer.biblescroll.ui.theme.AppText
+import aarnav100.developer.biblescroll.ui.theme.Spacing
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,11 +33,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.EditCalendar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,7 +59,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.LocalDate
 
-/** H8: My plans, Build your own plan, then a carousel per category. */
+/** H8: My plans (photo rows with progress), Build your own plan, then a photo-card row per category (Home's cards). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlansBrowserScreen(
@@ -63,7 +73,7 @@ fun PlansBrowserScreen(
         contentWindowInsets = WindowInsets(0),
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.plans_title)) },
+                title = {},
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
@@ -79,22 +89,24 @@ fun PlansBrowserScreen(
             }
             is PlansBrowserUiState.Ready -> LazyColumn(
                 modifier = Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 24.dp),
+                contentPadding = PaddingValues(bottom = Spacing.xl),
             ) {
                 // Stable first item: LazyColumn keeps the first visible item's key in place, so without this a
                 // "My plans" row added on return from a plan would be inserted above the screen, out of sight.
-                item(key = "top") { Spacer(Modifier.height(0.dp)) }
+                item(key = "top") {
+                    Text(
+                        stringResource(R.string.plans_title),
+                        style = AppText.screenTitle,
+                        modifier = Modifier.padding(horizontal = Spacing.gutter).padding(bottom = Spacing.s).semantics { heading() },
+                    )
+                }
                 if (s.myPlans.isNotEmpty()) {
-                    item(key = "my-plans-title") { SectionTitle(stringResource(R.string.plans_my_plans)) }
-                    item(key = "my-plans") {
-                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            // Same anchor trick as the column: a newly started plan appears at the start, in view.
-                            item(key = "start") { Spacer(Modifier.width(0.dp)) }
-                            items(s.myPlans, key = { it.enrollmentId }) { MyPlanCard(it, onClick = { onOpenPlan(it.planId) }) }
-                        }
+                    item(key = "my-plans-title") { Label(stringResource(R.string.plans_my_plans)) }
+                    items(s.myPlans, key = { it.enrollmentId }) {
+                        MyPlanRow(it, onClick = { onOpenPlan(it.planId) }, modifier = Modifier.padding(bottom = Spacing.s))
                     }
                 }
-                item(key = "build") { BuildYourOwnCard(onBuildYourOwn) }
+                item(key = "build") { BuildYourOwnRow(onBuildYourOwn) }
                 s.categories.forEach { category -> categoryRow(category, onOpenPlan) }
             }
         }
@@ -103,62 +115,46 @@ fun PlansBrowserScreen(
 
 private fun androidx.compose.foundation.lazy.LazyListScope.categoryRow(category: PlanCategory, onOpenPlan: (String) -> Unit) {
     item(key = "title-${category.id}") {
-        SectionTitle(if (category.id == PlanImporter.START_HERE) stringResource(R.string.plans_start_here) else category.title)
+        Label(
+            if (category.id == PlanImporter.START_HERE) stringResource(R.string.plans_start_here) else category.title,
+            Modifier.padding(top = Spacing.m),
+        )
     }
     item(key = "row-${category.id}") {
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(contentPadding = PaddingValues(horizontal = Spacing.gutter), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
             items(category.plans, key = { it.id }) { PlanCard(it, onClick = { onOpenPlan(it.id) }) }
         }
     }
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 10.dp).semantics { heading() },
-    )
+private fun Label(text: String, modifier: Modifier = Modifier) {
+    SectionHeader(text, modifier.padding(horizontal = Spacing.gutter))
 }
 
+/** A started or finished plan: photo thumbnail, title, progress text and a thin accent bar. */
 @Composable
-private fun PlanCard(plan: PlanSummary, onClick: () -> Unit) {
+private fun MyPlanRow(plan: MyPlan, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = AppShapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.width(220.dp).height(168.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.gutter),
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(plan.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                plan.shortDescription,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+        Row(Modifier.padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                painterResource(HomePhotos.forPlan(plan.planId).res),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(52.dp).clip(AppShapes.small),
             )
-            Text(planMeta(plan.days, plan.minutesPerDay), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        }
-    }
-}
-
-@Composable
-private fun MyPlanCard(plan: MyPlan, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.width(240.dp),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(plan.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(10.dp))
-            PlanProgressBar(plan)
-            Spacer(Modifier.height(8.dp))
-            Text(myPlanStatus(plan), style = MaterialTheme.typography.labelMedium)
+            Spacer(Modifier.width(Spacing.m))
+            Column(Modifier.weight(1f)) {
+                Text(plan.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(myPlanStatus(plan), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(Spacing.s))
+                PlanProgressBar(plan)
+            }
         }
     }
 }
@@ -178,37 +174,40 @@ internal fun planMeta(days: Int, minutes: Int): String =
         pluralStringResource(R.plurals.plans_minutes_a_day, minutes, minutes),
     )
 
+/** Outlined (hairline, no fill) with an accent + icon, so it reads as an action rather than another plan. */
 @Composable
-private fun BuildYourOwnCard(onClick: () -> Unit) {
+private fun BuildYourOwnRow(onClick: () -> Unit) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp),
+        shape = AppShapes.medium,
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter, vertical = Spacing.xs),
     ) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.EditCalendar, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(16.dp))
+        Row(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(Spacing.m))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.plans_build_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.plans_build_title), style = MaterialTheme.typography.titleSmall)
                 Text(
                     stringResource(R.string.plans_build_body),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
         }
     }
 }
 
-/** Visible on the secondary container: the default track colour is too close to it. */
+/** Thin accent bar on a neutral track (on surfaceContainerLow cards). */
 @Composable
-internal fun PlanProgressBar(plan: MyPlan) {
+internal fun PlanProgressBar(plan: MyPlan, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
         progress = { plan.daysDone / plan.totalDays.toFloat() },
-        trackColor = MaterialTheme.colorScheme.surface,
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        gapSize = 0.dp,
         drawStopIndicator = {},
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().height(4.dp),
     )
 }

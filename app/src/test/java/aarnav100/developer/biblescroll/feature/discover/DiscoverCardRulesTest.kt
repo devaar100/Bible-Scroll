@@ -11,9 +11,9 @@ class DiscoverCardRulesTest {
     @Test
     fun verseSizeThresholds() {
         assertEquals(DiscoverCardRules.VerseSize(24f, 1.4f), DiscoverCardRules.verseSize("a".repeat(110)))
-        assertEquals(DiscoverCardRules.VerseSize(21f, 1.45f), DiscoverCardRules.verseSize("a".repeat(111)))
-        assertEquals(DiscoverCardRules.VerseSize(21f, 1.45f), DiscoverCardRules.verseSize("a".repeat(190)))
-        assertEquals(DiscoverCardRules.VerseSize(19f, 1.5f), DiscoverCardRules.verseSize("a".repeat(191)))
+        assertEquals(DiscoverCardRules.VerseSize(21f, 1.4f), DiscoverCardRules.verseSize("a".repeat(111)))
+        assertEquals(DiscoverCardRules.VerseSize(21f, 1.4f), DiscoverCardRules.verseSize("a".repeat(190)))
+        assertEquals(DiscoverCardRules.VerseSize(19f, 1.4f), DiscoverCardRules.verseSize("a".repeat(191)))
         assertEquals(DiscoverCardRules.VerseSize(24f, 1.4f), DiscoverCardRules.verseSize("Jesus wept."))
     }
 

@@ -117,6 +117,32 @@
     <string name="widget_add_to_home">Agregar a la pantalla de inicio</string>
     <string name="widget_cancel">Cancelar</string>
     <string name="widget_updated">Versículo del widget actualizado</string>
+    <string name="widget_like">Me gusta</string>
+    <string name="widget_next">Siguiente</string>
+    <string name="widget_study">Estudiar</string>
+    <string name="widget_like_cd">Marcar %1$s con Me gusta</string>
+    <string name="widget_unlike_cd">Quitar Me gusta de %1$s</string>
+    <string name="widget_next_cd">Abrir el versículo siguiente en la Biblia</string>
+    <string name="widget_study_cd">Estudiar %1$s</string>
+    <string name="widget_preview_verse">Lámpara es á mis pies tu palabra, y lumbrera á mi camino.</string>
+    <string name="widget_preview_reference">Salmos 119:105 · RV1909</string>
+    <string name="widget_ask_feed_label">Tu pantalla de inicio</string>
+    <string name="widget_ask_feed_title">Ve un versículo cada vez que desbloquees</string>
+    <string name="widget_ask_feed_body">El versículo que estás leyendo, o uno nuevo cada día.</string>
+    <string name="widget_ask_feed_swipe">Desliza hacia arriba para seguir leyendo</string>
+    <string name="widget_ask_add">Añadir widget</string>
+    <string name="widget_ask_not_now">Ahora no</string>
+    <string name="widget_ask_stop">No volver a preguntar</string>
+    <string name="widget_ask_close">Cerrar</string>
+    <string name="widget_ask_likes_title">Ten a la vista un versículo que te encanta</string>
+    <string name="widget_ask_plan_title">Lleva contigo la lectura de hoy</string>
+    <string name="widget_ask_streak_title">Hazlo parte de cada día</string>
+    <string name="widget_ask_verse_body">Pon %1$s en tu pantalla de inicio.</string>
+    <string name="widget_ask_votd_body">Un versículo nuevo en tu pantalla de inicio cada día.</string>
+    <string name="widget_ask_reminder_text">No esperes al recordatorio.</string>
+    <string name="widget_ask_reminder_link">Añade el widget</string>
+    <string name="widget_ask_home_title">Un versículo en tu pantalla de inicio</string>
+    <string name="widget_ask_home_body">Cambia cada día. Tócalo para seguir leyendo.</string>
 
     <!-- Versículo del día (H1, tarjeta de Inicio y widget) -->
     <string name="votd_title">Versículo del día</string>
@@ -138,7 +164,6 @@
     <string name="picker_old_testament">Antiguo Testamento</string>
     <string name="picker_new_testament">Nuevo Testamento</string>
     <string name="picker_no_match">Ningún libro coincide con “%1$s”</string>
-    <string name="picker_current_book">Libro actual</string>
     <plurals name="picker_chapter_count">
         <item quantity="one">%d capítulo</item>
         <item quantity="other">%d capítulos</item>
@@ -174,7 +199,6 @@
     <string name="translations_no_red_letters">Esta traducción no marca las palabras de Jesús, así que ninguna aparece en rojo.</string>
     <!-- Onboarding (O2-O8) -->
     <string name="onb_promise">Cambia unos minutos de scroll por un versículo que se queda contigo.</string>
-    <string name="onb_promise_detail">Gratis. Sin anuncios y sin cuenta.</string>
     <string name="onb_get_started">Empezar</string>
     <string name="onb_continue">Continuar</string>
     <string name="onb_bible_title">¿Qué Biblia quieres leer?</string>
@@ -190,6 +214,13 @@
     <string name="onb_tour_share_body">Convierte cualquier versículo en una tarjeta limpia para un mensaje o una historia.</string>
     <string name="onb_tour_reminder_title">Un recordatorio amable cada día</string>
     <string name="onb_tour_reminder_body">Elige una hora y te enviaremos un versículo. Nada más.</string>
+    <string name="onb_tour_discover_title">Estudia cualquier versículo</string>
+    <string name="onb_tour_discover_body">En Descubrir, toca una tarjeta para abrir su estudio. Toca dos veces para darle me gusta y mantén pulsado para copiar.</string>
+    <string name="onb_tour_discover_hook">El amor de Dios alcanza al mundo entero: dio a su único Hijo para que todo el que confía en él tenga una vida que no termina.</string>
+    <string name="onb_tour_discover_fact">Jesús dijo esto de noche a Nicodemo, un maestro respetado que vino a él con preguntas.</string>
+    <string name="onb_tour_discover_theme">Amor</string>
+    <string name="onb_tour_done">Listo</string>
+    <string name="settings_tour">Ver el recorrido de la app</string>
     <string name="onb_goal_title">¿Qué quieres de cinco minutos al día?</string>
     <string name="onb_goal_peace">Paz</string>
     <string name="onb_goal_peace_detail">Un momento de calma en un día ocupado</string>
@@ -263,7 +294,7 @@
     </plurals>
     <!-- S2: Hide AI studies -->
     <string name="settings_hide_ai_studies">Ocultar estudios con IA</string>
-    <string name="settings_hide_ai_studies_summary">Oculta los estudios de versículos escritos con ayuda de IA y pregunta antes de mostrar devocionales hechos con IA. Las Escrituras, las notas y los planes no cambian.</string>
+    <string name="settings_hide_ai_studies_summary">Oculta los estudios de versículos escritos con ayuda de IA. Las Escrituras, las notas, los planes y los devocionales no cambian.</string>
     <string name="settings_verse_scrubber">Barra de versículos</string>
     <string name="settings_verse_scrubber_always">Siempre</string>
     <string name="settings_verse_scrubber_while_scrolling">Solo al desplazarte</string>
@@ -296,11 +327,11 @@
     <string name="study_open_reference">Ir al versículo</string>
     <string name="study_reference_note">Sobre “%1$s”</string>
     <string name="study_sources">Fuentes</string>
-    <string name="study_ai_assisted">Hecho con ayuda de IA, revisado automáticamente</string>
-    <string name="study_reviewed">Hecho con ayuda de IA, revisado por una persona</string>
+    <string name="ai_crafted">Creado con ayuda de IA</string>
+    <string name="study_reviewed">Creado con ayuda de IA, revisado por una persona</string>
     <string name="study_downloading">Descargando los estudios de este libro…</string>
     <string name="study_offline_title">No disponible sin conexión</string>
-    <string name="study_offline_body">Los estudios de %1$s aún no están en tu teléfono. Conéctate a internet y se descargarán.</string>
+    <string name="study_offline_body">Los estudios de %1$s aún no están en tu teléfono. Se descargarán cuando vuelvas a tener conexión.</string>
     <string name="study_failed_title">No se pudo descargar este estudio</string>
     <string name="study_failed_body">Algo salió mal en el camino. Inténtalo de nuevo en un momento.</string>
     <string name="study_retry">Reintentar</string>
@@ -312,10 +343,9 @@
     <string name="study_hidden_body">Desactivaste los estudios hechos con IA en Ajustes. Las Escrituras, las notas y los planes siguen aquí.</string>
     <string name="study_hidden_show">Volver a mostrar estudios</string>
     <!-- D1 Discover -->
-    <string name="discover_read_in_context">Leer en contexto ›</string>
-    <string name="discover_open_study_cd">Abrir el estudio de %1$s</string>
-    <string name="discover_open_in_context_cd">Leer %1$s en contexto</string>
+    <string name="discover_meaning_label">Qué significa</string>
     <string name="discover_copy_cd">Copiar versículo</string>
+    <string name="discover_open_in_context_cd">Leer %1$s en contexto</string>
     <string name="discover_state_liked">Te gusta</string>
     <string name="discover_state_not_liked">No te gusta</string>
     <string name="discover_data_language">Idioma original: %1$s</string>
@@ -336,8 +366,6 @@
         <item quantity="one">%1$d elemento</item>
         <item quantity="other">%1$d elementos</item>
     </plurals>
-    <string name="library_group_studies">Estudios</string>
-    <string name="library_group_bible">Biblia</string>
     <string name="library_saved_studies">Estudios guardados</string>
     <string name="library_studied">Estudiados</string>
     <string name="library_liked_bookmarked">Me gusta y marcadores</string>
@@ -396,7 +424,6 @@
 
     <!-- H8-H10 Reading plans -->
     <string name="plans_title">Planes de lectura</string>
-    <string name="plans_home_body">Planes cortos y constantes para cada etapa</string>
     <string name="plans_my_plans">Mis planes</string>
     <string name="plans_start_here">Empieza aquí</string>
     <string name="plans_build_title">Crea tu propio plan</string>
@@ -423,7 +450,6 @@
     <string name="plans_start">Empezar plan</string>
     <string name="plans_start_again">Empezar de nuevo</string>
     <string name="plans_finished_before">Ya terminaste este plan antes. Qué lindo leerlo otra vez.</string>
-    <string name="plans_in_progress">En curso</string>
     <string name="plans_reminder_at">Recordatorio a las %1$s</string>
     <string name="plans_days_heading">Días</string>
     <string name="plans_day_number">Día %1$d</string>
@@ -534,17 +560,12 @@
     <string name="devo_archive_missing">Aún no disponible</string>
     <string name="devo_not_read">Sin leer</string>
     <string name="devo_read_today">Leído hoy</string>
-    <string name="devo_tomorrow">Devocional de mañana</string>
     <string name="devo_tomorrow_in">Devocional de mañana en %1$s</string>
     <string name="devo_series_day">%1$s · Día %2$d de %3$d</string>
     <string name="devo_start">Empezar</string>
     <string name="devo_read_again">Leer otra vez</string>
     <string name="devo_read_already">Ya leíste este.</string>
     <string name="devo_share_verse">Compartir el versículo como imagen</string>
-    <string name="devo_ai_label">Escrito con ayuda de IA y revisado antes de publicarse.</string>
-    <string name="devo_ai_notice_title">Los devocionales se hacen con ayuda de IA</string>
-    <string name="devo_ai_notice_body">Elegiste ocultar los estudios hechos con IA. Los devocionales diarios se escriben con ayuda de IA y se revisan antes de publicarse. Las Escrituras nunca las escribe una IA.</string>
-    <string name="devo_ai_show_anyway">Mostrar devocionales de todos modos</string>
     <string name="devo_loading">Cargando el devocional…</string>
     <string name="devo_offline">Este devocional aún no está en tu teléfono. Se descargará cuando tengas conexión.</string>
     <string name="devo_failed">No se pudo descargar el devocional.</string>
@@ -675,7 +696,6 @@
 
     <!-- S7 Ayuda y comentarios -->
     <string name="help_title">Ayuda y comentarios</string>
-    <string name="help_summary">Informar de un problema, enviar comentarios, preguntas frecuentes</string>
     <string name="help_report_summary">Algo incorrecto en un estudio, un devocional, un plan o la app</string>
     <string name="help_feedback">Enviar comentarios</string>
     <string name="help_feedback_summary">Ideas, elogios o cualquier otra cosa</string>
@@ -688,14 +708,14 @@
     <string name="help_a_likes">Usa los botones de corazón y de nota junto a cada versículo. Todo lo que marques con me gusta, guardes o escribas está en Inicio → Tu biblioteca, y se guarda solo en este teléfono.</string>
     <string name="help_q_translations">¿Qué traducciones hay?</string>
     <string name="help_a_translations">La World English Bible (WEB) y la King James Version (KJV) vienen incluidas y funcionan sin conexión. Toca el nombre de la traducción arriba en el feed para cambiarla. Opciones del versículo → Comparar versiones muestra un versículo en todas las traducciones.</string>
-    <string name="help_q_studies">¿Qué significa “hecho con ayuda de IA” en un estudio?</string>
-    <string name="help_a_studies">Cada estudio se escribió una sola vez con ayuda de un modelo de IA, a partir de fuentes con licencia abierta (datos de las palabras en el idioma original y listas de referencias cruzadas) que se nombran al final del estudio. Todos los estudios se revisan automáticamente, y los marcados como “revisado por una persona” también los leyó alguien. No se genera nada mientras lees. Para desactivar los estudios, ve a Ajustes → General → Ocultar estudios con IA. Si algo parece incorrecto, usa Informar de un problema.</string>
+    <string name="help_q_studies">¿Qué significa “creado con ayuda de IA” en un estudio?</string>
+    <string name="help_a_studies">Parte del contenido de los estudios se escribió y revisó con ayuda de IA, a partir de varias fuentes fiables, para ofrecerte comentarios claros y útiles. Para ocultarlo, ve a Ajustes → General → Ocultar estudios con IA.</string>
     <string name="help_q_backup">¿Cómo conservo mis datos al cambiar de teléfono?</string>
     <string name="help_a_backup">Si la copia de seguridad de Google está activada en los ajustes del teléfono, Android puede restaurar tus notas, me gusta, planes y ajustes en el teléfono nuevo. Para asegurarte, ve a Ajustes → Datos y copia de seguridad → Exportar mis datos, pasa el archivo al teléfono nuevo y elige Importar allí.</string>
     <string name="help_q_reminders">¿Cómo funcionan los recordatorios y el widget?</string>
     <string name="help_a_reminders">Activa un recordatorio diario y elige la hora en Ajustes → Notificaciones. Para el widget de la pantalla de inicio, abre Opciones del versículo en cualquier versículo y elige Usar en el widget; puedes dejar ese versículo o mostrar el versículo del día, que cambia justo después de la medianoche.</string>
     <string name="help_q_privacy">¿Qué saben de mí?</string>
-    <string name="help_a_privacy">Nada. No hay cuenta, ni anuncios, ni analíticas. Tus notas, me gusta y ajustes se quedan en tu teléfono. La app solo se conecta para descargar archivos de estudios y devocionales, sin nada que te identifique. Los informes y comentarios son correos que envías tú, así que solo vemos tu dirección de correo si nos escribes.</string>
+    <string name="help_a_privacy">Tus notas, Me gusta y ajustes se quedan en tu teléfono, y no hay cuenta ni anuncios. Para corregir fallos y mejorar la app, envía datos de uso y de fallos a Firebase, de Google, vinculados a un ID aleatorio, nunca a tu nombre, tu correo ni lo que lees. Cada inicio de la app también se comunica a Qonversion, un servicio de análisis de suscripciones. Los informes y comentarios son correos que envías tú. Ajustes → Legal → Política de privacidad tiene los detalles.</string>
 
     <!-- Hoja Informar de un problema -->
     <string name="report_title">Informar de un problema</string>
@@ -731,7 +751,6 @@
     </plurals>
     <string name="community_info_cd">Cómo funciona la votación mensual</string>
     <string name="community_info_title">Cómo funciona la votación</string>
-    <string name="community_voted">Votado</string>
     <string name="community_voted_cd">Votaste por %1$s</string>
     <string name="community_view_history">Ver historial</string>
     <string name="history_title">Historial</string>
@@ -745,11 +764,10 @@
     <string name="community_vote_cd">Votar por %1$s</string>
     <string name="community_website">Sitio web</string>
     <string name="community_website_cd">Sitio web de %1$s</string>
-    <string name="community_give">Donar directamente</string>
+    <string name="community_give">Donar</string>
     <string name="community_give_cd">Donar directamente a %1$s</string>
     <string name="community_confirm_title">¿Votar por %1$s?</string>
     <string name="community_confirm_body">Tu voto es anónimo y no se puede cambiar este mes.</string>
-    <string name="community_confirm_vote">Votar</string>
     <string name="community_confirm_cancel">Cancelar</string>
     <string name="community_pick_pending">Votaste por %1$s. Se enviará cuando tengas conexión.</string>
     <string name="community_pick_not_counted">Tu voto por %1$s no se pudo enviar antes de que cerrara la votación, así que no se contó.</string>
@@ -773,8 +791,6 @@
     <string name="actions_study">Estudiar este versículo</string>
     <string name="study_section_ai">Con ayuda de IA</string>
     <string name="study_hidden_data_note">Las secciones escritas con IA están ocultas. Se muestran el idioma original, las referencias cruzadas y las fuentes.</string>
-    <string name="study_save_study">Guardar estudio</string>
-    <string name="study_study_saved">Estudio guardado</string>
     <string name="study_word_details">Detalles de la palabra</string>
     <string name="study_word_cd">%1$s: %2$s</string>
     <string name="study_word_lemma">Forma de diccionario</string>
@@ -785,35 +801,46 @@
     <string name="study_citation">%1$s (%2$s)</string>
 
     <!-- Privacidad (S8 y web/privacy/, generada desde estas cadenas) -->
-    <string name="privacy_title">Privacidad</string>
+    <string name="privacy_title">Política de privacidad</string>
     <string name="privacy_updated">Última actualización: %1$s</string>
-    <string name="privacy_intro">No te rastreamos. No hay cuenta, ni anuncios, ni analíticas, y la app no contiene código de rastreo ni de informes de fallos. Esta página explica qué guarda la app en tu teléfono y las pocas cosas que salen de él.</string>
+    <string name="privacy_intro">No hay cuenta ni anuncios, y nunca usamos tu ID de publicidad. Para corregir fallos y ver qué partes de la app se usan, la app envía datos de uso y de fallos a Firebase, de Google. Esta página explica qué guarda la app en tu teléfono y qué sale de él.</string>
     <string name="privacy_on_phone_title">Lo que se queda en tu teléfono</string>
     <string name="privacy_on_phone">Tus notas, me gusta, marcadores, planes de lectura, progreso de lectura, racha, voto de la Comunidad y ajustes se guardan en la app de este teléfono. Nosotros no podemos verlos.</string>
     <string name="privacy_leaves_title">Lo que sale de tu teléfono</string>
     <string name="privacy_leaves_content">Descargas de contenido: cuando la app descarga estudios, devocionales, las listas de Descubrir y Comunidad, el historial de donaciones o las imágenes de los ministerios, pide archivos a nuestro servidor de contenido y a nuestro almacenamiento de archivos, alojados por Google (Firebase Hosting y Firebase Storage). Las peticiones no llevan ninguna cuenta ni identificador del dispositivo, pero, como cualquier petición por internet, muestran tu dirección IP a Google.</string>
     <string name="privacy_leaves_vote">Voto de la Comunidad: si votas, la app envía “+1 para este ministerio este mes” a un contador alojado por Google (Cloud Firestore). No lleva ninguna cuenta ni identificador del dispositivo, y el contador solo guarda un número, pero Google ve tu dirección IP con la petición. Comprobar si la votación está abierta funciona igual. La app nunca muestra el número de votos. Tu elección se queda en tu teléfono.</string>
     <string name="privacy_leaves_email">Correos que decides enviar: Informar de un problema y Enviar comentarios abren tu propia app de correo con un mensaje que puedes leer y cambiar antes. No se envía nada a menos que lo envíes tú. Si lo haces, vemos tu dirección de correo y lo que escribiste, y podemos usarlo para corregir el contenido.</string>
-    <string name="privacy_leaves_links">Enlaces que abres: los botones Sitio web y Donar directamente de un ministerio abren su página en tu navegador. Se aplica la política de privacidad de ese sitio. La app no maneja dinero.</string>
+    <string name="privacy_leaves_links">Enlaces que abres: los botones Sitio web y Donar de un ministerio abren su página en tu navegador. Se aplica la política de privacidad de ese sitio. La app no maneja dinero.</string>
+    <string name="privacy_leaves_analytics">Datos de uso y de fallos: la app usa Firebase Analytics y Firebase Crashlytics, de Google. Analytics envía qué pantallas abres, cuándo y cuánto tiempo usas la app, y el modelo de tu teléfono, la versión de Android, el idioma, la versión de la app y el país aproximado (deducido de tu dirección IP). Cuando la app falla o se bloquea, Crashlytics envía un informe con el error, el modelo de tu teléfono, la versión de Android, la versión de la app y la memoria y el almacenamiento libres. Ambos usan un ID aleatorio que la app crea en este teléfono, nunca tu nombre, tu correo, tu ID de publicidad ni lo que lees, marcas con Me gusta o escribes. Esto está siempre activado.</string>
+    <string name="privacy_leaves_qonversion">Inicios de la app: cada vez que la app se abre, se lo comunica a Qonversion, un servicio de análisis de suscripciones. Envía un ID que Qonversion crea en este teléfono, el ID de Android de tu teléfono, la fecha de instalación, la versión de la app, el fabricante y el modelo del teléfono, la versión de Android, el idioma y la región configurados, la zona horaria y el nombre de tu operador móvil. Qonversion también ve tu dirección IP. Nunca recibe tu ID de publicidad, tu nombre, tu correo ni lo que lees, marcas con Me gusta o escribes. Esto está siempre activado.</string>
     <string name="privacy_android_title">Lo que hacen Android y Google Play</string>
     <string name="privacy_android_backup">Si la copia de seguridad está activada en los ajustes del teléfono, Android puede guardar una copia de tus notas, planes y ajustes en tu propia cuenta de Google. En Android 12 y versiones posteriores, la app solo lo permite cuando Android puede cifrar la copia de extremo a extremo, para lo que hace falta un bloqueo de pantalla. Si usas Exportar mis datos, el archivo va donde lo guardes.</string>
-    <string name="privacy_android_crashes">Si permites que tu teléfono comparta datos de uso y diagnóstico con Google, Google Play puede enviarnos estadísticas de fallos. La app no tiene código propio de informes de fallos.</string>
+    <string name="privacy_android_crashes">Si permites que tu teléfono comparta datos de uso y diagnóstico con Google, Google Play también puede enviarnos estadísticas de fallos.</string>
+    <string name="privacy_sharing_title">Con quién compartimos datos</string>
+    <string name="privacy_sharing">No vendemos información personal ni la compartimos con fines publicitarios. Google gestiona para nosotros, como proveedor de servicios, nuestro servidor de contenido, el contador de votos, Firebase Analytics y Firebase Crashlytics, y ve los datos descritos arriba. La política de privacidad de Google (policies.google.com/privacy) lo cubre. Qonversion recibe los datos de inicio descritos arriba como proveedor de servicios nuestro, según su propia política de privacidad (qonversion.io/privacy-policy).</string>
+    <string name="privacy_security_title">Cómo protegemos los datos</string>
+    <string name="privacy_security">Todo lo que la app descarga o envía viaja por una conexión cifrada (HTTPS), y la app rechaza las conexiones sin cifrar. Los archivos descargados se comprueban con una huella publicada antes de usarse. Tus notas y demás datos se quedan en el almacenamiento privado de la app, que otras apps no pueden leer.</string>
+    <string name="privacy_retention_title">Cuánto tiempo se guardan los datos</string>
+    <string name="privacy_retention">Los datos de tu teléfono se guardan hasta que los borres o desinstales la app. El contador de votos guarda solo un total por ministerio y por mes. Firebase Analytics guarda los datos de uso hasta 14 meses, y Crashlytics guarda los informes de fallos 90 días. Google guarda sus registros de servidor, que incluyen direcciones IP, durante un tiempo limitado según sus propias políticas, y no los usamos para identificar a nadie. Guardamos los correos que nos envías solo el tiempo necesario para responderte o corregir el contenido, y los borramos antes si nos lo pides.</string>
     <string name="privacy_delete_title">Borrar tus datos</string>
-    <string name="privacy_delete">Desinstalar la app, o borrar sus datos, elimina todo lo que guardó en este teléfono. Una copia de seguridad en tu cuenta de Google sigue los ajustes de tu cuenta de Google. Los votos de la Comunidad no se pueden borrar porque no están vinculados a nadie. Para pedirnos que borremos un correo que nos enviaste, escríbenos.</string>
-    <string name="privacy_contact_title">Contacto</string>
+    <string name="privacy_delete">Desinstalar la app, o borrar sus datos, elimina todo lo que guardó en este teléfono y le da a la app un nuevo ID aleatorio. Una copia de seguridad en tu cuenta de Google sigue los ajustes de tu cuenta de Google. Los datos de uso y de fallos solo están vinculados a ese ID aleatorio, no a ti, así que no podemos encontrar los tuyos para borrarlos antes; se borran tras los plazos indicados arriba. Los votos de Comunidad no se pueden borrar porque no están vinculados a nadie. Para pedirnos que borremos un correo que nos enviaste, escríbenos.</string>
+    <string name="privacy_rights_title">Tus derechos</string>
+    <string name="privacy_rights">Según dónde vivas (por ejemplo, con el RGPD en la UE y el Reino Unido, o la CCPA en California), puedes pedir ver, corregir o borrar los datos personales que tengamos sobre ti, oponerte a cómo los usamos y reclamar ante tu autoridad de protección de datos. No tenemos ninguna cuenta ni perfil tuyo: guardamos datos de uso y de fallos vinculados solo a un ID aleatorio, y los correos que nos hayas enviado. Escríbenos y te responderemos en un plazo de 30 días.</string>
+    <string name="privacy_legal_basis">Usamos tu correo solo para responderte y corregir el contenido, porque tú decidiste enviarlo. Los datos de uso y de fallos, y las direcciones IP que necesita cualquier descarga o voto, se usan por nuestro interés legítimo en mantener la app, corregir fallos y mejorarla.</string>
+    <string name="privacy_children_title">Niños</string>
+    <string name="privacy_children">La app está pensada para todo el público. No pide información personal a nadie, tampoco a niños. Si crees que un niño nos ha enviado información personal por correo, escríbenos y la borraremos.</string>
+    <string name="privacy_contact_title">Quiénes somos y cómo contactarnos</string>
+    <string name="privacy_who">La app la hace %1$s, desarrollador independiente en la India, responsable de los datos personales descritos en esta página.</string>
     <string name="privacy_contact">Preguntas sobre privacidad: %1$s</string>
     <string name="privacy_changes">Si esto cambia, actualizaremos esta página y la app antes de que el cambio entre en vigor.</string>
 
     <!-- S8 Legal -->
     <string name="legal_title">Legal</string>
-    <string name="legal_summary">Privacidad, licencias y fuentes</string>
     <string name="legal_translations">Traducciones de la Biblia</string>
     <string name="legal_licence">Licencia</string>
     <string name="legal_attribution">Atribución</string>
     <string name="legal_sources">Fuentes de los estudios</string>
     <string name="legal_source_lexicons">Los significados de las palabras vienen de los textos hebreos y griegos etiquetados de STEP Bible citados arriba. Algunas formas de diccionario vienen de los léxicos breves de STEP Bible (TBESH, TBESG; CC BY 4.0). No se incluyen definiciones de léxicos.</string>
-    <string name="legal_studies_title">Cómo se hacen los estudios</string>
-    <string name="legal_studies_body">Cada estudio se escribió una sola vez con un modelo de IA (Claude, de Anthropic) a partir de las fuentes de arriba: los datos del idioma original y las referencias cruzadas vienen de esas fuentes, no de la IA. Todos los estudios se revisan automáticamente, en parte con un segundo modelo de IA. Los estudios no los revisa una persona uno por uno, salvo los que dicen “revisado por una persona”. Si algo parece incorrecto, avísanos.</string>
     <string name="legal_fonts">Tipografías</string>
     <string name="legal_libraries">Bibliotecas de código abierto</string>
     <plurals name="legal_libraries_count">
@@ -836,7 +863,6 @@
 
     <!-- S5 Guía del widget -->
     <string name="widget_guide_title">Guía del widget</string>
-    <string name="widget_guide_summary">Pon un versículo en tu pantalla de inicio</string>
     <string name="widget_guide_intro">El widget Versículo muestra un versículo en tu pantalla de inicio. Tócalo para abrir ese versículo en la app.</string>
     <string name="widget_guide_fixed_body">Muestra el versículo que elijas hasta que lo cambies. En el feed de la Biblia, abre Opciones del versículo y elige Usar en el widget.</string>
     <string name="widget_guide_votd_body">Muestra el versículo del día, que cambia justo después de la medianoche. Elígelo desde la tarjeta Versículo del día en Inicio, o en Usar en el widget.</string>
@@ -847,6 +873,14 @@
     <string name="widget_guide_step1">Mantén pulsado un espacio vacío de la pantalla de inicio.</string>
     <string name="widget_guide_step2">Toca Widgets.</string>
     <string name="widget_guide_step3">Busca %1$s, mantén pulsado el widget Versículo y arrástralo a la pantalla de inicio.</string>
+    <string name="widget_guide_sizes_title">Tamaños</string>
+    <string name="widget_guide_sizes_body">Mantén pulsado el widget en la pantalla de inicio y arrastra sus bordes para hacerlo más grande o más pequeño.</string>
+    <string name="widget_guide_size_small">Pequeño</string>
+    <string name="widget_guide_size_small_body">Dos líneas del versículo</string>
+    <string name="widget_guide_size_medium">Mediano</string>
+    <string name="widget_guide_size_medium_body">El versículo y su referencia. Empieza con este tamaño.</string>
+    <string name="widget_guide_size_large">Grande</string>
+    <string name="widget_guide_size_large_body">Añade Me gusta, Siguiente y Estudiar</string>
 
     <string name="help_privacy_summary">Qué guarda la app en tu teléfono y qué sale de él</string>
     <string name="widget_guide_step_number">%1$d.</string>
@@ -860,12 +894,7 @@
         <item quantity="other">Leíste los %1$d días. ¡Bien hecho!</item>
     </plurals>
     <string name="home_plan_starts">Empieza el %1$s</string>
-    <string name="home_plan_caught_up">Vas al día. El siguiente día está aquí si quieres adelantarte.</string>
     <string name="home_plan_day_of">Día %1$d de %2$d</string>
-    <plurals name="home_plan_minutes">
-        <item quantity="one">Aprox. %1$d minuto</item>
-        <item quantity="other">Aprox. %1$d minutos</item>
-    </plurals>
     <string name="home_plan_read_day">Leer ahora</string>
     <string name="home_plan_read_ahead">Adelantar lectura</string>
     <string name="home_plan_preview">Echar un vistazo</string>
@@ -885,4 +914,37 @@
     <string name="home_wheel_previous">Anterior</string>
     <string name="home_wheel_next">Siguiente</string>
     <string name="home_verse_search_read">Leer</string>
+    <!-- UI redesign 2026-11-24/25 -->
+    <string name="discover_study_loading">Cargando el estudio</string>
+    <string name="discover_study_offline">Disponible cuando tengas conexión</string>
+    <string name="discover_study_tap">Toca para abrir el estudio</string>
+    <string name="discover_open_study">Abrir estudio</string>
+    <string name="discover_share_text">Compartir texto</string>
+    <string name="community_purpose_short">Cada mes, los lectores eligen un ministerio. Donamos al que reciba más votos.</string>
+    <string name="community_how_it_works">Cómo funciona</string>
+    <string name="community_your_vote">Tu voto</string>
+    <string name="community_confirm_action">Confirmar voto</string>
+    <string name="community_description_more">Mostrar la descripción completa</string>
+    <string name="community_description_less">Mostrar menos</string>
+    <string name="home_plan_day_done">Día %1$d completado</string>
+    <string name="home_greeting_morning">Buenos días</string>
+    <string name="home_greeting_afternoon">Buenas tardes</string>
+    <string name="home_greeting_evening">Buenas noches</string>
+    <string name="home_votd_more">Más acciones</string>
+    <string name="home_plans_see_all">Ver todos</string>
+    <string name="home_library_open">Abrir</string>
+    <string name="home_library_bookmarks">Marcadores</string>
+    <string name="home_library_studies">Estudios</string>
+    <!-- Remaining pages restyle (2026-11-25) -->
+    <string name="settings_group_reading">Lectura</string>
+    <string name="settings_group_data">Tus datos</string>
+    <string name="settings_group_help">Ayuda</string>
+    <string name="settings_group_look">Aspecto</string>
+    <string name="library_group_history">Historial</string>
+    <plurals name="library_studied_summary">
+        <item quantity="one">%d versículo que has estudiado</item>
+        <item quantity="many">%d versículos que has estudiado</item>
+        <item quantity="other">%d versículos que has estudiado</item>
+    </plurals>
+    <string name="devo_passages_label">Pasajes de hoy</string>
 </resources>

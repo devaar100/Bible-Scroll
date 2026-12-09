@@ -2,6 +2,7 @@ package aarnav100.developer.biblescroll.widget
 
 import aarnav100.developer.biblescroll.data.bible.References
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
+import aarnav100.developer.biblescroll.data.bible.model.Verse
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
 import aarnav100.developer.biblescroll.data.votd.LocalClock
 import aarnav100.developer.biblescroll.data.votd.VerseOfTheDayRepository
@@ -19,8 +20,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.io.IOException
 import javax.inject.Inject
@@ -39,6 +41,8 @@ data class WidgetDisplay(
     val reference: String,
     val translationId: String,
     val isVerseOfTheDay: Boolean = false,
+    /** The verse after [ref] in this translation (crossing chapters and books), for the large widget's Next; null at the end. */
+    val nextRef: VerseRef? = null,
 )
 
 /** Redraws every placed widget. Abstracted so the repository is testable without Glance. */
@@ -91,9 +95,14 @@ class WidgetVerseRepository @Inject constructor(
                     if (verse == null) {
                         fixedDisplay(selection)
                     } else {
-                        flowOf(
-                            WidgetDisplay(verse.verse.ref, verse.verse.text, verse.reference, verse.verse.translationId, isVerseOfTheDay = true),
-                        )
+                        flow {
+                            emit(
+                                WidgetDisplay(
+                                    verse.verse.ref, verse.verse.text, verse.reference, verse.verse.translationId,
+                                    isVerseOfTheDay = true, nextRef = nextAfter(verse.verse),
+                                ),
+                            )
+                        }
                     }
                 }
             }
@@ -112,8 +121,12 @@ class WidgetVerseRepository @Inject constructor(
                 text = shown?.text.orEmpty(),
                 reference = References.verse(names[ref.bookId].orEmpty(), ref),
                 translationId = shown?.translationId ?: DEFAULT.translationId,
+                nextRef = shown?.let { nextAfter(it) },
             )
         }
+
+    private suspend fun nextAfter(verse: Verse): VerseRef? =
+        bible.versesFrom(verse.translationId, verse.ordinal + 1, 1).firstOrNull()?.firstOrNull()?.ref
 
     /** B11 "A fixed verse". */
     suspend fun setWidgetVerse(ref: VerseRef, translationId: String) {

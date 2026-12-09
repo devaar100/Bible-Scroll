@@ -14,6 +14,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import urllib.error
@@ -157,7 +158,7 @@ def build_release(store: StudyStore, base_url: str = "", discover: list[tuple[st
     ministries_path: community/ministries.json by default; a missing file leaves manifest.community out.
     history_path: community/history.json by default; a missing file leaves manifest.history out.
     """
-    from .community import HISTORY_FILE, MINISTRIES_FILE, load_history, load_ministries
+    from .community import HISTORY_FILE, MINISTRIES_FILE, hosted_images, load_history, load_ministries
     from .devotionals.publish import collect, month_files
 
     refuse_test_path(store.directory)
@@ -221,6 +222,7 @@ def build_release(store: StudyStore, base_url: str = "", discover: list[tuple[st
     ministries = load_ministries(ministries_path or MINISTRIES_FILE)
     if ministries is not None:
         files["ministries.json"] = canonical_json(ministries)
+        files.update(hosted_images(ministries, (ministries_path or MINISTRIES_FILE).parent / "images"))
         body["community"] = {"url": prefix + "ministries.json", "count": len(ministries["ministries"]),
                              "sha256": hashlib.sha256(files["ministries.json"]).hexdigest(),
                              "bytes": len(files["ministries.json"])}
@@ -445,7 +447,10 @@ def deploy(project: str, release: str, preview: bool = False) -> str:
         command = ["firebase", "deploy", "--only", "hosting", "--project", project,
                    "--message", f"study release {release}"]
     require_online("deploy to Firebase")
-    result = subprocess.run(command, cwd=PIPELINE, capture_output=True, text=True, timeout=900)
+    # One upload at a time: the CLI gives a file ~20 ms per KB, and with its default 200 parallel uploads the big
+    # book files (1-3 MB) time out on a slow uplink (2026-11-24: ~100 KB/s to upload-firebasehosting).
+    env = {**os.environ, "FIREBASE_HOSTING_UPLOAD_CONCURRENCY": os.environ.get("FIREBASE_HOSTING_UPLOAD_CONCURRENCY", "1")}
+    result = subprocess.run(command, cwd=PIPELINE, capture_output=True, text=True, timeout=1800, env=env)
     if result.returncode != 0:
         raise RuntimeError(f"{' '.join(command)} failed:\n{result.stdout}\n{result.stderr}")
     return result.stdout

@@ -1,0 +1,24 @@
+{
+  "formatVersion": 1,
+  "months": [
+    {
+      "bytes": 22624,
+      "contentVersion": "74a9ee4b9e9a",
+      "count": 30,
+      "month": "11",
+      "reviewedCount": 0,
+      "sha256": "74a9ee4b9e9a621b34a76ea9bb90deed5949956059f65b2a729ddfb38d909aa0",
+      "url": "11.json.gzip"
+    },
+    {
+      "bytes": 23396,
+      "contentVersion": "a1381709d980",
+      "count": 31,
+      "month": "12",
+      "reviewedCount": 0,
+      "sha256": "a1381709d9800ef10e4a8747ece9f227c07e040b20c6e0a218996e9c2a37606e",
+      "url": "12.json.gzip"
+    }
+  ],
+  "release": "ebbdf5c56ab1"
+}
