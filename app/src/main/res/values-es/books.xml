@@ -69,6 +69,15 @@
         <item>3 Juan</item>
         <item>Judas</item>
         <item>Apocalipsis</item>
+        <item>Eclesiástico</item>
+        <item>1 Macabeos</item>
+        <item>2 Macabeos</item>
+        <item>Tobías</item>
+        <item>Judit</item>
+        <item>Sabiduría</item>
+        <item>Baruc</item>
+        <item>Ester (griego)</item>
+        <item>Daniel (griego)</item>
     </string-array>
     <!-- Short book names, 66 items, same order. For tight spaces such as the widget. -->
     <string-array name="book_abbreviations">
@@ -138,6 +147,15 @@
         <item>3 Jn</item>
         <item>Jud</item>
         <item>Ap</item>
+        <item>Eclo</item>
+        <item>1 Mac</item>
+        <item>2 Mac</item>
+        <item>Tob</item>
+        <item>Jdt</item>
+        <item>Sab</item>
+        <item>Bar</item>
+        <item>Est gr</item>
+        <item>Dan gr</item>
     </string-array>
     <!-- Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none. -->
     <string-array name="book_search_aliases">
@@ -207,5 +225,14 @@
         <item>Tercera de Juan|III Juan|3º Juan</item>
         <item></item>
         <item>Revelación</item>
+        <item>Sirácides|Sirach</item>
+        <item>1 Maccabees|Primera de Macabeos</item>
+        <item>2 Maccabees|Segunda de Macabeos</item>
+        <item>Tobit</item>
+        <item>Judith</item>
+        <item>Wisdom</item>
+        <item>Carta de Jeremías</item>
+        <item>Adiciones a Ester</item>
+        <item>Susana|Bel y el dragón</item>
     </string-array>
 </resources>

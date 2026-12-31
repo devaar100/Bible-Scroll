@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.feature.bible
 
+import aarnav100.developer.biblescroll.data.bible.isWebOnly
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
 import aarnav100.developer.biblescroll.data.bible.ChapterSpans
 import aarnav100.developer.biblescroll.data.bible.model.Translation
@@ -247,6 +248,8 @@ class BibleFeedViewModel @Inject constructor(
     }
 
     private fun jumpTo(ref: VerseRef) {
+        // Sirach is only in the WEB, so reading it in the feed switches to the WEB.
+        if (isWebOnly(ref.bookId)) viewModelScope.launch { preferences.setTranslationId("WEB") }
         likedSnapshot.value = null
         pendingJump = ref
         anchor = ref

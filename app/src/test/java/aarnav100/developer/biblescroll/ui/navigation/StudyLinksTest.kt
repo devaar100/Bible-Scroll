@@ -20,7 +20,7 @@ class StudyLinksTest {
     fun rejectsAnythingElse() {
         listOf(
             null, "", "biblescroll://verse/43/3/16", "biblescroll://study/43/3", "biblescroll://study/0/1/1",
-            "biblescroll://study/67/1/1", "biblescroll://study/43/3/0", "biblescroll://study/43/3/16?x=1",
+            "biblescroll://study/76/1/1", "biblescroll://study/43/3/0", "biblescroll://study/43/3/16?x=1",
         ).forEach { assertNull(it, StudyLinks.parse(it)) }
         // A study link isn't a verse link either, so it never also opens the feed.
         assertNull(VerseLinks.parse(StudyLinks.build(VerseRef(43, 3, 16))))

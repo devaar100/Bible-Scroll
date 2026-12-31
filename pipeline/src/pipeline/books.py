@@ -89,6 +89,14 @@ BOOKS: list[Book] = [Book(i + 1, *row) for i, row in enumerate(_ROWS)]
 BY_STEP = {b.step: b for b in BOOKS}
 BY_OSIS = {b.osis: b for b in BOOKS}
 BY_USFM = {b.usfm: b for b in BOOKS}
+# The deuterocanon (books 67-75 in the app) has studies but no source.db data, so it is only looked up by code
+# (publishing), never part of BOOKS, which the build, checks and progress loop over.
+BY_USFM["SIR"] = Book(67, "SIR", "Sir", "Sir", "Sirach", ())
+BY_USFM["1MA"] = Book(68, "1MA", "1Ma", "1Macc", "1 Maccabees", ())
+BY_USFM["2MA"] = Book(69, "2MA", "2Ma", "2Macc", "2 Maccabees", ())
+for _id, _code, _name in ((70, "TOB", "Tobit"), (71, "JDT", "Judith"), (72, "WIS", "Wisdom"), (73, "BAR", "Baruch"),
+                          (74, "ESG", "Esther (Greek)"), (75, "DAG", "Daniel (Greek)")):
+    BY_USFM[_code] = Book(_id, _code, _code.title(), _code.title(), _name, ())
 BY_TSK = {abbr: b for b in BOOKS for abbr in b.tsk}
 OT = [b for b in BOOKS if b.id <= 39]
 NT = [b for b in BOOKS if b.id >= 40]

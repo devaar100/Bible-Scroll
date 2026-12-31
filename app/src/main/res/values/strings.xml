@@ -170,6 +170,8 @@
     <string name="picker_search_hint">Search books</string>
     <string name="picker_search_clear">Clear search</string>
     <string name="picker_old_testament">Old Testament</string>
+    <!-- Section after the New Testament holding the deuterocanonical books; only the World English Bible has it. -->
+    <string name="picker_deuterocanon">Deuterocanon (WEB)</string>
     <string name="picker_new_testament">New Testament</string>
     <string name="picker_no_match">No books match “%1$s”</string>
     <plurals name="picker_chapter_count">

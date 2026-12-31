@@ -19,7 +19,7 @@ class VerseLinksTest {
     fun rejectsAnythingElse() {
         listOf(
             null, "", "https://example.com", "biblescroll://verse/43/3",
-            "biblescroll://verse/0/1/1", "biblescroll://verse/67/1/1", "biblescroll://verse/43/0/16",
+            "biblescroll://verse/0/1/1", "biblescroll://verse/76/1/1", "biblescroll://verse/43/0/16",
             "biblescroll://verse/43/3/x", "biblescroll://verse/43/3/16?evil=1", "biblescroll://other/43/3/16",
         ).forEach { assertNull(it, VerseLinks.parse(it)) }
     }

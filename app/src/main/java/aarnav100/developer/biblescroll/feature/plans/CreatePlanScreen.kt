@@ -202,7 +202,7 @@ private fun BooksStep(state: CreatePlanUiState, onQuery: (String) -> Unit, onTog
                 }
             }
         }
-        for (testament in Testament.entries) {
+        for (testament in listOf(Testament.OLD, Testament.NEW)) {
             val rows = state.books.filter { it.testament == testament }
             if (rows.isEmpty()) continue
             stickyHeader(key = "header-$testament") {

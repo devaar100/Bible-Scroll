@@ -132,7 +132,7 @@ object BackupValidator {
     private val PACE_KINDS = setOf("minutes", "days")
 
     /** Loose bounds (the longest chapter is Psalm 119 with 176 verses); exact existence is the reader's job. */
-    private fun isRef(book: Int, chapter: Int, verse: Int) = book in 1..66 && chapter in 1..150 && verse in 1..200
+    private fun isRef(book: Int, chapter: Int, verse: Int) = book in 1..75 && chapter in 1..150 && verse in 1..200
 
     private fun isDate(text: String) = try {
         LocalDate.parse(text); true

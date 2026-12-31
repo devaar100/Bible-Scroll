@@ -19,6 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -101,7 +102,8 @@ class CreatePlanViewModel internal constructor(
     private val dialog = MutableStateFlow<StartChoices?>(null)
     private val _events = MutableSharedFlow<CreatePlanEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<CreatePlanEvent> = _events
-    private val books = bible.books()
+    // Plans cover the 66 books only (assets/plans/verses.bin).
+    private val books = bible.books().map { all -> all.filter { it.testament != Testament.DEUTERO } }
 
     private val preview = combine(selected, pace, books, ::Triple)
         .mapLatest { (ids, pace, books) ->

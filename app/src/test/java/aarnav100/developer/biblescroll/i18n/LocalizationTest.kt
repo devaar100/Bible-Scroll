@@ -92,10 +92,10 @@ class LocalizationTest {
         for (path in listOf("src/main/res/values/books.xml", "src/main/res/values-es/books.xml")) {
             val a = arrays(path)
             for (name in listOf("book_names", "book_abbreviations", "book_search_aliases")) {
-                assertEquals("$path $name", 66, a.getValue(name).size)
+                assertEquals("$path $name", 75, a.getValue(name).size)
             }
-            assertEquals("$path names must be unique", 66, a.getValue("book_names").toSet().size)
-            assertEquals("$path abbreviations must be unique", 66, a.getValue("book_abbreviations").toSet().size)
+            assertEquals("$path names must be unique", 75, a.getValue("book_names").toSet().size)
+            assertEquals("$path abbreviations must be unique", 75, a.getValue("book_abbreviations").toSet().size)
         }
         val es = arrays("src/main/res/values-es/books.xml").getValue("book_names")
         assertEquals(listOf("Génesis", "Salmos", "Cantares", "Juan", "Santiago", "Apocalipsis"), listOf(es[0], es[18], es[21], es[42], es[58], es[65]))

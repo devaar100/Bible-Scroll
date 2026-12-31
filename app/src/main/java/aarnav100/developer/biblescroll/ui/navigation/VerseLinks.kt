@@ -21,7 +21,7 @@ object VerseLinks {
     fun parse(link: String?): VerseRef? {
         val match = PATTERN.matchEntire(link ?: return null) ?: return null
         val (book, chapter, verse) = match.destructured.toList().map { it.toInt() }
-        if (book !in 1..66 || chapter < 1 || verse < 1) return null
+        if (book !in 1..75 || chapter < 1 || verse < 1) return null
         return VerseRef(book, chapter, verse)
     }
 }

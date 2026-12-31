@@ -9,7 +9,8 @@ data class Translation(
     val hasRedLetters: Boolean = true,
 )
 
-enum class Testament { OLD, NEW }
+/** DEUTERO: books only some churches count as Scripture (Sirach). Listed after Revelation; WEB text only. */
+enum class Testament { OLD, NEW, DEUTERO }
 
 data class Book(
     val id: Int,

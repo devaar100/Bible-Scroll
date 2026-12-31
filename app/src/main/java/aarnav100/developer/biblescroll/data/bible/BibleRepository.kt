@@ -68,13 +68,13 @@ class OfflineBibleRepository @Inject constructor(
     }
 
     override fun chapters(translationId: String, bookId: Int) =
-        dao.observeChapters(translationId, bookId).map { list -> list.map { it.toModel() } }
+        dao.observeChapters(textFor(translationId, bookId), bookId).map { list -> list.map { it.toModel() } }
 
     override fun chapterVerses(translationId: String, bookId: Int, chapter: Int) =
-        dao.observeChapterVerses(translationId, bookId, chapter).map { list -> list.map { it.toModel() } }
+        dao.observeChapterVerses(textFor(translationId, bookId), bookId, chapter).map { list -> list.map { it.toModel() } }
 
     override fun verse(translationId: String, ref: VerseRef) =
-        dao.observeVerse(translationId, ref.bookId, ref.chapter, ref.verse).map { it?.toModel() }
+        dao.observeVerse(textFor(translationId, ref.bookId), ref.bookId, ref.chapter, ref.verse).map { it?.toModel() }
 
     override fun versesFrom(translationId: String, fromOrdinal: Int, count: Int) =
         dao.observeVersesFrom(translationId, fromOrdinal, count).map { list -> list.map { it.toModel() } }
@@ -88,15 +88,21 @@ class OfflineBibleRepository @Inject constructor(
     override suspend fun chapterSpans(translationId: String) = ChapterSpans.of(translationId, dao.chapterSpans(translationId))
 
     override suspend fun versesByRefs(translationId: String, refs: Collection<VerseRef>): List<Verse> =
-        refs.map { it.packedKey() }
-            .chunked(MAX_KEYS_PER_QUERY)
-            .flatMap { keys -> dao.versesByKeys(translationId, keys) }
+        refs.groupBy { textFor(translationId, it.bookId) }
+            .flatMap { (id, group) -> group.map { it.packedKey() }.chunked(MAX_KEYS_PER_QUERY).flatMap { keys -> dao.versesByKeys(id, keys) } }
             .sortedBy { it.ordinal }
             .map { it.toModel() }
 
     override suspend fun ordinalAtOrAfter(translationId: String, ref: VerseRef) =
         dao.ordinalAtOrAfter(translationId, ref.bookId, ref.chapter, ref.verse)
 }
+
+/** Books only the World English Bible has here (Sirach): other translations show its text, labelled WEB. */
+fun isWebOnly(bookId: Int): Boolean = bookId > PROTESTANT_BOOKS
+
+fun textFor(translationId: String, bookId: Int): String = if (isWebOnly(bookId)) "WEB" else translationId
+
+const val PROTESTANT_BOOKS = 66
 
 /** Under SQLite's 999 bound-variable limit (API < 31), leaving room for translationId. */
 private const val MAX_KEYS_PER_QUERY = 900
@@ -109,7 +115,11 @@ private fun BookEntity.toModel() = Book(
     id = id,
     code = code,
     name = name,
-    testament = if (testament == "OT") Testament.OLD else Testament.NEW,
+    testament = when (testament) {
+        "OT" -> Testament.OLD
+        "NT" -> Testament.NEW
+        else -> Testament.DEUTERO
+    },
     chapterCount = chapterCount,
 )
 

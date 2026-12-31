@@ -2,6 +2,7 @@ package aarnav100.developer.biblescroll.feature.home
 
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
+import aarnav100.developer.biblescroll.data.bible.model.Testament
 import aarnav100.developer.biblescroll.data.bible.References
 import aarnav100.developer.biblescroll.data.bible.model.Book
 import aarnav100.developer.biblescroll.data.bible.model.VerseRef
@@ -132,10 +133,15 @@ class VerseSearchViewModel @Inject constructor(
     /** What the wheels asked for; the state clamps it to what exists. */
     private val wanted = MutableStateFlow(VerseSearchUiState.DEFAULT)
 
+    // Sirach is English only, so it's left out while the reader uses a Spanish Bible (as in the book picker).
+    private val books = combine(bible.books(), readerPreferences.translationId) { books, translation ->
+        books.filter { it.testament != Testament.DEUTERO || translation != "RV1909" }
+    }
+
     private val chapters = combine(wanted.map { it.bookId }.distinctUntilChanged(), readerPreferences.translationId, ::Pair)
         .flatMapLatest { (book, translation) -> bible.chapters(translation, book) }
 
-    val uiState: StateFlow<VerseSearchUiState> = combine(bible.books(), chapters, wanted) { books, chapterList, want ->
+    val uiState: StateFlow<VerseSearchUiState> = combine(books, chapters, wanted) { books, chapterList, want ->
         val book = books.firstOrNull { it.id == want.bookId }
         val chapterCount = book?.chapterCount ?: 0
         val chapter = want.chapter.coerceIn(1, max(1, chapterCount))

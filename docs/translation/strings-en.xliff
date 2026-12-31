@@ -532,7 +532,7 @@
       </trans-unit>
       <trans-unit id="widget_ask_verse_body" resname="widget_ask_verse_body">
         <source>Put %1$s on your home screen.</source>
-        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+        <note from="where">D1 Discover tab; app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
         <note from="developer">%1$s = verse reference, e.g. "Psalm 23:1"</note>
         <note from="placeholders">Keep %1$s (you may reorder them).</note>
       </trans-unit>
@@ -621,6 +621,11 @@
       <trans-unit id="picker_old_testament" resname="picker_old_testament">
         <source>Old Testament</source>
         <note from="where">B3/B4 Book picker and chapter grid; H13/H14 Create your own plan</note>
+      </trans-unit>
+      <trans-unit id="picker_deuterocanon" resname="picker_deuterocanon">
+        <source>Deuterocanon (WEB)</source>
+        <note from="where">B3/B4 Book picker and chapter grid</note>
+        <note from="developer">Section after the New Testament holding the deuterocanonical books; only the World English Bible has it.</note>
       </trans-unit>
       <trans-unit id="picker_new_testament" resname="picker_new_testament">
         <source>New Testament</source>
@@ -4115,6 +4120,51 @@
         <note from="where">Bible book names, everywhere a book is named</note>
         <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
       </trans-unit>
+      <trans-unit id="book_names[66]" resname="book_names[66]">
+        <source>Sirach</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[67]" resname="book_names[67]">
+        <source>1 Maccabees</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[68]" resname="book_names[68]">
+        <source>2 Maccabees</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[69]" resname="book_names[69]">
+        <source>Tobit</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[70]" resname="book_names[70]">
+        <source>Judith</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[71]" resname="book_names[71]">
+        <source>Wisdom</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[72]" resname="book_names[72]">
+        <source>Baruch</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[73]" resname="book_names[73]">
+        <source>Esther (Greek)</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
+      <trans-unit id="book_names[74]" resname="book_names[74]">
+        <source>Daniel (Greek)</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Book names in canonical Protestant order (Genesis … Revelation, 66 items). Shown in pickers, references and plans.</note>
+      </trans-unit>
       <trans-unit id="book_abbreviations[0]" resname="book_abbreviations[0]">
         <source>Gen</source>
         <note from="where">Bible book names, everywhere a book is named</note>
@@ -4445,6 +4495,51 @@
         <note from="where">Bible book names, everywhere a book is named</note>
         <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
       </trans-unit>
+      <trans-unit id="book_abbreviations[66]" resname="book_abbreviations[66]">
+        <source>Sir</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[67]" resname="book_abbreviations[67]">
+        <source>1 Macc</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[68]" resname="book_abbreviations[68]">
+        <source>2 Macc</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[69]" resname="book_abbreviations[69]">
+        <source>Tob</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[70]" resname="book_abbreviations[70]">
+        <source>Jdt</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[71]" resname="book_abbreviations[71]">
+        <source>Wis</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[72]" resname="book_abbreviations[72]">
+        <source>Bar</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[73]" resname="book_abbreviations[73]">
+        <source>Gr Esth</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
+      <trans-unit id="book_abbreviations[74]" resname="book_abbreviations[74]">
+        <source>Gr Dan</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Short book names, 66 items, same order. For tight spaces such as the widget.</note>
+      </trans-unit>
       <trans-unit id="book_search_aliases[0]" resname="book_search_aliases[0]">
         <source>Gn</source>
         <note from="where">Bible book names, everywhere a book is named</note>
@@ -4772,6 +4867,51 @@
       </trans-unit>
       <trans-unit id="book_search_aliases[65]" resname="book_search_aliases[65]">
         <source>Revelations|Apocalypse</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[66]" resname="book_search_aliases[66]">
+        <source>Ecclesiasticus|Ben Sira</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[67]" resname="book_search_aliases[67]">
+        <source>1 Mac|1Ma|First Maccabees</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[68]" resname="book_search_aliases[68]">
+        <source>2 Mac|2Ma|Second Maccabees</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[69]" resname="book_search_aliases[69]">
+        <source>Tobias</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[70]" resname="book_search_aliases[70]">
+        <source>Jud</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[71]" resname="book_search_aliases[71]">
+        <source>Wisdom of Solomon</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[72]" resname="book_search_aliases[72]">
+        <source>Letter of Jeremiah</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[73]" resname="book_search_aliases[73]">
+        <source>Additions to Esther</source>
+        <note from="where">Bible book names, everywhere a book is named</note>
+        <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
+      </trans-unit>
+      <trans-unit id="book_search_aliases[74]" resname="book_search_aliases[74]">
+        <source>Susanna|Bel and the Dragon|Prayer of Azariah|Song of the Three</source>
         <note from="where">Bible book names, everywhere a book is named</note>
         <note from="developer">Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none.</note>
       </trans-unit>

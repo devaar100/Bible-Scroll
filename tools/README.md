@@ -19,6 +19,15 @@ for id in eng-kjv2006 engwebp engbsb spaRV1909; do curl -fLO https://eBible.org/
 shasum -a 256 *_usfm.zip   # compare with tools/bible_db_report.md → Sources
 ```
 
+The deuterocanon (books 67–75, WEB only, shown after Revelation as deuterocanonical) are appended afterwards from
+https://eBible.org/Scriptures/eng-web_usfm.zip (public domain; SHA-256 605690b7eb763809359ebcc0b0e78e839e5ab526a0c93d00475b24a87f13c624):
+
+```sh
+python3 tools/add_deuterocanon.py ~/bible-src/eng-web_usfm.zip
+```
+
+Run it after every build_bible_db.py run, or those books are lost.
+
 The committed bible.db was built from the files whose SHA-256s are in `tools/bible_db_report.md`. eBible.org updates
 these files in place; if a hash differs, the rebuilt text may differ too (the report and `pipeline/tests/test_bible_db.py`
 show what changed). Same files in, byte-identical bible.db out.

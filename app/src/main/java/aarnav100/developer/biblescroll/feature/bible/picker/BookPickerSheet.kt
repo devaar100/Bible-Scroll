@@ -183,13 +183,15 @@ private fun BookList(
 
     // Open scrolled to the current book, once the list has loaded.
     var scrolledToCurrent by rememberSaveable { mutableStateOf(false) }
-    val loaded = state.oldTestament.isNotEmpty() || state.newTestament.isNotEmpty()
+    val loaded = state.oldTestament.isNotEmpty() || state.newTestament.isNotEmpty() || state.deuterocanon.isNotEmpty()
     LaunchedEffect(loaded) {
         if (!loaded || scrolledToCurrent || state.query.isNotEmpty() || currentBookId == null) return@LaunchedEffect
         val ot = state.oldTestament.indexOfFirst { it.book.id == currentBookId }
         val nt = state.newTestament.indexOfFirst { it.book.id == currentBookId }
         // Indices count the two section headers.
+        val dc = state.deuterocanon.indexOfFirst { it.book.id == currentBookId }
         val index = when {
+            dc >= 0 -> 3 + state.oldTestament.size + state.newTestament.size + dc
             ot >= 0 -> 1 + ot
             nt >= 0 -> 2 + state.oldTestament.size + nt
             else -> 0
@@ -233,6 +235,7 @@ private fun BookList(
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             section(R.string.picker_old_testament, state.oldTestament, currentBookId, onOpenBook)
             section(R.string.picker_new_testament, state.newTestament, currentBookId, onOpenBook)
+            section(R.string.picker_deuterocanon, state.deuterocanon, currentBookId, onOpenBook)
         }
     }
 }

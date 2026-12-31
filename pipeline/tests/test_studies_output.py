@@ -38,7 +38,8 @@ def test_one_study_per_kjv_verse(all_studies, db):
     usfm = dict(db.execute("SELECT id, usfm FROM book"))
     expected = {f"{usfm[b]}.{c}.{v}" for b, c, v in db.execute("SELECT book_id, chapter, verse FROM kjv_verse")}
     assert len(expected) == 31102
-    assert {s["id"] for s in all_studies} == expected
+    # The deuterocanon has studies but is no part of the KJV verse list; see sirach/ and maccabees/.
+    assert {s["id"] for s in all_studies if s["id"].split(".")[0] not in ("SIR", "1MA", "2MA", "TOB", "JDT", "WIS", "BAR", "ESG", "DAG")} == expected
 
 
 def test_every_file_valid(all_studies):

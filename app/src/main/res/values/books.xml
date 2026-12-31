@@ -69,6 +69,15 @@
         <item>3 John</item>
         <item>Jude</item>
         <item>Revelation</item>
+        <item>Sirach</item>
+        <item>1 Maccabees</item>
+        <item>2 Maccabees</item>
+        <item>Tobit</item>
+        <item>Judith</item>
+        <item>Wisdom</item>
+        <item>Baruch</item>
+        <item>Esther (Greek)</item>
+        <item>Daniel (Greek)</item>
     </string-array>
     <!-- Short book names, 66 items, same order. For tight spaces such as the widget. -->
     <string-array name="book_abbreviations">
@@ -138,6 +147,15 @@
         <item>3 John</item>
         <item>Jude</item>
         <item>Rev</item>
+        <item>Sir</item>
+        <item>1 Macc</item>
+        <item>2 Macc</item>
+        <item>Tob</item>
+        <item>Jdt</item>
+        <item>Wis</item>
+        <item>Bar</item>
+        <item>Gr Esth</item>
+        <item>Gr Dan</item>
     </string-array>
     <!-- Extra words that find each book in the book search, separated by |. 66 items, same order. Accents and case are ignored. Leave an item empty if there are none. -->
     <string-array name="book_search_aliases">
@@ -207,5 +225,14 @@
         <item>Third John|III John|3rd John</item>
         <item></item>
         <item>Revelations|Apocalypse</item>
+        <item>Ecclesiasticus|Ben Sira</item>
+        <item>1 Mac|1Ma|First Maccabees</item>
+        <item>2 Mac|2Ma|Second Maccabees</item>
+        <item>Tobias</item>
+        <item>Jud</item>
+        <item>Wisdom of Solomon</item>
+        <item>Letter of Jeremiah</item>
+        <item>Additions to Esther</item>
+        <item>Susanna|Bel and the Dragon|Prayer of Azariah|Song of the Three</item>
     </string-array>
 </resources>

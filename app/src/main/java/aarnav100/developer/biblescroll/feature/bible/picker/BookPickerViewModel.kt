@@ -1,6 +1,7 @@
 package aarnav100.developer.biblescroll.feature.bible.picker
 
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
+import aarnav100.developer.biblescroll.data.settings.ReaderPreferences
 import aarnav100.developer.biblescroll.data.bible.normalizeForSearch
 import aarnav100.developer.biblescroll.data.bible.model.Book
 import aarnav100.developer.biblescroll.data.bible.model.Testament
@@ -20,6 +21,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/** The order Catholic Bibles give these books; their ids are just the order they were added. */
+private val DEUTERO_ORDER = listOf("TOB", "JDT", "ESG", "WIS", "SIR", "BAR", "DAG", "1MA", "2MA")
+
+private const val SPANISH_TRANSLATION = "RV1909"
 
 @Immutable
 data class BookRow(val book: Book, val readCount: Int) {
@@ -41,6 +47,8 @@ data class BookPickerUiState(
     val query: String = "",
     val oldTestament: List<BookRow> = emptyList(),
     val newTestament: List<BookRow> = emptyList(),
+    /** Sirach; empty while reading a non-English translation. */
+    val deuterocanon: List<BookRow> = emptyList(),
     /** Non-null while B4 (the chapter grid) is showing. */
     val grid: ChapterGridState? = null,
 )
@@ -51,12 +59,16 @@ data class BookPickerUiState(
 class BookPickerViewModel @Inject constructor(
     bible: BibleRepository,
     private val userData: UserDataRepository,
+    readerPreferences: ReaderPreferences,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
     private val selectedBookId = MutableStateFlow<Int?>(null)
 
-    private val books = bible.books()
+    // Sirach and its studies are English only, so it's left out while the reader uses a Spanish Bible.
+    private val books = combine(bible.books(), readerPreferences.translationId) { books, translation ->
+        books.filter { it.testament != Testament.DEUTERO || translation != SPANISH_TRANSLATION }
+    }
     private val readChapters = userData.readChapters()
 
     private val savedPosition = selectedBookId.flatMapLatest { id ->
@@ -73,6 +85,8 @@ class BookPickerViewModel @Inject constructor(
             query = query,
             oldTestament = rows.filter { it.book.testament == Testament.OLD },
             newTestament = rows.filter { it.book.testament == Testament.NEW },
+            deuterocanon = rows.filter { it.book.testament == Testament.DEUTERO }
+                .sortedBy { DEUTERO_ORDER.indexOf(it.book.code) },
             grid = books.firstOrNull { it.id == selectedId }?.let { book ->
                 ChapterGridState(book, read[book.id].orEmpty(), position)
             },

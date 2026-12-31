@@ -61,7 +61,7 @@
         },
         "words": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "items": {
             "$ref": "#/$defs/word"
           }
@@ -246,6 +246,11 @@
     }
   },
   "allOf": [
+    {
+      "description": "Every book but the deuterocanon has original-language words (none exist in the sources for those).",
+      "if": {"required": ["id"], "properties": {"id": {"not": {"pattern": "^(SIR|1MA|2MA|TOB|JDT|WIS|BAR|ESG|DAG)\\."}}}},
+      "then": {"properties": {"originalLanguage": {"properties": {"words": {"minItems": 1}}}}}
+    },
     {
       "description": "Past 'generated', the prose must exist and name the model that wrote it.",
       "if": {
