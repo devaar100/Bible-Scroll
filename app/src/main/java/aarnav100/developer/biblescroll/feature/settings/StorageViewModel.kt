@@ -2,6 +2,7 @@ package aarnav100.developer.biblescroll.feature.settings
 
 import aarnav100.developer.biblescroll.core.content.BookSource
 import aarnav100.developer.biblescroll.core.content.ContentStorage
+import aarnav100.developer.biblescroll.core.content.StudyLanguage
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -15,10 +16,19 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.Locale
 import javax.inject.Inject
 
 @Immutable
-data class StoredStudyBook(val bookId: Int, val name: String, val bundled: Boolean, val studies: Int, val bytes: Long)
+data class StoredStudyBook(
+    val bookId: Int,
+    val name: String,
+    val bundled: Boolean,
+    val studies: Int,
+    val bytes: Long,
+    /** The translation's own name ("Español"), or null for English. [bookId] is the storage id, unique per language. */
+    val language: String? = null,
+)
 
 @Immutable
 data class StorageUiState(
@@ -47,7 +57,13 @@ class StorageViewModel @Inject constructor(
         StorageUiState(
             loading = false,
             books = stored.map {
-                StoredStudyBook(it.bookId, names[it.bookId] ?: it.code, it.source == BookSource.BUNDLED, it.verseCount, it.storedBytes)
+                val code = StudyLanguage.languageOf(it.bookId)
+                val language = code.takeIf(StudyLanguage::isTranslated)?.let { tag ->
+                    val locale = Locale.forLanguageTag(tag)
+                    locale.getDisplayLanguage(locale).replaceFirstChar { c -> c.uppercase(locale) }
+                }
+                StoredStudyBook(it.bookId, names[StudyLanguage.bookId(it.bookId)] ?: it.code,
+                    it.source == BookSource.BUNDLED, it.verseCount, it.storedBytes, language)
             },
             removing = busy,
         )

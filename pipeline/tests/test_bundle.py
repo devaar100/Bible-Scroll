@@ -24,7 +24,9 @@ def test_copies_gospels_and_psalms_only(site, tmp_path):
     (assets).mkdir()
     (assets / "OLD.json.gz").write_bytes(b"stale")
     result = bundle(site_dir, assets)
-    assert result.copied == ["JHN", "PSA"] and result.missing == ["MAT", "MRK", "LUK"]
+    assert result.copied == ["JHN", "PSA", "discover.json", "ministries.json"]
+    assert result.missing == ["MAT", "MRK", "LUK"]
+    assert (tmp_path / "lists" / "discover.json").read_bytes() == (site_dir / "discover.json").read_bytes()
     assert result.removed == ["OLD.json.gz"]
     assert sorted(f.name for f in assets.iterdir()) == ["JHN.json.gzip", "PSA.json.gzip", "manifest.json"]
     bundled = json.loads((assets / "manifest.json").read_text())

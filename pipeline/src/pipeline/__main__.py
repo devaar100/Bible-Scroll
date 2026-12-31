@@ -305,7 +305,7 @@ def run_publish(args) -> None:
         community_problems = [str(error)]
     if community_problems:
         sys.exit("Not publishing: ministries.json fails the release checks:\n  " + "\n  ".join(community_problems))
-    release = p.build_release(StudyStore(STUDIES_DIR), base_url, devotionals=DevotionalStore())
+    release = p.build_release(StudyStore(STUDIES_DIR), base_url, devotionals=DevotionalStore(), translations=p.TRANSLATIONS)
     live = p.fetch_live_manifest(base_url) if base_url else None
     live_discover = p.fetch_live_discover(base_url) if live else []
     d = p.diff(release, live, live_discover)

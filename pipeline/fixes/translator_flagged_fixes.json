@@ -1,0 +1,77 @@
+{
+ "format": "studyFixes/1",
+ "studies": {
+  "DAN.1.20": {
+   "didYouKnow": {
+    "before": "The verse uses the word 'eser, \"ten\", together with yadot, \"hands\", to say they were ten hands above the experts. The comparison is built from the plain word for hands.",
+    "after": "The verse uses the word 'eser, \"ten\", together with yadot, \"hands\", literally \"ten hands\". It is an idiom meaning \"ten times\", which is how the verse measures the gap between these four and the experts."
+   }
+  },
+  "DAN.5.20": {
+   "historicalContext": {
+    "before": "Daniel summarises what happened to the old king in the previous chapter. He does not go into details here. The verse links the fall to a heart that grew proud and a spirit that became hard, as the Chronicles also say of a later king.",
+    "after": "Daniel summarises what happened to the old king in the previous chapter. He does not go into details here. The verse links the fall to a heart that grew proud and a spirit that became hard, as Chronicles also says of King Zedekiah."
+   }
+  },
+  "DAN.7.1": {
+   "historicalContext": {
+    "before": "The year given places this vision before the events of the fifth chapter. The book is not arranged strictly by date here. From this chapter on, the visions are Daniel's own, and the Aramaic of the first half ends. How to interpret the visions is debated.",
+    "after": "The year given places this vision before the events of the fifth chapter. The book is not arranged strictly by date here. From this chapter on, the visions are Daniel's own, and the Aramaic section that began in the second chapter ends with this one. How to interpret the visions is debated."
+   }
+  },
+  "AMO.2.3": {
+   "historicalContext": {
+    "before": "The judge in an ancient kingdom was a leader who decided cases and often also governed. Amos closes the oracle on Moab by turning to its rulers, as he did with Ammon. It completes the set of seven nations, and Judah comes next.",
+    "after": "The judge in an ancient kingdom was a leader who decided cases and often also governed. Amos closes the oracle on Moab by turning to its rulers, as he did with Ammon. It completes the set of six nations, and Judah comes next."
+   }
+  },
+  "HAG.2.10": {
+   "meaning": {
+    "before": "A third message is dated: the twenty-fourth day of the ninth month, in the second year of Darius. Once again the LORD's word comes by Haggai the prophet. The date shows that two months have passed since the work began, and a new topic is about to be raised.",
+    "after": "A third message is dated: the twenty-fourth day of the ninth month, in the second year of Darius. Once again the LORD's word comes by Haggai the prophet. The date shows that three months have passed since the work began, and a new topic is about to be raised."
+   }
+  },
+  "ZEC.1.5": {
+   "didYouKnow": {
+    "before": "The question is built around 'aiyeh, \"where?\", and ends with the verb Yichyu, \"do they live\": the two question words frame the whole sentence.",
+    "after": "The first question turns on 'aiyeh, \"where?\", and the second closes with the verb Yichyu, \"do they live\"."
+   }
+  },
+  "ZEC.7.5": {
+   "didYouKnow": {
+    "before": "Zechariah asks tzamtuni 'ani, \"did you fast for me ... me\", and the pronoun 'ani, \"me\", closes the question. The question ends with the word for God himself.",
+    "after": "Zechariah asks tzamtuni 'ani, \"did you fast for me ... me\", and the pronoun 'ani, \"me\", closes the question. The verb already includes \"me\", so the added pronoun puts weight on it."
+   }
+  },
+  "EZK.8.7": {
+   "theology": {
+    "before": "God sees what is hidden. Ezekiel is brought to a gap in a wall that leads toward a secret. Kings records that altars to the powers of heaven were built in the temple courts (2 Kings 21:5), so the corruption had a history, and it had taken root in the very place where Solomon's courts once stood for worship (1 Kings 7:12). Secrecy does not make wrong smaller. It often shows that people already know it is wrong, and God brings it into the light.",
+    "after": "God sees what is hidden. Ezekiel is brought to a gap in a wall that leads toward a secret. Kings records that altars to the powers of heaven were built in the temple courts (2 Kings 21:5), so the corruption had a history, and it had taken root in the very courts that Solomon had built for worship. Secrecy does not make wrong smaller. It often shows that people already know it is wrong, and God brings it into the light."
+   }
+  },
+  "MAL.1.2": {
+   "lifeInBibleTimes": {
+    "before": "Brothers in a Hebrew family were closely tied, and the birth order mattered a great deal. The question \"Wasn't Esau Jacob's brother?\" points to their shared birth to make the contrast plain. Two sons of one family, and God's love went to one of them. That is the kind of comparison an ancient listener would follow at once.",
+    "after": "Brothers in a Hebrew family were closely tied, and the birth order mattered a great deal, though here it is Jacob, the younger, who is loved. The question \"Wasn't Esau Jacob's brother?\" points to their shared birth to make the contrast plain. Two sons of one family, and God's love went to one of them. That is the kind of comparison an ancient listener would follow at once."
+   }
+  },
+  "EZK.46.10": {
+   "applyIt": {
+    "before": "Find a way to take part alongside others today instead of standing back, whether whether in a shared task, a conversation or a time of worship.",
+    "after": "Find a way to take part alongside others today instead of standing back, whether in a shared task, a conversation or a time of worship."
+   }
+  },
+  "EZK.47.21": {
+   "applyIt": {
+    "before": "Offer today to help divide a shared task fairly today, so that each person has a real part and no one carries it all alone.",
+    "after": "Offer your help today to divide a shared task fairly, so that each person has a real part and no one carries it all alone."
+   }
+  },
+  "HOS.14.5": {
+   "historicalContext": {
+    "before": "Dew in a dry land was precious, giving moisture through the summer nights. Earlier in the book, the people's love was compared to dew that disappears earlier in the book. Here God himself is the dew that does not fail. Lebanon was known for its great trees and mountain forests. Isaiah 27:6 also pictures Israel blossoming and filling the world with fruit.",
+    "after": "Dew in a dry land was precious, giving moisture through the summer nights. Earlier in the book, the people's love was compared to dew that disappears. Here God himself is the dew that does not fail. Lebanon was known for its great trees and mountain forests. Isaiah 27:6 also pictures Israel blossoming and filling the world with fruit."
+   }
+  }
+ }
+}

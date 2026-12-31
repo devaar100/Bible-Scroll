@@ -24,9 +24,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** The places that may suggest adding the verse widget (docs/spec.md "Widget asks"). */
-enum class WidgetAsk(val key: String) {
+enum class WidgetAsk(val key: String, val allowedOnRatingDay: Boolean = false) {
     /** A full-page card over the feed after the 10th verse of a session. */
-    FEED_CARD("feed"),
+    FEED_CARD("feed", allowedOnRatingDay = true),
+
+    /** A card between the Discover cards, after the 5th one of a visit. */
+    DISCOVER_CARD("discover", allowedOnRatingDay = true),
 
     /** Moments: the 3rd liked verse, a finished plan day, a 3-day streak. */
     LIKES("likes"),
@@ -42,7 +45,8 @@ enum class WidgetAsk(val key: String) {
 
 /**
  * The shared limit on widget asks, so they never feel like nagging: at most [MAX_ASKS] in total, never two on one
- * day (nor on a day a rating ask showed, data/rating/RatingAsks.kt), each moment at most once, and none once a widget is on the home screen (or the launcher can't add one in a
+ * day, each moment at most once, nothing but the feed and Discover cards on a day a rating ask showed
+ * (data/rating/RatingAsks.kt: Play often shows no sheet, so that must not hide those two), and none once a widget is on the home screen (or the launcher can't add one in a
  * tap). The always-there "Add to home screen" in Verse actions isn't an ask and isn't counted.
  *
  * Everything is kept in the settings DataStore on the phone (a count, a date, which asks were used, how often the
@@ -88,10 +92,10 @@ class WidgetAsks internal constructor(
     }
 
     /** Whether an ask may be shown now (doesn't use one up). */
-    suspend fun canAsk(): Boolean = canAsk(prefs.first())
+    suspend fun canAsk(): Boolean = canAsk(prefs.first(), null)
 
     /** Whether [ask] in particular may be shown now: the shared limit, and not already used. */
-    suspend fun canAsk(ask: WidgetAsk): Boolean = prefs.first().let { canAsk(it) && ask.key !in used(it) }
+    suspend fun canAsk(ask: WidgetAsk): Boolean = prefs.first().let { canAsk(it, ask) && ask.key !in used(it) }
 
     /**
      * Uses one ask for [ask] if allowed. Returns true when the caller should show it. Checked and recorded under one
@@ -99,7 +103,7 @@ class WidgetAsks internal constructor(
      */
     suspend fun claim(ask: WidgetAsk): Boolean = lock.withLock {
         val p = prefs.first()
-        if (!canAsk(p) || ask.key in used(p)) return false
+        if (!canAsk(p, ask) || ask.key in used(p)) return false
         dataStore.edit {
             it[SHOWN] = (p[SHOWN] ?: 0) + 1
             it[LAST_DAY] = today().toEpochDay().toInt()
@@ -124,11 +128,11 @@ class WidgetAsks internal constructor(
         dataStore.edit { it[NEVER] = true }
     }
 
-    private fun canAsk(p: Preferences): Boolean =
+    private fun canAsk(p: Preferences, ask: WidgetAsk?): Boolean =
         p[NEVER] != true &&
             (p[SHOWN] ?: 0) < MAX_ASKS &&
             p[LAST_DAY] != today().toEpochDay().toInt() &&
-            p[RatingAsks.LAST_DAY] != today().toEpochDay().toInt() && // not on a day the Play rating sheet was asked for
+            (ask?.allowedOnRatingDay == true || p[RatingAsks.LAST_DAY] != today().toEpochDay().toInt()) &&
             widgets.canPin() &&
             !widgets.hasWidget()
 
@@ -142,6 +146,9 @@ class WidgetAsks internal constructor(
 
         /** The feed card shows after this many verses in one session. */
         const val FEED_VERSES_BEFORE_ASK = 10
+
+        /** The Discover card shows after this many cards in one visit. */
+        const val DISCOVER_CARDS_BEFORE_ASK = 5
 
         /** The streak moment: this many days in a row. */
         const val STREAK_DAYS = 3

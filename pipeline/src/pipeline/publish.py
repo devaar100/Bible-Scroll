@@ -59,6 +59,7 @@ SCHEMAS = PIPELINE / "schema"
 FORMAT_VERSION = 1
 SCHEMA_VERSION = 2
 PROSE = ("meaning", "historicalContext", "lifeInBibleTimes", "theology", "didYouKnow", "applyIt")
+TRANSLATIONS = PIPELINE / "translations"   # translations/{lang}/studies/{BOOK}.json
 
 
 # ---- Building ---------------------------------------------------------------------------------------
@@ -152,8 +153,11 @@ class Release:
 
 
 def build_release(store: StudyStore, base_url: str = "", discover: list[tuple[str, str]] | None = None,
-                  devotionals=None, ministries_path: Path | None = None, history_path: Path | None = None) -> Release:
+                  devotionals=None, ministries_path: Path | None = None, history_path: Path | None = None,
+                  translations: Path | None = None) -> Release:
     """
+    translations: the translations/ folder, or None for English only. Each language becomes separate book files
+    (studies/{lang}/...), holding the published verses whose translation matches the current English version.
     devotionals: a DevotionalStore, or None for none (the manifest then lists no months).
     ministries_path: community/ministries.json by default; a missing file leaves manifest.community out.
     history_path: community/history.json by default; a missing file leaves manifest.history out.
@@ -204,6 +208,35 @@ def build_release(store: StudyStore, base_url: str = "", discover: list[tuple[st
             "sha256": digest, "bytes": len(data),
         })
 
+    study_translations = {}
+    for lang_dir in sorted(translations.iterdir() if translations and translations.exists() else []):
+        lang_books = []
+        for entry in books:
+            source = lang_dir / "studies" / f"{entry['book']}.json"
+            if not source.exists():
+                continue
+            texts = json.loads(source.read_text())["studies"]
+            verses = [{**v, **{k: texts[v["id"]][k] for k in PROSE}} for v in by_book[entry["book"]]
+                      if texts.get(v["id"], {}).get("sourceVersion") == v["contentVersion"]]
+            if not verses:
+                continue
+            payload = {"formatVersion": FORMAT_VERSION, "book": entry["book"], "schemaVersion": SCHEMA_VERSION,
+                       "verses": verses}
+            errors = [f"{e.json_path}: {e.message}" for e in book_validator.iter_errors(payload)]
+            if errors:
+                raise ValueError(f"{lang_dir.name}/{entry['book']}: translated book fails schema/book.json: {errors[:5]}")
+            data = canonical_gzip(payload)
+            digest = hashlib.sha256(data).hexdigest()
+            path = f"studies/{lang_dir.name}/v{digest[:12]}/{entry['book']}.json.gz"
+            files[path] = data
+            lang_books.append({
+                "book": entry["book"], "bookId": entry["bookId"], "url": prefix + path, "contentVersion": digest[:12],
+                "verseCount": len(verses), "reviewedCount": sum(1 for v in verses if v["reviewed"]),
+                "sha256": digest, "bytes": len(data),
+            })
+        if lang_books:
+            study_translations[lang_dir.name] = {"books": lang_books}
+
     wanted = discover if discover is not None else load_discover_entries()
     for i, theme in wanted:
         if not theme or not theme.strip() or len(theme) > DISCOVER_THEME_MAX:
@@ -219,6 +252,8 @@ def build_release(store: StudyStore, base_url: str = "", discover: list[tuple[st
     files.update(month_data)
 
     body = {"books": books, "discover": discover_entry, "devotionals": {"months": month_entries}}
+    if study_translations:
+        body["studyTranslations"] = study_translations
     ministries = load_ministries(ministries_path or MINISTRIES_FILE)
     if ministries is not None:
         files["ministries.json"] = canonical_json(ministries)
@@ -248,7 +283,8 @@ def write_site(release: Release, site: Path = SITE, keep_from: dict | None = Non
     so clients holding the previous manifest can still download. Anything else is removed.
     Returns the paths kept from the previous release.
     """
-    previous = [*(keep_from or {}).get("books", []), *(keep_from or {}).get("devotionals", {}).get("months", [])]
+    previous = [*(keep_from or {}).get("books", []), *translated_books(keep_from).values(),
+                *(keep_from or {}).get("devotionals", {}).get("months", [])]
     keep = {_site_path(entry["url"]) for entry in previous}
     site.mkdir(parents=True, exist_ok=True)
     wanted = set(release.files)
@@ -273,6 +309,12 @@ def write_site(release: Release, site: Path = SITE, keep_from: dict | None = Non
         print(f"Note: {len(missing)} previous book file(s) aren't in {site} any more, so they'll stop being served: "
               + ", ".join(sorted(missing)[:5]))
     return sorted(kept)
+
+
+def translated_books(manifest: dict | None) -> dict[str, dict]:
+    """{"es/JHN": manifest entry} over every translated study book."""
+    return {f"{lang}/{b['book']}": b for lang, t in (manifest or {}).get("studyTranslations", {}).items()
+            for b in t["books"]}
 
 
 def _site_path(url: str) -> str:
@@ -315,13 +357,15 @@ class Diff:
     months_removed: list[dict] = field(default_factory=list)
     community_changed: bool = False
     history_changed: bool = False
+    translations_changed: list[tuple[str, dict]] = field(default_factory=list)  # ("es/JHN", new entry)
+    translations_removed: list[str] = field(default_factory=list)
     upload_bytes: int = 0
 
     @property
     def any(self) -> bool:
         return bool(self.added or self.changed or self.removed or self.discover_before != self.discover_after
                     or self.months_added or self.months_changed or self.months_removed or self.community_changed
-                    or self.history_changed)
+                    or self.history_changed or self.translations_changed or self.translations_removed)
 
 
 def diff(release: Release, live: dict | None, live_discover: list[str] | None = None) -> Diff:
@@ -338,6 +382,12 @@ def diff(release: Release, live: dict | None, live_discover: list[str] | None = 
         else:
             d.unchanged.append(entry)
     d.removed = [b for name, b in old.items() if name not in new]
+    old_tr, new_tr = translated_books(live), translated_books(release.manifest)
+    for name, entry in new_tr.items():
+        if name not in old_tr or old_tr[name]["sha256"] != entry["sha256"]:
+            d.translations_changed.append((name, entry))
+            d.upload_bytes += entry["bytes"]
+    d.translations_removed = [name for name in old_tr if name not in new_tr]
     old_months = {m["month"]: m for m in (live or {}).get("devotionals", {}).get("months", [])}
     new_months = {m["month"]: m for m in release.manifest["devotionals"]["months"]}
     for month, entry in new_months.items():
@@ -390,6 +440,12 @@ def render_diff(d: Diff, release: Release, live: dict | None) -> str:
         lines.append(f"  - {b['book']}: no publishable verses any more (was {b['verseCount']})")
     if d.unchanged:
         lines.append(f"  = {len(d.unchanged)} book(s) unchanged")
+    if d.translations_changed:
+        lines.append(f"  ~ translated study books: {len(d.translations_changed)} new or changed, "
+                     f"{sum(e['verseCount'] for _, e in d.translations_changed):,} verses, "
+                     f"{sum(e['bytes'] for _, e in d.translations_changed):,} bytes")
+    if d.translations_removed:
+        lines.append(f"  - translated study books: {', '.join(d.translations_removed)}")
     if d.discover_before != d.discover_after:
         added = [v for v in d.discover_after if v not in d.discover_before]
         removed = [v for v in d.discover_before if v not in d.discover_after]
@@ -463,6 +519,7 @@ def verify_live(base_url: str, release: Release) -> list[str]:
     if live != release.manifest:
         problems.append("live manifest.json doesn't match the local release (CDN cache? try again in 5 minutes)")
     files = [*release.manifest["books"],
+             *({**b, "book": name} for name, b in translated_books(release.manifest).items()),
              *({"book": f"devotionals {m['month']}", **m} for m in release.manifest["devotionals"]["months"])]
     for book in files:
         request = urllib.request.Request(book["url"], headers={"Accept-Encoding": "identity"})

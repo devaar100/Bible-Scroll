@@ -3,6 +3,7 @@ package aarnav100.developer.biblescroll.data.settings
 import aarnav100.developer.biblescroll.data.bible.References
 import aarnav100.developer.biblescroll.data.bible.ReferencePatterns
 import aarnav100.developer.biblescroll.R
+import aarnav100.developer.biblescroll.core.content.StudyLanguage
 import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
@@ -34,11 +35,15 @@ import javax.inject.Singleton
  * choice moves to the system once ([migrateToSystem]).
  */
 @Singleton
-class AppLanguage @Inject constructor(@ApplicationContext private val context: Context) {
+class AppLanguage @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val studyLanguage: StudyLanguage,
+) {
 
     private val _locale = MutableStateFlow(uiLocale().also {
         References.patterns = ReferencePatterns.from(context.resources)
         ContentLanguage.set(it.language)
+        studyLanguage.set(it.language)
     })
 
     /** The locale the UI is in now: the chosen language, else the device's. Emits when it changes. */
@@ -70,6 +75,7 @@ class AppLanguage @Inject constructor(@ApplicationContext private val context: C
         References.patterns = ReferencePatterns.from(context.resources)
         _locale.value = uiLocale()
         ContentLanguage.set(_locale.value.language)
+        studyLanguage.set(_locale.value.language)
     }
 
     /** Resources in the app's language, for text built outside a screen (notifications, widget, ViewModels). */

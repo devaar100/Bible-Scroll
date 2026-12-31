@@ -28,7 +28,7 @@ sealed interface DiscoverFeed {
 /** One Discover card: the verse and its theme label (free text from discover.json; every card has one). */
 data class DiscoverItem(val key: VerseKey, val theme: String)
 
-/** D1: the curated Discover list (discover.json), verified and cached for offline use. */
+/** D1: the curated Discover list (discover.json), verified and cached for offline use; a copy ships with the app. */
 class DiscoverRepository(
     private val api: ContentApi,
     private val cache: ContentCache,
@@ -36,6 +36,7 @@ class DiscoverRepository(
     private val json: Json,
     private val baseUrl: String,
     private val io: CoroutineDispatcher,
+    private val assets: AssetSource = AssetSource { null },
 ) {
     private data class Snapshot(val manifest: Manifest?, val discover: DiscoverFile?, val triedNetwork: Boolean)
 
@@ -46,7 +47,7 @@ class DiscoverRepository(
             snap == null -> DiscoverFeed.Loading
             snap.discover == null -> if (snap.triedNetwork) DiscoverFeed.NeverLoaded else DiscoverFeed.Loading
             else -> {
-                val available = stored.map { it.bookId }.toSet() + snap.manifest?.books?.map { it.bookId }.orEmpty()
+                val available = stored.map { StudyLanguage.bookId(it.bookId) }.toSet() + snap.manifest?.books?.map { it.bookId }.orEmpty()
                 DiscoverFeed.Ready(items(snap.discover).filter { it.key.bookId in available })
             }
         }
@@ -92,11 +93,13 @@ class DiscoverRepository(
 
     private suspend fun loadCached() = withContext(io) {
         val manifest = cache.read(ContentCache.MANIFEST)?.let { decodeOrNull(Manifest.serializer(), it) }
-        // An older cached file (format 1, no themes) is ignored: the next refresh replaces it.
-        val discover = cache.read(ContentCache.DISCOVER)?.let { decodeOrNull(DiscoverFile.serializer(), it) }
-            ?.takeIf { it.formatVersion == FORMAT_VERSION }
+        // An older cached file (format 1, no themes) is ignored: the list in the app is used until a refresh.
+        val discover = usable(cache.read(ContentCache.DISCOVER)) ?: usable(assets.bundledList(ContentCache.DISCOVER))
         snapshot.compareAndSet(null, Snapshot(manifest, discover, triedNetwork = false))
     }
+
+    private fun usable(bytes: ByteArray?): DiscoverFile? =
+        bytes?.let { decodeOrNull(DiscoverFile.serializer(), it) }?.takeIf { it.formatVersion == FORMAT_VERSION }
 
     private fun <T> decodeOrNull(serializer: kotlinx.serialization.KSerializer<T>, bytes: ByteArray): T? =
         try {

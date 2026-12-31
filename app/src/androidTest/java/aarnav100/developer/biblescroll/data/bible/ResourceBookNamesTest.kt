@@ -1,5 +1,7 @@
 package aarnav100.developer.biblescroll.data.bible
 
+import aarnav100.developer.biblescroll.core.content.StudyLanguage
+
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.data.settings.AppLanguage
 import android.content.res.Configuration
@@ -25,7 +27,7 @@ class ResourceBookNamesTest {
     /** AppLanguage sets process-wide ContentLanguage and reference patterns: put them back for later tests. */
     @After
     fun tearDown() {
-        AppLanguage(target)
+        AppLanguage(target, StudyLanguage())
     }
 
     @Test
@@ -33,7 +35,7 @@ class ResourceBookNamesTest {
         val spanish = target.createConfigurationContext(
             Configuration(target.resources.configuration).apply { setLocale(Locale.forLanguageTag("es")) },
         )
-        val books = ResourceBookNames(AppLanguage(spanish)).books.first()!!
+        val books = ResourceBookNames(AppLanguage(spanish, StudyLanguage())).books.first()!!
 
         assertEquals("Salmos", books.getValue(19).name)
         assertEquals("Juan", books.getValue(43).name)

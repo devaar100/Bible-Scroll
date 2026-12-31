@@ -2434,7 +2434,7 @@
       </trans-unit>
       <trans-unit id="two_parts" resname="two_parts">
         <source>%1$s · %2$s</source>
-        <note from="where">B10 Share verse as image; C1 Community tab; D1 Discover tab; H1 Home tab; H11 Plan reader; H12 Plan days &amp; notes; H16 Devotional reader; H3 Library; H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; Home-screen widget; O1-O8 Onboarding; S1-S4 Settings</note>
+        <note from="where">B10 Share verse as image; C1 Community tab; D1 Discover tab; H1 Home tab; H11 Plan reader; H12 Plan days &amp; notes; H16 Devotional reader; H3 Library; H8 Reading plans browser; H9 Plan detail / H10 Start plan dialog; Home-screen widget; O1-O8 Onboarding; S1-S4 Settings; Settings → Storage</note>
         <note from="developer">Two short labels shown together on one line, e.g. "Dark · Sepia". Change the separator if your language needs.</note>
         <note from="placeholders">Keep %1$s %2$s (you may reorder them).</note>
       </trans-unit>
@@ -3384,6 +3384,406 @@
       <trans-unit id="devo_passages_label" resname="devo_passages_label">
         <source>Today\'s passages</source>
         <note from="where">H15 Devotional detail</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[0]" resname="discover_themes[0]">
+        <source>Blessing</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[1]" resname="discover_themes[1]">
+        <source>Character</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[2]" resname="discover_themes[2]">
+        <source>Comfort</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[3]" resname="discover_themes[3]">
+        <source>Community</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[4]" resname="discover_themes[4]">
+        <source>Contentment</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[5]" resname="discover_themes[5]">
+        <source>Courage</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[6]" resname="discover_themes[6]">
+        <source>Creation</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[7]" resname="discover_themes[7]">
+        <source>Doubt</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[8]" resname="discover_themes[8]">
+        <source>Eternal life</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[9]" resname="discover_themes[9]">
+        <source>Facing opposition</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[10]" resname="discover_themes[10]">
+        <source>Faith</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[11]" resname="discover_themes[11]">
+        <source>Faithfulness</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[12]" resname="discover_themes[12]">
+        <source>Family</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[13]" resname="discover_themes[13]">
+        <source>Fear and worry</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[14]" resname="discover_themes[14]">
+        <source>Following God</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[15]" resname="discover_themes[15]">
+        <source>Following Jesus</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[16]" resname="discover_themes[16]">
+        <source>Forgiveness</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[17]" resname="discover_themes[17]">
+        <source>Freedom</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[18]" resname="discover_themes[18]">
+        <source>Friendship</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[19]" resname="discover_themes[19]">
+        <source>Generosity</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[20]" resname="discover_themes[20]">
+        <source>God’s help</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[21]" resname="discover_themes[21]">
+        <source>God’s love</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[22]" resname="discover_themes[22]">
+        <source>God’s plan</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[23]" resname="discover_themes[23]">
+        <source>God’s power</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[24]" resname="discover_themes[24]">
+        <source>God’s presence</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[25]" resname="discover_themes[25]">
+        <source>God’s word</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[26]" resname="discover_themes[26]">
+        <source>Grace</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[27]" resname="discover_themes[27]">
+        <source>Grief</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[28]" resname="discover_themes[28]">
+        <source>Guidance</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[29]" resname="discover_themes[29]">
+        <source>Hard times</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[30]" resname="discover_themes[30]">
+        <source>Healing</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[31]" resname="discover_themes[31]">
+        <source>Holy Spirit</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[32]" resname="discover_themes[32]">
+        <source>Honesty</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[33]" resname="discover_themes[33]">
+        <source>Hope</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[34]" resname="discover_themes[34]">
+        <source>Humility</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[35]" resname="discover_themes[35]">
+        <source>Jesus</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[36]" resname="discover_themes[36]">
+        <source>Jesus’ birth</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[37]" resname="discover_themes[37]">
+        <source>Jesus’ miracles</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[38]" resname="discover_themes[38]">
+        <source>Jesus’ teaching</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[39]" resname="discover_themes[39]">
+        <source>Joy</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[40]" resname="discover_themes[40]">
+        <source>Judgment</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[41]" resname="discover_themes[41]">
+        <source>Justice</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[42]" resname="discover_themes[42]">
+        <source>Kindness</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[43]" resname="discover_themes[43]">
+        <source>Knowing God</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[44]" resname="discover_themes[44]">
+        <source>Lament</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[45]" resname="discover_themes[45]">
+        <source>Living it out</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[46]" resname="discover_themes[46]">
+        <source>Love</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[47]" resname="discover_themes[47]">
+        <source>Loving God</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[48]" resname="discover_themes[48]">
+        <source>Loving others</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[49]" resname="discover_themes[49]">
+        <source>Mercy</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[50]" resname="discover_themes[50]">
+        <source>Money</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[51]" resname="discover_themes[51]">
+        <source>New life</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[52]" resname="discover_themes[52]">
+        <source>Obedience</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[53]" resname="discover_themes[53]">
+        <source>Parables</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[54]" resname="discover_themes[54]">
+        <source>Peace</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[55]" resname="discover_themes[55]">
+        <source>Perseverance</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[56]" resname="discover_themes[56]">
+        <source>Praise</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[57]" resname="discover_themes[57]">
+        <source>Prayer</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[58]" resname="discover_themes[58]">
+        <source>Pride</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[59]" resname="discover_themes[59]">
+        <source>Priorities</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[60]" resname="discover_themes[60]">
+        <source>Provision</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[61]" resname="discover_themes[61]">
+        <source>Purpose</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[62]" resname="discover_themes[62]">
+        <source>Renewal</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[63]" resname="discover_themes[63]">
+        <source>Repentance</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[64]" resname="discover_themes[64]">
+        <source>Rest</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[65]" resname="discover_themes[65]">
+        <source>Resurrection</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[66]" resname="discover_themes[66]">
+        <source>Salvation</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[67]" resname="discover_themes[67]">
+        <source>Seasons of life</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[68]" resname="discover_themes[68]">
+        <source>Serving others</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[69]" resname="discover_themes[69]">
+        <source>Sharing your faith</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[70]" resname="discover_themes[70]">
+        <source>Strength</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[71]" resname="discover_themes[71]">
+        <source>Temptation</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[72]" resname="discover_themes[72]">
+        <source>Thanksgiving</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[73]" resname="discover_themes[73]">
+        <source>The cross</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[74]" resname="discover_themes[74]">
+        <source>The kingdom of God</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[75]" resname="discover_themes[75]">
+        <source>Trust</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[76]" resname="discover_themes[76]">
+        <source>Who you are</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[77]" resname="discover_themes[77]">
+        <source>Wisdom</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[78]" resname="discover_themes[78]">
+        <source>Words</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
+      </trans-unit>
+      <trans-unit id="discover_themes[79]" resname="discover_themes[79]">
+        <source>Worship</source>
+        <note from="where">D1 Discover tab</note>
+        <note from="developer">Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published.</note>
       </trans-unit>
       <trans-unit id="book_names[0]" resname="book_names[0]">
         <source>Genesis</source>

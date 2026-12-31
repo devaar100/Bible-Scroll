@@ -50,6 +50,15 @@ class WidgetAskViewModel @Inject constructor(
         if (seenInFeed.size == WidgetAsks.FEED_VERSES_BEFORE_ASK + 1) claim(WidgetAsk.FEED_CARD, ref)
     }
 
+    private val seenInDiscover = HashSet<VerseRef>()
+
+    /** Discover: a card settled. After the 5th different card, the widget card may follow it. */
+    fun onDiscoverCardSettled(ref: VerseRef) {
+        if (seenInDiscover.size >= WidgetAsks.DISCOVER_CARDS_BEFORE_ASK) return
+        seenInDiscover += ref
+        if (seenInDiscover.size == WidgetAsks.DISCOVER_CARDS_BEFORE_ASK) claim(WidgetAsk.DISCOVER_CARD, ref)
+    }
+
     /** A verse was just liked (feed or plan reader; not Discover). On the 3rd liked verse, after the heart animation. */
     fun onLiked(ref: VerseRef) {
         viewModelScope.launch {

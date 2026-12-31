@@ -3,6 +3,7 @@ package aarnav100.developer.biblescroll.feature.home
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.core.content.BookDownloader
 import aarnav100.developer.biblescroll.core.content.ContentStorage
+import aarnav100.developer.biblescroll.core.content.StudyLanguage
 import aarnav100.developer.biblescroll.data.backup.BackupNotices
 import aarnav100.developer.biblescroll.data.plans.PlanProgressDao
 import aarnav100.developer.biblescroll.data.reminder.NotificationAccess
@@ -66,6 +67,7 @@ class RestoreNoticeViewModel @Inject constructor(
     private val userDao: UserDao,
     private val storage: ContentStorage,
     private val downloader: BookDownloader,
+    private val studyLanguage: StudyLanguage,
 ) : ViewModel() {
 
     private val needsPermission = MutableStateFlow(false)
@@ -98,10 +100,14 @@ class RestoreNoticeViewModel @Inject constructor(
     }
 
     private fun missingBooks(marks: List<VerseMarkEntity>, onPhone: List<Int>): List<Int> =
-        marks.map { it.bookId }.distinct().filter { it !in onPhone && it !in BUNDLED_STUDY_BOOKS }.sorted()
+        marks.map { it.bookId }.distinct()
+            .filter { it !in BUNDLED_STUDY_BOOKS && StudyLanguage.storageId(it, studyLanguage.current.value) !in onPhone }
+            .sorted()
 
     fun downloadStudies() {
-        state.value.missingStudyBooks.forEach(downloader::ensure)
+        state.value.missingStudyBooks.forEach {
+            downloader.ensure(StudyLanguage.storageId(it, studyLanguage.current.value))
+        }
     }
 
     fun dismiss() {

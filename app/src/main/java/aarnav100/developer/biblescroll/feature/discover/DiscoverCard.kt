@@ -195,7 +195,7 @@ private fun CardBody(ui: DiscoverCardUi, modifier: Modifier) {
         // Theme label and translation, both as plain section labels.
         Row(Modifier.fillMaxWidth().height(HEADER_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
             FitText(
-                ui.theme.uppercase(locale), labelStyle.copy(color = muted), min = 9.sp, max = 12.sp, maxLines = 1,
+                themeLabel(ui.theme).uppercase(locale), labelStyle.copy(color = muted), min = 9.sp, max = 12.sp, maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(Spacing.s))

@@ -61,6 +61,23 @@ class DiscoverRepositoryTest {
     }
 
     @Test
+    fun bundledListShowsBeforeAnyDownload_andADownloadReplacesIt() = runTest {
+        store.replaceBook(StoredBook(43, "JHN", "v", "s", BookSource.BUNDLED, 1, 0, 1), emptyList())
+        val bundled = TestJson.encodeToString(DiscoverFile.serializer(), DiscoverFile(2, listOf(DiscoverVerse("JHN.1.1", "Trust")))).toByteArray()
+        api.downloadError = IOException("offline")
+        val repo = DiscoverRepository(
+            api, ContentCache(temp.root), store, TestJson, "https://cdn.test/", UnconfinedTestDispatcher(testScheduler),
+            AssetSource { path -> bundled.inputStream().takeIf { path == "lists/discover.json" } },
+        )
+        assertFalse(repo.refresh())
+        assertEquals(DiscoverFeed.Ready(listOf(trust(43, 1, 1))), repo.feed.first())
+        api.downloadError = null
+        publish("JHN.3.16")
+        assertTrue(repo.refresh())
+        assertEquals(DiscoverFeed.Ready(listOf(trust(43, 3, 16))), repo.feed.first())
+    }
+
+    @Test
     fun cachedFeedWorksOffline() = runTest {
         publish("JHN.3.16")
         assertTrue(repository().refresh())

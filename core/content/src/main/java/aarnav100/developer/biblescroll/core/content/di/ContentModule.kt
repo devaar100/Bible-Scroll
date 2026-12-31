@@ -16,6 +16,7 @@ import aarnav100.developer.biblescroll.core.content.ContentCache
 import aarnav100.developer.biblescroll.core.content.ContentStore
 import aarnav100.developer.biblescroll.core.content.DiscoverRepository
 import aarnav100.developer.biblescroll.core.content.StudyRepository
+import aarnav100.developer.biblescroll.core.content.StudyLanguage
 import aarnav100.developer.biblescroll.core.content.db.ContentDao
 import aarnav100.developer.biblescroll.core.content.db.ContentDatabase
 import aarnav100.developer.biblescroll.core.content.db.RoomContentStore
@@ -140,7 +141,8 @@ object ContentModule {
         downloader: BookDownloader,
         network: NetworkMonitor,
         json: Json,
-    ): StudyRepository = StudyRepository(store, downloader, network, json, Dispatchers.Default)
+        language: StudyLanguage,
+    ): StudyRepository = StudyRepository(store, downloader, network, json, Dispatchers.Default, language)
 
     @Provides
     @Singleton
@@ -151,12 +153,16 @@ object ContentModule {
         @ApplicationContext context: Context,
     ): DiscoverRepository = DiscoverRepository(
         api, ContentCache(File(context.filesDir, "content-cache")), store, json, BuildConfig.CONTENT_BASE_URL, Dispatchers.IO,
+        AndroidAssetSource(context.assets),
     )
 
     @Provides
     @Singleton
     fun provideCommunityContent(api: ContentApi, json: Json, @ApplicationContext context: Context): CommunityContentRepository =
-        CommunityContentRepository(api, ContentCache(File(context.filesDir, "content-cache")), json, BuildConfig.CONTENT_BASE_URL, Dispatchers.IO)
+        CommunityContentRepository(
+            api, ContentCache(File(context.filesDir, "content-cache")), json, BuildConfig.CONTENT_BASE_URL, Dispatchers.IO,
+            assets = AndroidAssetSource(context.assets),
+        )
 
     @Provides
     @Singleton
@@ -196,7 +202,8 @@ object ContentModule {
         store: ContentStore,
         importer: BookImporter,
         json: Json,
-    ): BundledContent = BundledContent(AndroidAssetSource(context.assets), store, importer, json, Dispatchers.IO)
+        language: StudyLanguage,
+    ): BundledContent = BundledContent(AndroidAssetSource(context.assets), store, importer, json, Dispatchers.IO, language)
 }
 
 @Module

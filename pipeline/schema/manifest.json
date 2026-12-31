@@ -28,6 +28,17 @@
         }
       }
     },
+    "studyTranslations": {
+      "description": "Translated study books by language, separate immutable files (studies/{lang}/...). Absent until one is published.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z]{2}$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["books"],
+        "properties": {"books": {"type": "array", "items": {"$ref": "#/properties/books/items"}}}
+      }
+    },
     "discover": {
       "type": "object",
       "additionalProperties": false,

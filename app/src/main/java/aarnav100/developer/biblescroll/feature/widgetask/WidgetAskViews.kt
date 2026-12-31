@@ -264,7 +264,14 @@ fun ReminderWidgetLine(onAdd: () -> Unit, onDismiss: () -> Unit, modifier: Modif
 
 /** Home fallback card (from day 7 if nothing else has asked): the widget preview with "Not now" and "Add widget". */
 @Composable
-fun HomeWidgetCard(verseText: String, reference: String, onAdd: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeWidgetCard(
+    verseText: String,
+    reference: String,
+    onAdd: () -> Unit,
+    onNotNow: () -> Unit,
+    modifier: Modifier = Modifier,
+    body: String = stringResource(R.string.widget_ask_home_body),
+) {
     Surface(shape = AppShapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Box {
             Column(Modifier.padding(Spacing.l)) {
@@ -275,7 +282,7 @@ fun HomeWidgetCard(verseText: String, reference: String, onAdd: () -> Unit, onNo
                         Text(stringResource(R.string.widget_ask_home_title), style = AppText.itemTitle)
                         Spacer(Modifier.height(Spacing.xs))
                         Text(
-                            stringResource(R.string.widget_ask_home_body),
+                            body,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

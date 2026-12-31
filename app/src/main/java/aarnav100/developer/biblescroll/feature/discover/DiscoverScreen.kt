@@ -1,5 +1,10 @@
 package aarnav100.developer.biblescroll.feature.discover
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
+import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskViewModel
+import aarnav100.developer.biblescroll.feature.widgetask.HomeWidgetCard
+import aarnav100.developer.biblescroll.data.widgetask.WidgetAsk
 import aarnav100.developer.biblescroll.feature.bible.shareVerse
 import aarnav100.developer.biblescroll.ui.theme.Spacing
 import androidx.compose.runtime.setValue
@@ -65,6 +70,7 @@ fun DiscoverScreen(
     viewModel: DiscoverViewModel = hiltViewModel(),
     noteViewModel: VerseNoteViewModel = hiltViewModel(),
     sheetsViewModel: VerseSheetsViewModel = hiltViewModel(),
+    widgetAskViewModel: WidgetAskViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val bookNames by viewModel.bookNameMap.collectAsStateWithLifecycle()
@@ -109,15 +115,47 @@ fun DiscoverScreen(
             }
             is DiscoverUiState.Ready -> key(s.cards) {
                 // Created once per card list, starting on the card last shown (kept by the view model).
-                val pager = rememberPagerState(initialPage = s.startIndex) { s.cards.size }
-                LaunchedEffect(pager) {
-                    snapshotFlow { pager.settledPage }.collect(viewModel::onCardShown)
+                val widgetAsk by widgetAskViewModel.shown.collectAsStateWithLifecycle()
+                val ask = widgetAsk?.takeIf { it.ask == WidgetAsk.DISCOVER_CARD }
+                // The page the widget card takes (the one after the card being read when it was claimed), or none.
+                var widgetPage by rememberSaveable { mutableIntStateOf(NO_PAGE) }
+                val showing = ask != null && widgetPage != NO_PAGE
+                val count = s.cards.size + if (showing) 1 else 0
+                val pager = rememberPagerState(initialPage = s.startIndex) { s.cards.size + if (widgetPage != NO_PAGE) 1 else 0 }
+                fun cardIndex(page: Int) = if (showing && page > widgetPage) page - 1 else page
+                LaunchedEffect(ask) {
+                    widgetPage = if (ask == null) NO_PAGE else if (widgetPage == NO_PAGE) pager.settledPage + 1 else widgetPage
                 }
-                DiscoverPager(pager, s.cards.size, key = { s.cards[it].hashCode() }) { page ->
-                    val ref = s.cards[page]
-                    val data = remember(ref) { viewModel.card(ref) }
-                    val ui by data.collectAsStateWithLifecycle(initialValue = null)
-                    DiscoverCard(ui, actions, Modifier.fillMaxSize())
+                LaunchedEffect(pager, showing) {
+                    snapshotFlow { pager.settledPage }.collect { page ->
+                        if (showing && page == widgetPage) return@collect
+                        val index = cardIndex(page).coerceIn(0, s.cards.lastIndex)
+                        viewModel.onCardShown(index)
+                        widgetAskViewModel.onDiscoverCardSettled(s.cards[index].ref)
+                    }
+                }
+                DiscoverPager(pager, count, key = { if (showing && it == widgetPage) "widget" else s.cards[cardIndex(it).coerceIn(0, s.cards.lastIndex)].hashCode() }) { page ->
+                    if (showing && page == widgetPage) {
+                        val source = s.cards.first { it.ref == ask?.ref }
+                        val data = remember(source) { viewModel.card(source) }
+                        val ui by data.collectAsStateWithLifecycle(initialValue = null)
+                        ui?.verse?.let { verse ->
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                HomeWidgetCard(
+                                    verseText = verse.text,
+                                    reference = ui?.reference.orEmpty(),
+                                    onAdd = widgetAskViewModel::add,
+                                    onNotNow = widgetAskViewModel::dismiss,
+                                    body = stringResource(R.string.widget_ask_verse_body, ui?.reference.orEmpty()),
+                                )
+                            }
+                        }
+                    } else {
+                        val ref = s.cards[cardIndex(page).coerceIn(0, s.cards.lastIndex)]
+                        val data = remember(ref) { viewModel.card(ref) }
+                        val ui by data.collectAsStateWithLifecycle(initialValue = null)
+                        DiscoverCard(ui, actions, Modifier.fillMaxSize())
+                    }
                 }
             }
         }
@@ -189,6 +227,7 @@ fun DiscoverPager(pager: PagerState, count: Int, key: (Int) -> Any, content: @Co
 const val CARD_FRACTION = 0.84f
 val PEEK: Dp = 28.dp
 private const val NEXT_SCALE = 0.94f
+private const val NO_PAGE = -1
 
 @Composable
 private fun Centered(icon: androidx.compose.ui.graphics.vector.ImageVector, content: @Composable () -> Unit) {

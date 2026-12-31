@@ -70,7 +70,9 @@ fun StorageScreen(onBack: () -> Unit, viewModel: StorageViewModel = hiltViewMode
                     HorizontalDivider()
                     state.books.forEach { book ->
                         ListItem(
-                            headlineContent = { Text(book.name) },
+                            headlineContent = {
+                                Text(book.language?.let { stringResource(R.string.two_parts, book.name, it) } ?: book.name)
+                            },
                             supportingContent = {
                                 Text(
                                     pluralStringResource(

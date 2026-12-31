@@ -102,7 +102,7 @@ class BookDownloader(
             is ManifestResult.Ok -> m.manifest
             is ManifestResult.Failed -> return m.reason
         }
-        val entry = manifest.books.firstOrNull { it.bookId == bookId } ?: return DownloadFailure.NOT_PUBLISHED
+        val entry = manifest.allBooks().firstOrNull { it.bookId == bookId } ?: return DownloadFailure.NOT_PUBLISHED
         return download(entry) { read -> report(bookId, read, entry.bytes) }
     }
 
@@ -135,7 +135,7 @@ class BookDownloader(
      */
     suspend fun download(entry: ManifestBook, onProgress: (Long) -> Unit = {}): DownloadFailure? = withContext(io) {
         tempDir.mkdirs()
-        val temp = File(tempDir, "${entry.book}-${entry.contentVersion}.part")
+        val temp = File(tempDir, "${entry.book}-${entry.bookId}-${entry.contentVersion}.part")
         try {
             val hashed = api.download(resolve(entry.url)).use { body ->
                 temp.outputStream().buffered().use { out -> Sha256.copyAndHash(body.byteStream(), out, onProgress) }
@@ -165,7 +165,7 @@ class BookDownloader(
             is ManifestResult.Ok -> m.manifest
             is ManifestResult.Failed -> return m.reason
         }
-        val plan = ContentVersions.refreshPlan(store.books(), manifest.books)
+        val plan = ContentVersions.refreshPlan(store.books(), manifest.allBooks())
         plan.remove.forEach { store.removeBook(it.bookId) }
         forget(plan.remove.map { it.bookId })
         var networkFailure: DownloadFailure? = null

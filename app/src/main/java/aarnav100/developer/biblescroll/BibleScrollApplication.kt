@@ -11,6 +11,7 @@ import aarnav100.developer.biblescroll.data.community.CommunityRepository
 import aarnav100.developer.biblescroll.data.community.CommunityVoteWorker
 import aarnav100.developer.biblescroll.core.content.BundledContent
 import aarnav100.developer.biblescroll.core.content.BundledDevotionals
+import aarnav100.developer.biblescroll.core.content.StudyLanguage
 import aarnav100.developer.biblescroll.core.content.work.StudyRefreshWorker
 import android.app.Application
 import android.util.Log
@@ -38,6 +39,7 @@ class BibleScrollApplication : Application(), Configuration.Provider {
     @Inject lateinit var restoreFixups: RestoreFixups
     @Inject lateinit var appLanguage: AppLanguage
     @Inject lateinit var bundledContent: BundledContent
+    @Inject lateinit var studyLanguage: StudyLanguage
     @Inject lateinit var bundledDevotionals: BundledDevotionals
     @Inject lateinit var planImporter: PlanImporter
     @Inject lateinit var widgetVerses: WidgetVerseRepository
@@ -104,7 +106,8 @@ class BibleScrollApplication : Application(), Configuration.Provider {
         appScope.launch { restoreFixups.runIfRestored() }
         // Study content: import the bundled Gospels and Psalms if they're missing or the app shipped a new
         // bundle (a no-op once done), then keep the weekly refresh scheduled.
-        appScope.launch { bundledContent.importMissingOrUpdated() }
+        // Again when the language changes, for the bundled books' copies in that language.
+        appScope.launch { studyLanguage.current.collect { bundledContent.importMissingOrUpdated() } }
         // Devotionals: this month and next ship in assets; others download when opened.
         appScope.launch { bundledDevotionals.importMissingOrUpdated() }
         StudyRefreshWorker.schedule(this)

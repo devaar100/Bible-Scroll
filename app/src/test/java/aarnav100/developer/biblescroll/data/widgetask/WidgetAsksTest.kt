@@ -1,5 +1,7 @@
 package aarnav100.developer.biblescroll.data.widgetask
 
+import androidx.datastore.preferences.core.edit
+import aarnav100.developer.biblescroll.data.rating.RatingAsks
 import aarnav100.developer.biblescroll.testing.FakeHomeScreenWidgets
 import aarnav100.developer.biblescroll.testing.FakePreferencesDataStore
 import kotlinx.coroutines.test.runTest
@@ -56,6 +58,14 @@ class WidgetAsksTest {
         asks.stopAsking()
         assertFalse(asks.canAsk())
         assertFalse(asks.claim(WidgetAsk.HOME_CARD))
+    }
+
+    @Test
+    fun aRatingAskTodayHidesMomentsButNotTheFeedOrDiscoverCard() = runTest {
+        store.edit { it[RatingAsks.LAST_DAY] = today.toEpochDay().toInt() }
+        assertFalse(asks.claim(WidgetAsk.LIKES))
+        assertTrue(asks.claim(WidgetAsk.DISCOVER_CARD))
+        assertFalse(asks.claim(WidgetAsk.FEED_CARD)) // still one widget ask a day
     }
 
     @Test

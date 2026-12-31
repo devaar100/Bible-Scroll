@@ -183,6 +183,18 @@ class CommunityTest {
     }
 
     @Test
+    fun offlineWithNothingCachedShowsTheListShippedWithTheApp() = runTest {
+        val bundled = TestJson.encodeToString(MinistriesFile.serializer(), file).toByteArray()
+        api.downloadError = IOException("offline")
+        val repo = CommunityContentRepository(
+            api, ContentCache(temp.root), TestJson, "https://cdn.test/", UnconfinedTestDispatcher(testScheduler),
+            assets = AssetSource { path -> bundled.inputStream().takeIf { path == "lists/ministries.json" } },
+        )
+        assertFalse(repo.refresh())
+        assertEquals(MinistriesState.Ready(file), repo.ministries.first())
+    }
+
+    @Test
     fun offlineKeepsTheCachedFile() = runTest {
         publish()
         repository().refresh()

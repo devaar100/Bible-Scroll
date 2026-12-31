@@ -56,7 +56,7 @@ data class MinistriesFetchInfo(
 
 /**
  * C1/C2: /ministries.json from our CDN, checked against the sha256 in manifest.json and cached on disk so the
- * Community tab works offline. Same rules as DiscoverRepository: a file that fails the hash is never used or cached.
+ * Community tab works offline (a copy ships with the app). Same rules as DiscoverRepository: a file that fails the hash is never used or cached.
  *
  * Refresh policy ([refreshIfStale]): fetch when nothing is cached, when the last check is older than [MAX_AGE], or
  * when the manifest cached by another download (Discover, studies) pins a different ministries hash. ministries.json
@@ -68,6 +68,7 @@ class CommunityContentRepository(
     private val json: Json,
     private val baseUrl: String,
     private val io: CoroutineDispatcher,
+    private val assets: AssetSource = AssetSource { null },
     private val clock: () -> Instant = Instant::now,
 ) {
     private val state = MutableStateFlow<MinistriesState?>(null)
@@ -162,20 +163,24 @@ class CommunityContentRepository(
     }
 
     private suspend fun loadCached() = withContext(io) {
-        val cached = cache.read(ContentCache.MINISTRIES)?.let {
-            try {
-                json.decodeFromString(MinistriesFile.serializer(), it.decodeToString()).takeIf { f -> f.formatVersion == FORMAT_VERSION }
-            } catch (e: SerializationException) {
-                null
-            } catch (e: IllegalArgumentException) {
-                null
-            }
-        }
+        val cached = usable(cache.read(ContentCache.MINISTRIES))
         val meta = cache.read(ContentCache.MINISTRIES_META)?.decodeToString()?.lines()
         if (cached != null && meta != null && meta.size == 2) {
             _info.update { it.copy(sha256 = meta[0], checkedAt = meta[1].toLongOrNull()?.let(Instant::ofEpochMilli)) }
         }
-        state.compareAndSet(null, cached?.let { MinistriesState.Ready(it) } ?: MinistriesState.Loading)
+        // The list shipped with the app has no check time or hash, so the next refresh replaces it.
+        val shown = cached ?: usable(assets.bundledList(ContentCache.MINISTRIES))
+        state.compareAndSet(null, shown?.let { MinistriesState.Ready(it) } ?: MinistriesState.Loading)
+    }
+
+    private fun usable(bytes: ByteArray?): MinistriesFile? = bytes?.let {
+        try {
+            json.decodeFromString(MinistriesFile.serializer(), it.decodeToString()).takeIf { f -> f.formatVersion == FORMAT_VERSION }
+        } catch (e: SerializationException) {
+            null
+        } catch (e: IllegalArgumentException) {
+            null
+        }
     }
 
     private fun url(path: String): String =

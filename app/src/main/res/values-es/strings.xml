@@ -947,4 +947,86 @@
         <item quantity="other">%d versículos que has estudiado</item>
     </plurals>
     <string name="devo_passages_label">Pasajes de hoy</string>
+    <string-array name="discover_themes">
+        <item>Bendición</item>
+        <item>Carácter</item>
+        <item>Consuelo</item>
+        <item>Comunidad</item>
+        <item>Contentamiento</item>
+        <item>Valor</item>
+        <item>Creación</item>
+        <item>Duda</item>
+        <item>Vida eterna</item>
+        <item>Ante la oposición</item>
+        <item>Fe</item>
+        <item>Fidelidad</item>
+        <item>Familia</item>
+        <item>Temor y preocupación</item>
+        <item>Seguir a Dios</item>
+        <item>Seguir a Jesús</item>
+        <item>Perdón</item>
+        <item>Libertad</item>
+        <item>Amistad</item>
+        <item>Generosidad</item>
+        <item>La ayuda de Dios</item>
+        <item>El amor de Dios</item>
+        <item>El plan de Dios</item>
+        <item>El poder de Dios</item>
+        <item>La presencia de Dios</item>
+        <item>La palabra de Dios</item>
+        <item>Gracia</item>
+        <item>Duelo</item>
+        <item>Dirección</item>
+        <item>Tiempos difíciles</item>
+        <item>Sanidad</item>
+        <item>Espíritu Santo</item>
+        <item>Honestidad</item>
+        <item>Esperanza</item>
+        <item>Humildad</item>
+        <item>Jesús</item>
+        <item>Nacimiento de Jesús</item>
+        <item>Milagros de Jesús</item>
+        <item>Enseñanza de Jesús</item>
+        <item>Gozo</item>
+        <item>Juicio</item>
+        <item>Justicia</item>
+        <item>Bondad</item>
+        <item>Conocer a Dios</item>
+        <item>Lamento</item>
+        <item>Vivir la fe</item>
+        <item>Amor</item>
+        <item>Amar a Dios</item>
+        <item>Amar al prójimo</item>
+        <item>Misericordia</item>
+        <item>Dinero</item>
+        <item>Vida nueva</item>
+        <item>Obediencia</item>
+        <item>Parábolas</item>
+        <item>Paz</item>
+        <item>Perseverancia</item>
+        <item>Alabanza</item>
+        <item>Oración</item>
+        <item>Orgullo</item>
+        <item>Prioridades</item>
+        <item>Provisión</item>
+        <item>Propósito</item>
+        <item>Renovación</item>
+        <item>Arrepentimiento</item>
+        <item>Descanso</item>
+        <item>Resurrección</item>
+        <item>Salvación</item>
+        <item>Etapas de la vida</item>
+        <item>Servir a los demás</item>
+        <item>Compartir la fe</item>
+        <item>Fortaleza</item>
+        <item>Tentación</item>
+        <item>Gratitud</item>
+        <item>La cruz</item>
+        <item>El reino de Dios</item>
+        <item>Confianza</item>
+        <item>Quién eres</item>
+        <item>Sabiduría</item>
+        <item>Las palabras</item>
+        <item>Adoración</item>
+    </string-array>
 </resources>

@@ -93,6 +93,10 @@ Offline Python tool that builds `data/source.db`. Separate from the Android app;
   drift-requests --dir DIR` (skips free-check failures) -> a second set of subagents writes drift_batchNN.json ->
   `translate import devotionals --translations .. --drift .. --model M --drift-model M2` (same rules as run_unit;
   record the model the subagents actually ran on). LORD in Spanish prose = Jehová (glossary, user's choice 2026-11-24).
+- Translated studies: translations/{lang}/studies/{BOOK}.json ({"lang", "studies": {ID: {sourceVersion + the six prose
+  sections}}}). Publish ships them as separate book files (studies/{lang}/..., manifest.studyTranslations) holding
+  only verses whose sourceVersion matches the English study; `bundle` copies the same five books into
+  assets/studies/{lang}/. A new language also needs an offset in the app's StudyLanguage.
 - Community (community.py): community/ministries.json (schema/ministries.json) is published as /ministries.json and
   pinned in manifest.community. Ministry ids name Firestore docs (YYYY-MM_id): never rename or reuse one once featured.
   test:true entries need ids starting test- (debug and qa builds only). backend/scripts/seed-month.mjs reads the same file.

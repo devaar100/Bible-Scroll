@@ -24,5 +24,5 @@ class ContentInfo(
         }
     }
 
-    suspend fun storedBookCount(): Int = store.books().size
+    suspend fun storedBookCount(): Int = store.books().map { StudyLanguage.bookId(it.bookId) }.distinct().size
 }

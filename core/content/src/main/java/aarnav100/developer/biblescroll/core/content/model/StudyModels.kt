@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.core.content.model
 
+import aarnav100.developer.biblescroll.core.content.StudyLanguage
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -115,7 +116,21 @@ data class Manifest(
     val community: CommunityEntry? = null,
     /** Community donation history. Absent until a history file is published. */
     val history: HistoryEntry? = null,
-)
+    /** Translated study books by language ("es"): separate files. Older apps ignore this key. */
+    val studyTranslations: Map<String, TranslationBooks> = emptyMap(),
+) {
+    /** Every study book in every language, translated ones under their storage ids (StudyLanguage). */
+    fun allBooks(): List<ManifestBook> = books + studyTranslations.keys.flatMap(::translated)
+
+    fun translated(language: String): List<ManifestBook> = studyTranslations.storageBooks(language)
+}
+
+@Serializable
+data class TranslationBooks(val books: List<ManifestBook>)
+
+private fun Map<String, TranslationBooks>.storageBooks(language: String): List<ManifestBook> =
+    if (!StudyLanguage.isTranslated(language)) emptyList()
+    else this[language]?.books.orEmpty().map { it.copy(bookId = StudyLanguage.storageId(it.bookId, language)) }
 
 @Serializable
 data class ManifestBook(
@@ -142,7 +157,12 @@ data class BundledManifest(
     val schemaVersion: Int,
     val release: String,
     val books: List<ManifestBook>,
-)
+    val studyTranslations: Map<String, TranslationBooks> = emptyMap(),
+) {
+    fun allBooks(): List<ManifestBook> = books + studyTranslations.keys.flatMap(::translated)
+
+    fun translated(language: String): List<ManifestBook> = studyTranslations.storageBooks(language)
+}
 
 /** discover.json (format 2): curated Discover verses, in feed order, each with the theme its card is drawn in. */
 @Serializable

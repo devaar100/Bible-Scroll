@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.core.content
 
+import aarnav100.developer.biblescroll.core.content.model.TranslationBooks
 import aarnav100.developer.biblescroll.core.content.net.ContentApi
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -110,5 +111,25 @@ class BookDownloaderTest {
         server.takeRequest(); server.takeRequest()
         assertEquals("/new.gz", server.takeRequest().target)
         assertEquals(3, server.requestCount) // old + manifest + new; GEN not fetched
+    }
+
+    @Test
+    fun translatedBooksAreStoredAndRefreshedBesideTheEnglishOnes() = runTest {
+        val (english, entry) = bookFile("PSA", 19, study("PSA.23.1"))
+        val (spanish, es) = bookFile("PSA", 19, study("PSA.23.1").copy(meaning = "significado"))
+        val manifest = manifest(entry).copy(studyTranslations = mapOf("es" to TranslationBooks(listOf(es))))
+        val translated = manifest.translated("es").single()
+        assertEquals(119, translated.bookId)
+        assertEquals(listOf(19, 119), manifest.allBooks().map { it.bookId })
+
+        val d = downloader(backgroundScope, UnconfinedTestDispatcher(testScheduler))
+        respond(english)
+        assertNull(d.download(entry.copy(url = "studies/PSA.json.gz")))
+        respond(spanish)
+        assertNull(d.download(translated.copy(url = "studies/es/PSA.json.gz")))
+
+        assertEquals(listOf(19, 119), store.books().map { it.bookId })
+        assertTrue(store.studies.value.getValue(VerseKey(119, 23, 1)).json.contains("significado"))
+        assertTrue(ContentVersions.refreshPlan(store.books(), manifest.allBooks()).run { download.isEmpty() && remove.isEmpty() })
     }
 }

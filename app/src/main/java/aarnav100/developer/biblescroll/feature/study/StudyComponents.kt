@@ -1,6 +1,7 @@
 package aarnav100.developer.biblescroll.feature.study
 
 import aarnav100.developer.biblescroll.R
+import aarnav100.developer.biblescroll.feature.discover.themeLabel
 import aarnav100.developer.biblescroll.core.content.model.Citation
 import aarnav100.developer.biblescroll.core.content.model.Language
 import aarnav100.developer.biblescroll.core.content.model.Study
@@ -171,7 +172,7 @@ fun StudyVerseHeader(
         if (translationId.isNotEmpty() || !theme.isNullOrBlank()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    theme.orEmpty().uppercase(Locale.getDefault()),
+                    theme?.let { themeLabel(it) }.orEmpty().uppercase(Locale.getDefault()),
                     style = AppText.sectionLabel,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

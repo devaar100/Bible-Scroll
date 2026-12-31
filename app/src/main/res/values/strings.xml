@@ -986,4 +986,170 @@
         <item quantity="other">%d verses you\'ve studied</item>
     </plurals>
     <string name="devo_passages_label">Today\'s passages</string>
+    <!-- discover.json theme names, as published: the lookup keys for discover_themes. -->
+    <string-array name="discover_theme_ids" translatable="false">
+        <item>Blessing</item>
+        <item>Character</item>
+        <item>Comfort</item>
+        <item>Community</item>
+        <item>Contentment</item>
+        <item>Courage</item>
+        <item>Creation</item>
+        <item>Doubt</item>
+        <item>Eternal life</item>
+        <item>Facing opposition</item>
+        <item>Faith</item>
+        <item>Faithfulness</item>
+        <item>Family</item>
+        <item>Fear and worry</item>
+        <item>Following God</item>
+        <item>Following Jesus</item>
+        <item>Forgiveness</item>
+        <item>Freedom</item>
+        <item>Friendship</item>
+        <item>Generosity</item>
+        <item>God’s help</item>
+        <item>God’s love</item>
+        <item>God’s plan</item>
+        <item>God’s power</item>
+        <item>God’s presence</item>
+        <item>God’s word</item>
+        <item>Grace</item>
+        <item>Grief</item>
+        <item>Guidance</item>
+        <item>Hard times</item>
+        <item>Healing</item>
+        <item>Holy Spirit</item>
+        <item>Honesty</item>
+        <item>Hope</item>
+        <item>Humility</item>
+        <item>Jesus</item>
+        <item>Jesus’ birth</item>
+        <item>Jesus’ miracles</item>
+        <item>Jesus’ teaching</item>
+        <item>Joy</item>
+        <item>Judgment</item>
+        <item>Justice</item>
+        <item>Kindness</item>
+        <item>Knowing God</item>
+        <item>Lament</item>
+        <item>Living it out</item>
+        <item>Love</item>
+        <item>Loving God</item>
+        <item>Loving others</item>
+        <item>Mercy</item>
+        <item>Money</item>
+        <item>New life</item>
+        <item>Obedience</item>
+        <item>Parables</item>
+        <item>Peace</item>
+        <item>Perseverance</item>
+        <item>Praise</item>
+        <item>Prayer</item>
+        <item>Pride</item>
+        <item>Priorities</item>
+        <item>Provision</item>
+        <item>Purpose</item>
+        <item>Renewal</item>
+        <item>Repentance</item>
+        <item>Rest</item>
+        <item>Resurrection</item>
+        <item>Salvation</item>
+        <item>Seasons of life</item>
+        <item>Serving others</item>
+        <item>Sharing your faith</item>
+        <item>Strength</item>
+        <item>Temptation</item>
+        <item>Thanksgiving</item>
+        <item>The cross</item>
+        <item>The kingdom of God</item>
+        <item>Trust</item>
+        <item>Who you are</item>
+        <item>Wisdom</item>
+        <item>Words</item>
+        <item>Worship</item>
+    </string-array>
+    <!-- Discover theme labels above each card, in the order of discover_theme_ids. A theme not listed there is shown as published. -->
+    <string-array name="discover_themes">
+        <item>Blessing</item>
+        <item>Character</item>
+        <item>Comfort</item>
+        <item>Community</item>
+        <item>Contentment</item>
+        <item>Courage</item>
+        <item>Creation</item>
+        <item>Doubt</item>
+        <item>Eternal life</item>
+        <item>Facing opposition</item>
+        <item>Faith</item>
+        <item>Faithfulness</item>
+        <item>Family</item>
+        <item>Fear and worry</item>
+        <item>Following God</item>
+        <item>Following Jesus</item>
+        <item>Forgiveness</item>
+        <item>Freedom</item>
+        <item>Friendship</item>
+        <item>Generosity</item>
+        <item>God’s help</item>
+        <item>God’s love</item>
+        <item>God’s plan</item>
+        <item>God’s power</item>
+        <item>God’s presence</item>
+        <item>God’s word</item>
+        <item>Grace</item>
+        <item>Grief</item>
+        <item>Guidance</item>
+        <item>Hard times</item>
+        <item>Healing</item>
+        <item>Holy Spirit</item>
+        <item>Honesty</item>
+        <item>Hope</item>
+        <item>Humility</item>
+        <item>Jesus</item>
+        <item>Jesus’ birth</item>
+        <item>Jesus’ miracles</item>
+        <item>Jesus’ teaching</item>
+        <item>Joy</item>
+        <item>Judgment</item>
+        <item>Justice</item>
+        <item>Kindness</item>
+        <item>Knowing God</item>
+        <item>Lament</item>
+        <item>Living it out</item>
+        <item>Love</item>
+        <item>Loving God</item>
+        <item>Loving others</item>
+        <item>Mercy</item>
+        <item>Money</item>
+        <item>New life</item>
+        <item>Obedience</item>
+        <item>Parables</item>
+        <item>Peace</item>
+        <item>Perseverance</item>
+        <item>Praise</item>
+        <item>Prayer</item>
+        <item>Pride</item>
+        <item>Priorities</item>
+        <item>Provision</item>
+        <item>Purpose</item>
+        <item>Renewal</item>
+        <item>Repentance</item>
+        <item>Rest</item>
+        <item>Resurrection</item>
+        <item>Salvation</item>
+        <item>Seasons of life</item>
+        <item>Serving others</item>
+        <item>Sharing your faith</item>
+        <item>Strength</item>
+        <item>Temptation</item>
+        <item>Thanksgiving</item>
+        <item>The cross</item>
+        <item>The kingdom of God</item>
+        <item>Trust</item>
+        <item>Who you are</item>
+        <item>Wisdom</item>
+        <item>Words</item>
+        <item>Worship</item>
+    </string-array>
 </resources>
