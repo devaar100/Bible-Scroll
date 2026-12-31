@@ -3,7 +3,10 @@
 Append the deuterocanonical books (WEB, from eBible's eng-web edition) to app/src/main/assets/bible.db after
 Revelation, so the 66 books keep their ids and feed ordinals. Run after build_bible_db.py (which writes the 66).
 
-    python3 tools/add_deuterocanon.py path/to/eng-web_usfm.zip
+    python3 tools/add_deuterocanon.py path/to/eng-web_usfm.zip path/to/spablm_usfm.zip
+
+The Spanish text is the "Santa Biblia libre para el mundo" (public domain, eBible.org spablm): Reina-Valera 1909 has
+no deuterocanon. It is stored under RV1909, so Spanish readers get it, and the app labels it BLM.
 """
 import re
 import sqlite3
@@ -24,11 +27,14 @@ BOOKS = [
     (74, "ESG", "Esther (Greek)", "43-ESGeng-web.usfm"),
     (75, "DAG", "Daniel (Greek)", "66-DAGeng-web.usfm"),
 ]
-USER_VERSION = 5   # BibleDatabase.VERSION
+USER_VERSION = 6   # BibleDatabase.VERSION
 
 
 def read(path, name):
-    text = zipfile.ZipFile(path).read(name).decode("utf-8-sig")
+    z = zipfile.ZipFile(path)
+    if name not in z.namelist():   # same book number and code, another translation id
+        name = next(n for n in z.namelist() if n.startswith(name.split("eng-web")[0]))
+    text = z.read(name).decode("utf-8-sig")
     # parse_usfm only accepts the 66 book codes; the code is just a gate here.
     parsed = b.parse_usfm(re.sub(r"\\id \w{3}", r"\\id GEN", text, count=1))
     for v in parsed.verses:
@@ -38,28 +44,30 @@ def read(path, name):
             yield v.chapter, v.verse, plain
 
 
-def main(source, out=b.DEFAULT_OUT):
+def main(english, spanish, out=b.DEFAULT_OUT):
     db = sqlite3.connect(out)
     with db:
         for table, column in (("books", "id"), ("chapters", "book_id"), ("verses", "book_id")):
             db.execute(f"DELETE FROM {table} WHERE {column} > 66")
-        ordinal = db.execute("SELECT MAX(ordinal) FROM verses WHERE translation_id = 'WEB'").fetchone()[0]
-        for book_id, code, title, name in BOOKS:
-            verses = list(read(source, name))
-            chapters = sorted({c for c, _, _ in verses})
-            db.execute("INSERT INTO books (id, code, name, testament, chapter_count) VALUES (?, ?, ?, 'DC', ?)",
-                       (book_id, code, title, len(chapters)))
-            for c in chapters:
-                db.execute("INSERT INTO chapters (translation_id, book_id, chapter, verse_count, superscription) VALUES ('WEB', ?, ?, ?, NULL)",
-                           (book_id, c, sum(1 for x in verses if x[0] == c)))
-            for c, v, text in verses:
-                ordinal += 1
-                db.execute("INSERT INTO verses (translation_id, book_id, chapter, verse, ordinal, text, jesus_ranges) VALUES ('WEB', ?, ?, ?, ?, ?, NULL)",
-                           (book_id, c, v, ordinal, text))
-            print(f"{title}: {len(verses)} verses in {len(chapters)} chapters")
+        for translation, source in (("WEB", english), ("RV1909", spanish)):
+            ordinal = db.execute("SELECT MAX(ordinal) FROM verses WHERE translation_id = ?", (translation,)).fetchone()[0]
+            for book_id, code, title, name in BOOKS:
+                verses = list(read(source, name))
+                chapters = sorted({c for c, _, _ in verses})
+                if translation == "WEB":
+                    db.execute("INSERT INTO books (id, code, name, testament, chapter_count) VALUES (?, ?, ?, 'DC', ?)",
+                               (book_id, code, title, len(chapters)))
+                for c in chapters:
+                    db.execute("INSERT INTO chapters (translation_id, book_id, chapter, verse_count, superscription) VALUES (?, ?, ?, ?, NULL)",
+                               (translation, book_id, c, sum(1 for x in verses if x[0] == c)))
+                for c, v, text in verses:
+                    ordinal += 1
+                    db.execute("INSERT INTO verses (translation_id, book_id, chapter, verse, ordinal, text, jesus_ranges) VALUES (?, ?, ?, ?, ?, ?, NULL)",
+                               (translation, book_id, c, v, ordinal, text))
+                print(f"{translation} {title}: {len(verses)} verses in {len(chapters)} chapters")
         db.execute(f"PRAGMA user_version = {USER_VERSION}")
     db.execute("VACUUM")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], sys.argv[2])

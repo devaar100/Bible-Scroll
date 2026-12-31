@@ -623,9 +623,9 @@
         <note from="where">B3/B4 Book picker and chapter grid; H13/H14 Create your own plan</note>
       </trans-unit>
       <trans-unit id="picker_deuterocanon" resname="picker_deuterocanon">
-        <source>Deuterocanon (WEB)</source>
+        <source>Deuterocanon</source>
         <note from="where">B3/B4 Book picker and chapter grid</note>
-        <note from="developer">Section after the New Testament holding the deuterocanonical books; only the World English Bible has it.</note>
+        <note from="developer">Section after the New Testament holding the deuterocanonical books (WEB and the Spanish text have them).</note>
       </trans-unit>
       <trans-unit id="picker_new_testament" resname="picker_new_testament">
         <source>New Testament</source>

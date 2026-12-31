@@ -97,10 +97,21 @@ class OfflineBibleRepository @Inject constructor(
         dao.ordinalAtOrAfter(translationId, ref.bookId, ref.chapter, ref.verse)
 }
 
-/** Books only the World English Bible has here (Sirach): other translations show its text, labelled WEB. */
-fun isWebOnly(bookId: Int): Boolean = bookId > PROTESTANT_BOOKS
+/** The deuterocanon (books after Revelation): only the WEB and the Spanish text have it. */
+fun isDeuterocanon(bookId: Int): Boolean = bookId > PROTESTANT_BOOKS
 
-fun textFor(translationId: String, bookId: Int): String = if (isWebOnly(bookId)) "WEB" else translationId
+/** KJV and BSB don't have the deuterocanon, so they show the WEB's text of it, labelled WEB. */
+fun textFor(translationId: String, bookId: Int): String =
+    if (isDeuterocanon(bookId) && translationId != SPANISH) "WEB" else translationId
+
+/**
+ * The name shown next to a verse. The Spanish deuterocanon is stored under RV1909 (so RV1909 readers get it) but is
+ * the "Santa Biblia libre para el mundo": Reina-Valera 1909 has no such books.
+ */
+fun shownTranslation(translationId: String, bookId: Int): String =
+    if (isDeuterocanon(bookId) && translationId == SPANISH) "BLM" else translationId
+
+private const val SPANISH = "RV1909"
 
 const val PROTESTANT_BOOKS = 66
 

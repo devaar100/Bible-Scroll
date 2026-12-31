@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.feature.study
 
+import aarnav100.developer.biblescroll.data.bible.shownTranslation
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.feature.discover.themeLabel
 import aarnav100.developer.biblescroll.core.content.model.Citation
@@ -180,7 +181,7 @@ fun StudyVerseHeader(
                     modifier = Modifier.weight(1f).padding(end = Spacing.s),
                 )
                 Text(
-                    translationId.uppercase(Locale.getDefault()),
+                    shownTranslation(translationId, verse?.ref?.bookId ?: 0).uppercase(Locale.getDefault()),
                     style = AppText.sectionLabel,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

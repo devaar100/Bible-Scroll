@@ -46,10 +46,10 @@ def test_four_translations_in_order(db):
     assert dict(db.execute("SELECT id, language_code FROM translations")) == {"WEB": "en", "KJV": "en", "BSB": "en", "RV1909": "es"}
 
 
-@pytest.mark.parametrize("tr, verses", [("WEB", 31098 + 4805), ("KJV", 31102), ("BSB", 31086), ("RV1909", 31084)])
+@pytest.mark.parametrize("tr, verses", [("WEB", 31098 + 4805), ("KJV", 31102), ("BSB", 31086), ("RV1909", 31084 + 4805)])
 def test_verse_and_chapter_counts(db, tr, verses):
     assert db.execute("SELECT COUNT(*) FROM verses WHERE translation_id=?", (tr,)).fetchone()[0] == verses
-    assert db.execute("SELECT COUNT(*) FROM chapters WHERE translation_id=?", (tr,)).fetchone()[0] == (1189 + 161 if tr == "WEB" else 1189)  # WEB also has the deuterocanon (books 67-75)
+    assert db.execute("SELECT COUNT(*) FROM chapters WHERE translation_id=?", (tr,)).fetchone()[0] == (1189 + 161 if tr in ("WEB", "RV1909") else 1189)  # WEB and the Spanish set also have the deuterocanon (books 67-75)
     # The feed reads by ordinal: 1..N with no gaps, in Bible order.
     ordinals = [r[0] for r in db.execute(
         "SELECT ordinal FROM verses WHERE translation_id=? ORDER BY book_id, chapter, verse", (tr,))]

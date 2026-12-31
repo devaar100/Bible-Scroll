@@ -1,6 +1,7 @@
 package aarnav100.developer.biblescroll.feature.bible
 
-import aarnav100.developer.biblescroll.data.bible.isWebOnly
+import aarnav100.developer.biblescroll.data.bible.textFor
+import aarnav100.developer.biblescroll.data.bible.isDeuterocanon
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
 import aarnav100.developer.biblescroll.data.bible.ChapterSpans
 import aarnav100.developer.biblescroll.data.bible.model.Translation
@@ -15,6 +16,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -248,8 +250,11 @@ class BibleFeedViewModel @Inject constructor(
     }
 
     private fun jumpTo(ref: VerseRef) {
-        // Sirach is only in the WEB, so reading it in the feed switches to the WEB.
-        if (isWebOnly(ref.bookId)) viewModelScope.launch { preferences.setTranslationId("WEB") }
+        // KJV and BSB don't have the deuterocanon, so reading it in the feed switches to the WEB.
+        if (isDeuterocanon(ref.bookId)) viewModelScope.launch {
+            val current = preferences.translationId.first()
+            if (textFor(current, ref.bookId) != current) preferences.setTranslationId(textFor(current, ref.bookId))
+        }
         likedSnapshot.value = null
         pendingJump = ref
         anchor = ref

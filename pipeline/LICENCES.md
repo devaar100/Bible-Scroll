@@ -24,6 +24,8 @@ it reviewed before the app ships content built from these sources.
 | App KJV verse list (`app/src/main/assets/bible.db`) | Target versification only | See `tools/README.md` | (already documented) |
 | Berean Standard Bible (eBible.org `engbsb`) | Bundled Bible text (BSB) | Public domain (dedicated 30 April 2023) | OK |
 | Reina-Valera 1909 (eBible.org `spaRV1909`) | Bundled Bible text (RV1909) | Public domain | OK (see notes) |
+| Santa Biblia libre para el mundo (eBible.org `spablm`) | Bundled Spanish deuterocanon, shown as BLM | Public domain | OK |
+| World English Bible with Deuterocanon (eBible.org `eng-web`) | Bundled deuterocanon (WEB) | Public domain | OK |
 
 ## STEPBible data (TAHOT, TAGNT, TBESH, TBESG, TVTMS)
 

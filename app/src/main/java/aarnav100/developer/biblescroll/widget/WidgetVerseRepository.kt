@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.widget
 
+import aarnav100.developer.biblescroll.data.bible.shownTranslation
 import aarnav100.developer.biblescroll.data.bible.References
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
 import aarnav100.developer.biblescroll.data.bible.model.Verse
@@ -120,7 +121,7 @@ class WidgetVerseRepository @Inject constructor(
                 ref = ref,
                 text = shown?.text.orEmpty(),
                 reference = References.verse(names[ref.bookId].orEmpty(), ref),
-                translationId = shown?.translationId ?: DEFAULT.translationId,
+                translationId = shownTranslation(shown?.translationId ?: DEFAULT.translationId, ref.bookId),
                 nextRef = shown?.let { nextAfter(it) },
             )
         }

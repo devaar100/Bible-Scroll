@@ -33,6 +33,6 @@ abstract class BibleDatabase : RoomDatabase() {
          * PRAGMA user_version must match (tools/build_bible_db.py takes it from the exported schema).
          * 2: RV1909, BSB and translation_info (Session 30a).
          */
-        const val VERSION = 5
+        const val VERSION = 6
     }
 }

@@ -1,6 +1,6 @@
 package aarnav100.developer.biblescroll.feature.discover
 
-import aarnav100.developer.biblescroll.data.bible.isWebOnly
+import aarnav100.developer.biblescroll.data.bible.shownTranslation
 import aarnav100.developer.biblescroll.core.content.DiscoverFeed
 import aarnav100.developer.biblescroll.core.content.DiscoverRepository
 import aarnav100.developer.biblescroll.core.content.StudyRepository
@@ -123,7 +123,7 @@ class DiscoverViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val hidden = settings.settings.map { it.hideAiStudies }.distinctUntilChanged()
-    private val translationId = readerPreferences.translationId.distinctUntilChanged()
+    private val translationId = readerPreferences.translationId
     private val bookNames = bible.books().map { books -> books.associate { it.id to it.name } }
 
     /** Localized book names for the shared verse sheets (share image). */
@@ -132,13 +132,12 @@ class DiscoverViewModel @Inject constructor(
     private val marks = combine(userData.likedVerses(), userData.bookmarkedVerses(), userData.notedVerses()) { l, b, n -> Triple(l, b, n) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Triple(emptySet(), emptySet(), emptySet()))
 
-    val uiState: StateFlow<DiscoverUiState> = combine(discover.feed, translationId) { feed, translation ->
+    val uiState: StateFlow<DiscoverUiState> = discover.feed.map { feed ->
         when (feed) {
             DiscoverFeed.Loading -> DiscoverUiState.Loading
             DiscoverFeed.NeverLoaded -> DiscoverUiState.Offline
             is DiscoverFeed.Ready -> if (feed.verses.isEmpty()) DiscoverUiState.Empty else {
-                // Sirach is English only.
-                val cards = feed.verses.filter { !isWebOnly(it.key.bookId) || translation != "RV1909" }.map { DiscoverCardRef(VerseRef(it.key.bookId, it.key.chapter, it.key.verse), it.theme) }
+                val cards = feed.verses.map { DiscoverCardRef(VerseRef(it.key.bookId, it.key.chapter, it.key.verse), it.theme) }
                 val saved = savedState.get<String>(KEY_CURRENT)
                 DiscoverUiState.Ready(cards, cards.indexOfFirst { it.ref.key() == saved }.coerceAtLeast(0))
             }
@@ -177,7 +176,7 @@ class DiscoverViewModel @Inject constructor(
                 ref = ref,
                 theme = card.theme,
                 reference = References.verse(names[ref.bookId].orEmpty(), ref),
-                translationId = v?.translationId ?: id,
+                translationId = shownTranslation(v?.translationId ?: id, ref.bookId),
                 verse = v,
                 hook = if (aiHidden) null else study?.let(::studyHook),
                 fact = if (aiHidden) null else study?.didYouKnow?.trim()?.takeIf { it.isNotEmpty() },

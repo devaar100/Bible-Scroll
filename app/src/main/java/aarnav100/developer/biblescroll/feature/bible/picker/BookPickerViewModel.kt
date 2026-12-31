@@ -1,7 +1,6 @@
 package aarnav100.developer.biblescroll.feature.bible.picker
 
 import aarnav100.developer.biblescroll.data.bible.BibleRepository
-import aarnav100.developer.biblescroll.data.settings.ReaderPreferences
 import aarnav100.developer.biblescroll.data.bible.normalizeForSearch
 import aarnav100.developer.biblescroll.data.bible.model.Book
 import aarnav100.developer.biblescroll.data.bible.model.Testament
@@ -24,8 +23,6 @@ import javax.inject.Inject
 
 /** The order Catholic Bibles give these books; their ids are just the order they were added. */
 private val DEUTERO_ORDER = listOf("TOB", "JDT", "ESG", "WIS", "SIR", "BAR", "DAG", "1MA", "2MA")
-
-private const val SPANISH_TRANSLATION = "RV1909"
 
 @Immutable
 data class BookRow(val book: Book, val readCount: Int) {
@@ -59,16 +56,12 @@ data class BookPickerUiState(
 class BookPickerViewModel @Inject constructor(
     bible: BibleRepository,
     private val userData: UserDataRepository,
-    readerPreferences: ReaderPreferences,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
     private val selectedBookId = MutableStateFlow<Int?>(null)
 
-    // Sirach and its studies are English only, so it's left out while the reader uses a Spanish Bible.
-    private val books = combine(bible.books(), readerPreferences.translationId) { books, translation ->
-        books.filter { it.testament != Testament.DEUTERO || translation != SPANISH_TRANSLATION }
-    }
+    private val books = bible.books()
     private val readChapters = userData.readChapters()
 
     private val savedPosition = selectedBookId.flatMapLatest { id ->

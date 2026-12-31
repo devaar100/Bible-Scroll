@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.feature.bible
 
+import aarnav100.developer.biblescroll.data.bible.shownTranslation
 import aarnav100.developer.biblescroll.data.widgetask.WidgetAsk
 import aarnav100.developer.biblescroll.feature.widgetask.ReminderWidgetLine
 import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskViewModel
@@ -186,7 +187,7 @@ fun BibleScreen(
                         onToggleLikedFilter = viewModel::onToggleLikedFilter,
                         bookmarked = currentVerse?.let { it.ref in s.bookmarked },
                         onToggleBookmark = { currentVerse?.let { viewModel.onToggleBookmark(it.ref) } },
-                        selectedTranslationId = s.translationId,
+                        selectedTranslationId = shownTranslation(s.translationId, currentVerse?.ref?.bookId ?: 0),
                         onOpenTranslationPicker = { translationPickerOpen = true },
                         chapterLabel = currentVerse?.let {
                             stringResource(R.string.feed_chapter_format, s.bookNames[it.ref.bookId].orEmpty(), it.ref.chapter)
@@ -326,7 +327,7 @@ internal fun VerseSheets(
                 content = CardContent(
                     verseText = open.verse.text,
                     reference = reference,
-                    translationId = open.verse.translationId,
+                    translationId = shownTranslation(open.verse.translationId, open.verse.ref.bookId),
                     appName = stringResource(R.string.app_name),
                 ),
                 shareText = open.verse.clipText(reference),

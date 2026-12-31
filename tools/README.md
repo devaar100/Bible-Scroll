@@ -23,8 +23,11 @@ The deuterocanon (books 67–75, WEB only, shown after Revelation as deuterocano
 https://eBible.org/Scriptures/eng-web_usfm.zip (public domain; SHA-256 605690b7eb763809359ebcc0b0e78e839e5ab526a0c93d00475b24a87f13c624):
 
 ```sh
-python3 tools/add_deuterocanon.py ~/bible-src/eng-web_usfm.zip
+python3 tools/add_deuterocanon.py ~/bible-src/eng-web_usfm.zip ~/bible-src/spablm_usfm.zip
 ```
+
+The Spanish text is the public-domain "Santa Biblia libre para el mundo" (https://eBible.org/Scriptures/spablm_usfm.zip,
+SHA-256 7edcda27c073df1d51400128ddf7b9e66de84868ca231f5d0dbe242f6c797ca5), stored under RV1909 and shown as BLM.
 
 Run it after every build_bible_db.py run, or those books are lost.
 
