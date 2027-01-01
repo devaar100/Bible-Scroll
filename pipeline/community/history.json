@@ -2,6 +2,13 @@
   "formatVersion": 1,
   "donations": [
     {
+      "month": "2026-12",
+      "ministryId": "pontifical-mission-societies",
+      "ministryName": "Pontifical Mission Societies",
+      "amount": 1300,
+      "currency": "USD"
+    },
+    {
       "month": "2026-11",
       "ministryId": "caritas-internationalis",
       "ministryName": "Caritas Internationalis",
