@@ -433,7 +433,7 @@
       </trans-unit>
       <trans-unit id="widget_add_to_home" resname="widget_add_to_home">
         <source>Add to home screen</source>
-        <note from="where">B11 Set as widget verse dialog; B7 Verse actions sheet; H1 Home tab; S1-S4 Settings</note>
+        <note from="where">B11 Set as widget verse dialog; B7 Verse actions sheet; D1 Discover tab; H1 Home tab; S1-S4 Settings; app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
       </trans-unit>
       <trans-unit id="widget_cancel" resname="widget_cancel">
         <source>Cancel</source>
@@ -485,17 +485,13 @@
         <source>Psalms 119:105 · WEB</source>
         <note from="where">app/src/main/res/layout/widget_preview.xml</note>
       </trans-unit>
-      <trans-unit id="widget_ask_feed_label" resname="widget_ask_feed_label">
-        <source>Your home screen</source>
+      <trans-unit id="widget_ask_preview_label" resname="widget_ask_preview_label">
+        <source>On your home screen</source>
         <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
         <note from="developer">Widget asks (feature/widgetask): feed card, moments, reminder line, Home card</note>
       </trans-unit>
-      <trans-unit id="widget_ask_feed_title" resname="widget_ask_feed_title">
-        <source>See a verse every time you unlock</source>
-        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
-      </trans-unit>
-      <trans-unit id="widget_ask_feed_body" resname="widget_ask_feed_body">
-        <source>The verse you’re reading, or a new one each day.</source>
+      <trans-unit id="widget_ask_preview_body" resname="widget_ask_preview_body">
+        <source>See it every time you unlock. Tap it to keep reading.</source>
         <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
       </trans-unit>
       <trans-unit id="widget_ask_feed_swipe" resname="widget_ask_feed_swipe">
@@ -504,11 +500,15 @@
       </trans-unit>
       <trans-unit id="widget_ask_add" resname="widget_ask_add">
         <source>Add widget</source>
+        <note from="where">D1 Discover tab; app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+      </trans-unit>
+      <trans-unit id="widget_ask_add_short" resname="widget_ask_add_short">
+        <source>Add</source>
         <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
       </trans-unit>
       <trans-unit id="widget_ask_not_now" resname="widget_ask_not_now">
         <source>Not now</source>
-        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+        <note from="where">D1 Discover tab; app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
       </trans-unit>
       <trans-unit id="widget_ask_stop" resname="widget_ask_stop">
         <source>Don’t ask again</source>
@@ -532,7 +532,7 @@
       </trans-unit>
       <trans-unit id="widget_ask_verse_body" resname="widget_ask_verse_body">
         <source>Put %1$s on your home screen.</source>
-        <note from="where">D1 Discover tab; app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
+        <note from="where">app/src/main/java/aarnav100/developer/biblescroll/feature/widgetask/WidgetAskViews.kt</note>
         <note from="developer">%1$s = verse reference, e.g. "Psalm 23:1"</note>
         <note from="placeholders">Keep %1$s (you may reorder them).</note>
       </trans-unit>

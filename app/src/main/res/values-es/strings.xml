@@ -126,11 +126,11 @@
     <string name="widget_study_cd">Estudiar %1$s</string>
     <string name="widget_preview_verse">Lámpara es á mis pies tu palabra, y lumbrera á mi camino.</string>
     <string name="widget_preview_reference">Salmos 119:105 · RV1909</string>
-    <string name="widget_ask_feed_label">Tu pantalla de inicio</string>
-    <string name="widget_ask_feed_title">Ve un versículo cada vez que desbloquees</string>
-    <string name="widget_ask_feed_body">El versículo que estás leyendo, o uno nuevo cada día.</string>
+    <string name="widget_ask_preview_label">En tu pantalla de inicio</string>
+    <string name="widget_ask_preview_body">Velo cada vez que desbloquees. Tócalo para seguir leyendo.</string>
     <string name="widget_ask_feed_swipe">Desliza hacia arriba para seguir leyendo</string>
     <string name="widget_ask_add">Añadir widget</string>
+    <string name="widget_ask_add_short">Añadir</string>
     <string name="widget_ask_not_now">Ahora no</string>
     <string name="widget_ask_stop">No volver a preguntar</string>
     <string name="widget_ask_close">Cerrar</string>

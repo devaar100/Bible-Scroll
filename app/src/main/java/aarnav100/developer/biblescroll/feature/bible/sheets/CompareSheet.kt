@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.feature.bible.sheets
 
+import aarnav100.developer.biblescroll.data.bible.shownTranslation
 import aarnav100.developer.biblescroll.ui.components.SheetDragHandle
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.ui.theme.BibleScrollTheme
@@ -118,7 +119,7 @@ private fun CompareRowItem(row: CompareRow, onCopy: () -> Unit) {
                 IconButton(onClick = onCopy) {
                     Icon(
                         Icons.Outlined.ContentCopy,
-                        contentDescription = stringResource(R.string.compare_copy_cd, row.translation.id),
+                        contentDescription = stringResource(R.string.compare_copy_cd, shownTranslation(row.translation.id, row.verse?.ref?.bookId ?: 0)),
                     )
                 }
             } else {

@@ -131,11 +131,11 @@
     <string name="widget_preview_verse">Your word is a lamp to my feet, and a light for my path.</string>
     <string name="widget_preview_reference">Psalms 119:105 · WEB</string>
     <!-- Widget asks (feature/widgetask): feed card, moments, reminder line, Home card -->
-    <string name="widget_ask_feed_label">Your home screen</string>
-    <string name="widget_ask_feed_title">See a verse every time you unlock</string>
-    <string name="widget_ask_feed_body">The verse you’re reading, or a new one each day.</string>
+    <string name="widget_ask_preview_label">On your home screen</string>
+    <string name="widget_ask_preview_body">See it every time you unlock. Tap it to keep reading.</string>
     <string name="widget_ask_feed_swipe">Swipe up to keep reading</string>
     <string name="widget_ask_add">Add widget</string>
+    <string name="widget_ask_add_short">Add</string>
     <string name="widget_ask_not_now">Not now</string>
     <string name="widget_ask_stop">Don’t ask again</string>
     <string name="widget_ask_close">Close</string>

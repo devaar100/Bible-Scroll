@@ -182,6 +182,19 @@ fun BibleScreen(
                     }
 
                     val currentVerse = current
+                    val widgetAsk by widgetAskViewModel.shown.collectAsStateWithLifecycle()
+                    // Drawn before the top bar, so the top bar stays on top of it.
+                    if (widgetAsk?.ask == WidgetAsk.FEED_CARD) currentVerse?.let { verse ->
+                        val jesus = BibleScrollTheme.extendedColors.wordsOfJesus
+                        WidgetFeedCard(
+                            verseText = verse.text,
+                            reference = verse.reference(s.bookNames),
+                            onAdd = widgetAskViewModel::add,
+                            onDismiss = widgetAskViewModel::dismiss,
+                            styledVerse = remember(verse, jesus) { verse.redLetterText(jesus) },
+                            textStartInset = ScrubberVisibility.textStartInsetDp(BibleScrollTheme.settings.verseScrubber).dp,
+                        )
+                    }
                     FeedTopBar(
                         likedFilterOn = likedFeed != null,
                         onToggleLikedFilter = viewModel::onToggleLikedFilter,
@@ -196,9 +209,8 @@ fun BibleScreen(
                         modifier = Modifier.align(Alignment.TopCenter),
                     )
 
-                    // Widget asks over the feed: the reminder line under the top bar, or the full-page feed card.
+                    // The daily reminder's widget line, under the top bar.
                     LaunchedEffect(currentVerse?.ref) { widgetAskViewModel.onFeedVerse(currentVerse?.ref) }
-                    val widgetAsk by widgetAskViewModel.shown.collectAsStateWithLifecycle()
                     when (widgetAsk?.ask) {
                         WidgetAsk.REMINDER -> ReminderWidgetLine(
                             onAdd = widgetAskViewModel::add,
@@ -209,14 +221,6 @@ fun BibleScreen(
                                 .padding(top = 64.dp)
                                 .padding(horizontal = Spacing.gutter),
                         )
-                        WidgetAsk.FEED_CARD -> currentVerse?.let { verse ->
-                            WidgetFeedCard(
-                                verseText = verse.text,
-                                reference = verse.reference(s.bookNames),
-                                onAdd = widgetAskViewModel::add,
-                                onDismiss = widgetAskViewModel::dismiss,
-                            )
-                        }
                         else -> Unit
                     }
 

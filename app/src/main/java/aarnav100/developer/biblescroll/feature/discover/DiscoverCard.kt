@@ -1,5 +1,10 @@
 package aarnav100.developer.biblescroll.feature.discover
 
+import aarnav100.developer.biblescroll.feature.widgetask.HomeScreenPreview
+import aarnav100.developer.biblescroll.ui.theme.AppText
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.core.content.model.Language
 import aarnav100.developer.biblescroll.feature.bible.redLetterText
@@ -208,15 +213,7 @@ private fun CardBody(ui: DiscoverCardUi, modifier: Modifier) {
             min = 18.sp, max = 28.sp, maxLines = 1,
             modifier = Modifier.fillMaxWidth().height(REFERENCE_HEIGHT).semantics { heading() },
         )
-        // A large, faint opening quotation mark: the card's one ornament, in the accent at low strength (decorative).
-        // The glyph sits high in its line box: lay it out at full size (unbounded) and let the box clip the empty bottom.
-        Box(Modifier.fillMaxWidth().height(QUOTE_HEIGHT).clipToBounds().clearAndSetSemantics { }) {
-            Text(
-                "\u201C",
-                style = TextStyle(fontFamily = Literata, fontSize = 80.sp, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                modifier = Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(x = (-4).dp, y = (-6).dp),
-            )
-        }
+        QuoteMark()
 
         // The verse, top-aligned under the reference; it takes the space the bottom blocks leave. Words of Jesus in red.
         val size = DiscoverCardRules.verseSize(ui.verse?.text.orEmpty())
@@ -258,6 +255,71 @@ private fun CardBody(ui: DiscoverCardUi, modifier: Modifier) {
             Spacer(Modifier.height(Spacing.m))
             FactInset {
                 Text(fact, style = FactStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuoteMark() {
+    // A large, faint opening quotation mark: the card's one ornament, in the accent at low strength (decorative).
+    // The glyph sits high in its line box: lay it out at full size (unbounded) and let the box clip the empty bottom.
+    Box(Modifier.fillMaxWidth().height(QUOTE_HEIGHT).clipToBounds().clearAndSetSemantics { }) {
+        Text(
+            "\u201C",
+            style = TextStyle(fontFamily = Literata, fontSize = 80.sp, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+            modifier = Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(x = (-4).dp, y = (-6).dp),
+        )
+    }
+}
+
+/**
+ * The widget suggestion between Discover cards: the same card, header, reference, quote mark and verse as [DiscoverCard],
+ * with a home screen preview where the study text is and the two actions where the icon row is.
+ */
+@Composable
+fun DiscoverWidgetCard(ui: DiscoverCardUi, onAdd: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val locale = Locale.getDefault()
+    val verse = ui.verse ?: return
+    Surface(shape = AppShapes.large, color = colors.surfaceContainerLow, contentColor = colors.onSurface, modifier = modifier) {
+        Column(Modifier.fillMaxSize().padding(start = Spacing.card, end = Spacing.card, top = Spacing.card, bottom = Spacing.m)) {
+            Row(Modifier.fillMaxWidth().height(HEADER_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+                FitText(
+                    stringResource(R.string.widget_add_to_home).uppercase(locale), labelStyle.copy(color = colors.onSurfaceVariant),
+                    min = 9.sp, max = 12.sp, maxLines = 1, modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(Spacing.s))
+                FitText(ui.translationId.uppercase(locale), labelStyle.copy(color = colors.onSurfaceVariant), min = 9.sp, max = 12.sp, maxLines = 1)
+            }
+            Spacer(Modifier.height(Spacing.m))
+            FitText(
+                ui.reference,
+                TextStyle(fontFamily = Literata, fontWeight = FontWeight.SemiBold, lineHeight = 1.2.em, color = colors.onSurface),
+                min = 18.sp, max = 28.sp, maxLines = 1,
+                modifier = Modifier.fillMaxWidth().height(REFERENCE_HEIGHT).semantics { heading() },
+            )
+            QuoteMark()
+            val size = DiscoverCardRules.verseSize(verse.text)
+            val jesus = BibleScrollTheme.extendedColors.wordsOfJesus
+            val verseText = remember(verse, jesus) { verse.redLetterText(jesus).withoutOpeningQuote() }
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.TopStart) {
+                FitText(
+                    verseText,
+                    TextStyle(fontFamily = Literata, fontStyle = FontStyle.Italic, lineHeight = size.lineHeight.em, color = colors.onSurface),
+                    min = 12.sp, max = scriptureSp(size.fontSp.sp), maxLines = DiscoverCardRules.VERSE_MAX_LINES,
+                )
+            }
+            Spacer(Modifier.height(Spacing.m))
+            HomeScreenPreview(verse.text, ui.reference)
+            Spacer(Modifier.height(Spacing.m))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onNotNow, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.widget_ask_not_now), style = AppText.button, color = colors.onSurfaceVariant)
+                }
+                Button(onClick = onAdd, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.widget_ask_add), style = AppText.button)
+                }
             }
         }
     }

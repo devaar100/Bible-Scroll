@@ -24,12 +24,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** The places that may suggest adding the verse widget (docs/spec.md "Widget asks"). */
-enum class WidgetAsk(val key: String, val allowedOnRatingDay: Boolean = false) {
-    /** A full-page card over the feed after the 10th verse of a session. */
-    FEED_CARD("feed", allowedOnRatingDay = true),
+enum class WidgetAsk(val key: String, val repeats: Boolean = false) {
+    /** A full-page card over the feed after every 10th verse of a session. */
+    FEED_CARD("feed", repeats = true),
 
-    /** A card between the Discover cards, after the 5th one of a visit. */
-    DISCOVER_CARD("discover", allowedOnRatingDay = true),
+    /** A card between the Discover cards, after every 10th one of a visit. */
+    DISCOVER_CARD("discover", repeats = true),
 
     /** Moments: the 3rd liked verse, a finished plan day, a 3-day streak. */
     LIKES("likes"),
@@ -44,10 +44,11 @@ enum class WidgetAsk(val key: String, val allowedOnRatingDay: Boolean = false) {
 }
 
 /**
- * The shared limit on widget asks, so they never feel like nagging: at most [MAX_ASKS] in total, never two on one
- * day, each moment at most once, nothing but the feed and Discover cards on a day a rating ask showed
- * (data/rating/RatingAsks.kt: Play often shows no sheet, so that must not hide those two), and none once a widget is on the home screen (or the launcher can't add one in a
- * tap). The always-there "Add to home screen" in Verse actions isn't an ask and isn't counted.
+ * When widget asks may show. None once a widget is on the home screen (or the launcher can't add one in a tap), and
+ * none after "Don't ask again". The feed and Discover cards ([WidgetAsk.repeats]) have no other limit and aren't
+ * counted (user decision 2027-01-01). The rest share a limit: at most [MAX_ASKS] in total, never two on one day, each
+ * at most once, none on a day a rating ask showed (data/rating/RatingAsks.kt). The always-there "Add to home screen"
+ * in Verse actions isn't an ask and isn't counted.
  *
  * Everything is kept in the settings DataStore on the phone (a count, a date, which asks were used, how often the
  * reminder opened the app). Nothing leaves the device. Not in export/import (BackupSettings.NOT_EXPORTED).
@@ -91,19 +92,22 @@ class WidgetAsks internal constructor(
         }
     }
 
-    /** Whether an ask may be shown now (doesn't use one up). */
-    suspend fun canAsk(): Boolean = canAsk(prefs.first(), null)
+    /** Whether a limited ask may be shown now (doesn't use one up). */
+    suspend fun canAsk(): Boolean = canAsk(prefs.first())
 
     /** Whether [ask] in particular may be shown now: the shared limit, and not already used. */
-    suspend fun canAsk(ask: WidgetAsk): Boolean = prefs.first().let { canAsk(it, ask) && ask.key !in used(it) }
+    suspend fun canAsk(ask: WidgetAsk): Boolean = prefs.first().let {
+        if (ask.repeats) allowed(it) else canAsk(it) && ask.key !in used(it)
+    }
 
     /**
      * Uses one ask for [ask] if allowed. Returns true when the caller should show it. Checked and recorded under one
-     * lock, so two screens can't both win on the same day.
+     * lock, so two screens can't both win on the same day. A repeating card is only checked, never recorded.
      */
     suspend fun claim(ask: WidgetAsk): Boolean = lock.withLock {
         val p = prefs.first()
-        if (!canAsk(p, ask) || ask.key in used(p)) return false
+        if (ask.repeats) return allowed(p)
+        if (!canAsk(p) || ask.key in used(p)) return false
         dataStore.edit {
             it[SHOWN] = (p[SHOWN] ?: 0) + 1
             it[LAST_DAY] = today().toEpochDay().toInt()
@@ -128,13 +132,13 @@ class WidgetAsks internal constructor(
         dataStore.edit { it[NEVER] = true }
     }
 
-    private fun canAsk(p: Preferences, ask: WidgetAsk?): Boolean =
-        p[NEVER] != true &&
+    private fun allowed(p: Preferences): Boolean = p[NEVER] != true && widgets.canPin() && !widgets.hasWidget()
+
+    private fun canAsk(p: Preferences): Boolean =
+        allowed(p) &&
             (p[SHOWN] ?: 0) < MAX_ASKS &&
             p[LAST_DAY] != today().toEpochDay().toInt() &&
-            (ask?.allowedOnRatingDay == true || p[RatingAsks.LAST_DAY] != today().toEpochDay().toInt()) &&
-            widgets.canPin() &&
-            !widgets.hasWidget()
+            p[RatingAsks.LAST_DAY] != today().toEpochDay().toInt()
 
     private fun used(p: Preferences): Set<String> = p[USED]?.split(',')?.filter { it.isNotEmpty() }?.toSet().orEmpty()
 
@@ -144,11 +148,11 @@ class WidgetAsks internal constructor(
         /** The reminder line shows on this open (decided with the user, 2026-11-25). */
         const val REMINDER_OPENS_BEFORE_ASK = 3
 
-        /** The feed card shows after this many verses in one session. */
-        const val FEED_VERSES_BEFORE_ASK = 10
+        /** The feed card shows after every this many verses in one session. */
+        const val FEED_VERSES_BETWEEN_ASKS = 10
 
-        /** The Discover card shows after this many cards in one visit. */
-        const val DISCOVER_CARDS_BEFORE_ASK = 5
+        /** The Discover card shows after every this many cards in one visit. */
+        const val DISCOVER_CARDS_BETWEEN_ASKS = 10
 
         /** The streak moment: this many days in a row. */
         const val STREAK_DAYS = 3

@@ -3,7 +3,6 @@ package aarnav100.developer.biblescroll.feature.discover
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableIntStateOf
 import aarnav100.developer.biblescroll.feature.widgetask.WidgetAskViewModel
-import aarnav100.developer.biblescroll.feature.widgetask.HomeWidgetCard
 import aarnav100.developer.biblescroll.data.widgetask.WidgetAsk
 import aarnav100.developer.biblescroll.feature.bible.shareVerse
 import aarnav100.developer.biblescroll.ui.theme.Spacing
@@ -129,6 +128,8 @@ fun DiscoverScreen(
                 LaunchedEffect(pager, showing) {
                     snapshotFlow { pager.settledPage }.collect { page ->
                         if (showing && page == widgetPage) return@collect
+                        // Swiped past without an answer: drop it once it's off screen, so the next one can show.
+                        if (showing && page > widgetPage + 1) widgetAskViewModel.dismiss()
                         val index = cardIndex(page).coerceIn(0, s.cards.lastIndex)
                         viewModel.onCardShown(index)
                         widgetAskViewModel.onDiscoverCardSettled(s.cards[index].ref)
@@ -139,17 +140,7 @@ fun DiscoverScreen(
                         val source = s.cards.first { it.ref == ask?.ref }
                         val data = remember(source) { viewModel.card(source) }
                         val ui by data.collectAsStateWithLifecycle(initialValue = null)
-                        ui?.verse?.let { verse ->
-                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                HomeWidgetCard(
-                                    verseText = verse.text,
-                                    reference = ui?.reference.orEmpty(),
-                                    onAdd = widgetAskViewModel::add,
-                                    onNotNow = widgetAskViewModel::dismiss,
-                                    body = stringResource(R.string.widget_ask_verse_body, ui?.reference.orEmpty()),
-                                )
-                            }
-                        }
+                        ui?.let { DiscoverWidgetCard(it, onAdd = widgetAskViewModel::add, onNotNow = widgetAskViewModel::dismiss, Modifier.fillMaxSize()) }
                     } else {
                         val ref = s.cards[cardIndex(page).coerceIn(0, s.cards.lastIndex)]
                         val data = remember(ref) { viewModel.card(ref) }

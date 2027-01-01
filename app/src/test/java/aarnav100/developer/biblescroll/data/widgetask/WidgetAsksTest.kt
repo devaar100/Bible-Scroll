@@ -19,7 +19,7 @@ class WidgetAsksTest {
 
     @Test
     fun atMostOneAskADay() = runTest {
-        assertTrue(asks.claim(WidgetAsk.FEED_CARD))
+        assertTrue(asks.claim(WidgetAsk.HOME_CARD))
         assertFalse(asks.claim(WidgetAsk.LIKES))
         today = today.plusDays(1)
         assertTrue(asks.claim(WidgetAsk.LIKES))
@@ -35,7 +35,7 @@ class WidgetAsksTest {
 
     @Test
     fun threeAsksInAll() = runTest {
-        listOf(WidgetAsk.FEED_CARD, WidgetAsk.LIKES, WidgetAsk.PLAN_DAY).forEach {
+        listOf(WidgetAsk.HOME_CARD, WidgetAsk.LIKES, WidgetAsk.PLAN_DAY).forEach {
             assertTrue(asks.claim(it))
             today = today.plusDays(1)
         }
@@ -46,10 +46,10 @@ class WidgetAsksTest {
     @Test
     fun noAskOnceAWidgetIsPlacedOrWhenTheLauncherCantAddOne() = runTest {
         widgets.placed = true
-        assertFalse(asks.claim(WidgetAsk.FEED_CARD))
+        assertFalse(asks.claim(WidgetAsk.HOME_CARD))
         widgets.placed = false
         widgets.pinSupported = false
-        assertFalse(asks.claim(WidgetAsk.FEED_CARD))
+        assertFalse(asks.claim(WidgetAsk.HOME_CARD))
         assertFalse(asks.anyShown())
     }
 
@@ -61,11 +61,28 @@ class WidgetAsksTest {
     }
 
     @Test
-    fun aRatingAskTodayHidesMomentsButNotTheFeedOrDiscoverCard() = runTest {
+    fun aRatingAskTodayHidesTheLimitedAsksButNotTheRepeatingCards() = runTest {
         store.edit { it[RatingAsks.LAST_DAY] = today.toEpochDay().toInt() }
         assertFalse(asks.claim(WidgetAsk.LIKES))
+        assertTrue(asks.claim(WidgetAsk.FEED_CARD))
         assertTrue(asks.claim(WidgetAsk.DISCOVER_CARD))
-        assertFalse(asks.claim(WidgetAsk.FEED_CARD)) // still one widget ask a day
+    }
+
+    @Test
+    fun theFeedAndDiscoverCardsRepeatWithNoLimitAndUseNothingUp() = runTest {
+        repeat(5) {
+            assertTrue(asks.claim(WidgetAsk.FEED_CARD))
+            assertTrue(asks.claim(WidgetAsk.DISCOVER_CARD))
+        }
+        assertFalse(asks.anyShown())
+        assertTrue(asks.claim(WidgetAsk.LIKES))
+        assertTrue(asks.claim(WidgetAsk.FEED_CARD))
+
+        widgets.placed = true
+        assertFalse(asks.claim(WidgetAsk.FEED_CARD))
+        widgets.placed = false
+        asks.stopAsking()
+        assertFalse(asks.claim(WidgetAsk.DISCOVER_CARD))
     }
 
     @Test
@@ -77,13 +94,13 @@ class WidgetAsksTest {
 
     @Test
     fun aRestoreOnAnotherInstallStartsTheCountsAgainButKeepsDontAskAgain() = runTest {
-        listOf(WidgetAsk.FEED_CARD, WidgetAsk.LIKES, WidgetAsk.PLAN_DAY).forEach {
+        listOf(WidgetAsk.HOME_CARD, WidgetAsk.LIKES, WidgetAsk.PLAN_DAY).forEach {
             asks.claim(it)
             today = today.plusDays(1)
         }
         assertFalse(asks.canAsk())
         val newPhone = WidgetAsks(store, widgets, { today }, { 2L })
-        assertTrue(newPhone.claim(WidgetAsk.FEED_CARD))
+        assertTrue(newPhone.claim(WidgetAsk.HOME_CARD))
 
         newPhone.stopAsking()
         val another = WidgetAsks(store, widgets, { today.plusDays(1) }, { 3L })

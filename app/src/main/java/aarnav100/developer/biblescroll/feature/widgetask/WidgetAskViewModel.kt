@@ -43,20 +43,21 @@ class WidgetAskViewModel @Inject constructor(
 
     private val seenInFeed = HashSet<VerseRef>()
 
-    /** Main feed: a verse settled. After the 10th different verse this session, the feed card may show. */
+    /** Main feed: a verse settled. After every 10th different verse this session, the feed card may show. */
     fun onFeedVerseSettled(ref: VerseRef) {
-        if (seenInFeed.size > WidgetAsks.FEED_VERSES_BEFORE_ASK) return
-        seenInFeed += ref
-        if (seenInFeed.size == WidgetAsks.FEED_VERSES_BEFORE_ASK + 1) claim(WidgetAsk.FEED_CARD, ref)
+        // On the verse after the 10th, 20th, ..., so the card doesn't cover the 10th before it's read.
+        if (seenInFeed.add(ref) && seenInFeed.size > 1 && (seenInFeed.size - 1) % WidgetAsks.FEED_VERSES_BETWEEN_ASKS == 0) {
+            claim(WidgetAsk.FEED_CARD, ref)
+        }
     }
 
     private val seenInDiscover = HashSet<VerseRef>()
 
-    /** Discover: a card settled. After the 5th different card, the widget card may follow it. */
+    /** Discover: a card settled. After every 10th different card, the widget card may follow it. */
     fun onDiscoverCardSettled(ref: VerseRef) {
-        if (seenInDiscover.size >= WidgetAsks.DISCOVER_CARDS_BEFORE_ASK) return
-        seenInDiscover += ref
-        if (seenInDiscover.size == WidgetAsks.DISCOVER_CARDS_BEFORE_ASK) claim(WidgetAsk.DISCOVER_CARD, ref)
+        if (seenInDiscover.add(ref) && seenInDiscover.size % WidgetAsks.DISCOVER_CARDS_BETWEEN_ASKS == 0) {
+            claim(WidgetAsk.DISCOVER_CARD, ref)
+        }
     }
 
     /** A verse was just liked (feed or plan reader; not Discover). On the 3rd liked verse, after the heart animation. */
@@ -89,8 +90,9 @@ class WidgetAskViewModel @Inject constructor(
                 reminderAsk.consume()
                 _shown.value = WidgetAskUi(WidgetAsk.REMINDER, pending)
             }
-            // Swiping to another verse puts the line away.
-            _shown.value?.ask == WidgetAsk.REMINDER && _shown.value?.ref != current -> _shown.value = null
+            // Moving to another verse puts the line, or the feed card (scrubbing past it), away.
+            current != null && _shown.value?.ref != current &&
+                (_shown.value?.ask == WidgetAsk.REMINDER || _shown.value?.ask == WidgetAsk.FEED_CARD) -> _shown.value = null
         }
     }
 

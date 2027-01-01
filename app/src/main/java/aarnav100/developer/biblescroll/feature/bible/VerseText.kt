@@ -1,5 +1,6 @@
 package aarnav100.developer.biblescroll.feature.bible
 
+import aarnav100.developer.biblescroll.data.bible.shownTranslation
 import aarnav100.developer.biblescroll.data.bible.model.Verse
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -16,7 +17,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 fun verseClipText(text: String, reference: String, translationId: String): String =
     "\"${text.trim().replace(WHITESPACE, " ")}\" — $reference ($translationId)"
 
-fun Verse.clipText(reference: String): String = verseClipText(text, reference, translationId)
+fun Verse.clipText(reference: String): String = verseClipText(text, reference, shownTranslation(translationId, ref.bookId))
 
 private val WHITESPACE = Regex("\\s+")
 

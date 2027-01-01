@@ -1,5 +1,22 @@
 package aarnav100.developer.biblescroll.feature.widgetask
 
+import aarnav100.developer.biblescroll.ui.components.scrubber.ScrubberVisibility
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.minimumInteractiveComponentSize
+import aarnav100.developer.biblescroll.ui.theme.scriptureSp
+import aarnav100.developer.biblescroll.ui.theme.ScriptureTextStyle
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.shape.CircleShape
 import aarnav100.developer.biblescroll.R
 import aarnav100.developer.biblescroll.data.bible.References
 import androidx.compose.runtime.getValue
@@ -76,7 +93,7 @@ import kotlin.math.roundToInt
  * opposite theme to what's around it, so it reads as "a thing on your home screen".
  */
 @Composable
-fun WidgetPreviewTile(verseText: String, reference: String, dark: Boolean, modifier: Modifier = Modifier) {
+fun WidgetPreviewTile(verseText: String, reference: String, dark: Boolean, modifier: Modifier = Modifier, maxLines: Int = 4) {
     val settings = BibleScrollTheme.settings
     BibleScrollTheme(settings.copy(themeMode = if (dark) ThemeMode.Dark else ThemeMode.Light)) {
         Column(
@@ -91,7 +108,7 @@ fun WidgetPreviewTile(verseText: String, reference: String, dark: Boolean, modif
                 fontSize = 15.sp,
                 lineHeight = 21.sp,
                 color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 4,
+                maxLines = maxLines,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(Spacing.s))
@@ -101,12 +118,21 @@ fun WidgetPreviewTile(verseText: String, reference: String, dark: Boolean, modif
 }
 
 /**
- * Feed card (after the 10th verse of a session): a full page over the feed, in the reading theme, with the verse just
- * read as the widget preview. Swiping up (or "Not now") slides it away onto the verse underneath; it never blocks
- * the scroll. Call inside ReadingTheme.
+ * Feed card (after every 10th verse of a session): looks like one more verse page (pill, the verse just read, reference,
+ * side buttons), with "Add" and "Not now" as the side buttons. Swiping up (or "Not now") slides it away onto the verse
+ * underneath; it never blocks the scroll. The feed's top bar is drawn over it, and while the scrubber is showing the
+ * card leaves its strip uncovered. [textStartInset] is the verse page's. Call inside ReadingTheme.
  */
 @Composable
-fun WidgetFeedCard(verseText: String, reference: String, onAdd: () -> Unit, onDismiss: () -> Unit) {
+fun WidgetFeedCard(
+    verseText: String,
+    reference: String,
+    onAdd: () -> Unit,
+    onDismiss: () -> Unit,
+    styledVerse: AnnotatedString = AnnotatedString(verseText),
+    textStartInset: Dp = ScrubberVisibility.DEFAULT_TEXT_START_DP.dp,
+) {
+    val strip = if (textStartInset > SCRUBBER_STRIP) SCRUBBER_STRIP else 0.dp
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     val reading = BibleScrollTheme.readingColors
@@ -124,9 +150,10 @@ fun WidgetFeedCard(verseText: String, reference: String, onAdd: () -> Unit, onDi
                 onDismiss()
             }
         }
-        Column(
+        Box(
             Modifier
                 .fillMaxSize()
+                .padding(start = strip)
                 .offset { IntOffset(0, offset.value.roundToInt()) }
                 .background(reading.background)
                 .draggable(
@@ -137,47 +164,106 @@ fun WidgetFeedCard(verseText: String, reference: String, onAdd: () -> Unit, onDi
                         if (offset.value < -height * 0.2f || velocity < -1500f) slideAway() else scope.launch { offset.animateTo(0f) }
                     },
                 )
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = Spacing.gutter, vertical = Spacing.xl),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.weight(1f))
-            Text(
-                stringResource(R.string.widget_ask_feed_label).uppercase(),
-                style = AppText.sectionLabel,
-                color = reading.secondaryText,
-            )
-            Spacer(Modifier.height(Spacing.l))
-            WidgetPreviewTile(verseText, reference, dark = !reading.isDark, modifier = Modifier.widthIn(max = 260.dp).fillMaxWidth(0.72f))
-            Spacer(Modifier.height(Spacing.xxl))
-            Text(
-                stringResource(R.string.widget_ask_feed_title),
-                fontFamily = Literata,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 26.sp,
-                lineHeight = 32.sp,
-                color = reading.text,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(Spacing.m))
-            Text(
-                stringResource(R.string.widget_ask_feed_body),
-                style = MaterialTheme.typography.bodyLarge,
-                color = reading.secondaryText,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.weight(1.2f))
-            Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.widget_ask_add), style = MaterialTheme.typography.titleMedium)
+            val colors = MaterialTheme.colorScheme
+            // The same insets as VersePage, so the verse sits where every verse does.
+            Column(
+                Modifier.fillMaxSize().padding(start = textStartInset - strip, end = 84.dp, top = 72.dp, bottom = 32.dp),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = colors.surfaceContainerHigh,
+                    contentColor = colors.onSurfaceVariant,
+                    modifier = Modifier.minimumInteractiveComponentSize(),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(start = 10.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+                    ) {
+                        Icon(Icons.Outlined.Widgets, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Text(stringResource(R.string.widget_add_to_home), style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+                Spacer(Modifier.height(Spacing.l))
+                BasicText(
+                    text = styledVerse,
+                    autoSize = TextAutoSize.StepBased(minFontSize = scriptureSp(14.sp), maxFontSize = scriptureSp(26.sp), stepSize = 1.sp),
+                    style = ScriptureTextStyle.copy(color = colors.onBackground, lineHeight = 1.45.em),
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.height(20.dp))
+                Text(reference, style = MaterialTheme.typography.titleSmall, color = colors.onSurfaceVariant)
             }
-            TextButton(onClick = slideAway, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.widget_ask_feed_swipe), style = AppText.button, color = reading.secondaryText)
+            Column(
+                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp).width(72.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.l),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                FeedCardAction(Icons.Outlined.Widgets, stringResource(R.string.widget_ask_add_short), colors.primary, onAdd)
+                FeedCardAction(Icons.Outlined.Close, stringResource(R.string.widget_ask_not_now), colors.onSurfaceVariant, slideAway)
             }
+            Text(
+                stringResource(R.string.widget_ask_feed_swipe),
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = Spacing.gutter, vertical = Spacing.m),
+            )
         }
     }
 }
+
+/** A side button like the verse page's like and share, with its name under the icon. */
+@Composable
+private fun FeedCardAction(icon: ImageVector, label: String, tint: Color, onClick: () -> Unit) {
+    Column(
+        Modifier.clip(AppShapes.small).clickable(role = Role.Button, onClick = onClick).padding(vertical = Spacing.s).fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(30.dp))
+        Spacer(Modifier.height(Spacing.xs))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = tint, textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * The widget on a stand-in home screen (the widget and a row of blank app icons), in the same inset as Discover's "Did
+ * you know?". Used by the Bible and Discover widget cards. The icons go at large font sizes to leave room for the verse.
+ */
+@Composable
+internal fun HomeScreenPreview(verseText: String, reference: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(AppShapes.medium)
+            .background(colors.surfaceContainerHigh)
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Icon(Icons.Outlined.Widgets, contentDescription = null, tint = colors.primary, modifier = Modifier.size(14.dp))
+            Text(stringResource(R.string.widget_ask_preview_label).uppercase(), style = AppText.sectionLabel, color = colors.primary)
+        }
+        Spacer(Modifier.height(Spacing.s))
+        Column(Modifier.fillMaxWidth().clip(AppShapes.small).background(colors.background).padding(Spacing.m).clearAndSetSemantics { }) {
+            WidgetPreviewTile(verseText, reference, dark = colors.background.luminance() > 0.5f, modifier = Modifier.fillMaxWidth(), maxLines = 1)
+            if (LocalDensity.current.fontScale <= 1.3f) {
+                Spacer(Modifier.height(Spacing.m))
+                Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.s), horizontalArrangement = Arrangement.SpaceBetween) {
+                    repeat(4) { Box(Modifier.size(34.dp).clip(AppShapes.small).background(colors.surfaceContainerHigh)) }
+                }
+            }
+        }
+        Spacer(Modifier.height(Spacing.s))
+        Text(stringResource(R.string.widget_ask_preview_body), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+    }
+}
+
+/** Left uncovered so the scrubber stays visible; less than the verse page's text inset while it shows. */
+private val SCRUBBER_STRIP = 40.dp
 
 /** The moment sheet (3rd liked verse, a finished plan day, a 3-day streak). The first line changes per moment. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -270,7 +356,6 @@ fun HomeWidgetCard(
     onAdd: () -> Unit,
     onNotNow: () -> Unit,
     modifier: Modifier = Modifier,
-    body: String = stringResource(R.string.widget_ask_home_body),
 ) {
     Surface(shape = AppShapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.fillMaxWidth()) {
         Box {
@@ -282,7 +367,7 @@ fun HomeWidgetCard(
                         Text(stringResource(R.string.widget_ask_home_title), style = AppText.itemTitle)
                         Spacer(Modifier.height(Spacing.xs))
                         Text(
-                            body,
+                            stringResource(R.string.widget_ask_home_body),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
